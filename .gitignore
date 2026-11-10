@@ -27,3 +27,33 @@ doc/api/
 
 .flutter-plugins
 .flutter-plugins-dependencies
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Secretos y configuración local (nunca subir)
+.env
+*.pem
+*.key
+*.crt
+
+# Datos generados
+*.csv
+data/
+backups/
+
+# Flutter / Android
+android/local.properties
+*.jks
+*.keystore
+
+# IDE / sistema
+.vscode/
+.idea/
+.DS_Store
