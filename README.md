@@ -12,14 +12,14 @@ realizar pedidos. Los datos están distribuidos por campus.
 | Componente | Tecnología |
 |---|---|
 | Aplicación multiplataforma | Flutter / Dart (Android, Windows/Linux, Web) |
-| API y análisis | Python, [FastAPI/Flask], pandas, Matplotlib |
+| API y análisis | Python, pandas, Matplotlib |
 | Base relacional distribuida | PostgreSQL |
 | Base de analítica | MongoDB |
 | Infraestructura | Docker / Docker Compose, Git, GitHub Actions |
 
 ## Arquitectura general
-[Diagrama o descripción: nodos N0 (central) y N1–N3 (campus),
-API Gateway, fragmentación por campus, replicación, comunicación cifrada.]
+Descripción: nodos N0 (central) y N1–N3 (campus),
+API Gateway, fragmentación por campus, replicación, comunicación cifrada.
 
 ## Requisitos de instalación
 - Git
