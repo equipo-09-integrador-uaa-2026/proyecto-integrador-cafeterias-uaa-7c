@@ -3,15 +3,147 @@
 Cada decisión importante (fragmentación, shard key, postura CAP, distribución
 de nodos, controles de seguridad) se justifica con datos del propio sistema.
 
-## DEC-001: [Título de la decisión]
-- **Fecha:** [AAAA-MM-DD]
-- **Responsable(s):** [Nombre(s)]
-- **Estado:** Propuesta / Aceptada / Reemplazada por DEC-XXX
-- **Contexto:** [problema y restricciones]
+> **Criterio de estados:** **Aceptada** indica acuerdo confirmado en la primera entrega o comunicado por el equipo. **Propuesta** identifica una decisión técnica del prototipo aún pendiente de aprobación. No se asignan números de Issue/PR hasta crearlos.
+
+## DEC-001: Jerarquía campus, cafetería, establecimiento y producto
+- **Fecha:** 2026-11-11
+- **Responsable(s):** Valeria Bernal Salcedo; Valeria Paola Chávez Flores; Vanessa Carolina Torres Rojas
+- **Estado:** Aceptada (primera entrega)
+- **Contexto:** Se requiere mostrar productos por campus y negocio, sin compartir por accidente precios o disponibilidad entre establecimientos.
 - **Alternativas consideradas:**
-  1. [Alternativa A]: [ventajas / desventajas]
-  2. [Alternativa B]: [ventajas / desventajas]
-- **Decisión tomada:** [qué se eligió]
-- **Justificación con datos del sistema:** [consultas, volúmenes, pruebas, mediciones]
-- **Consecuencias / riesgos:** [qué implica y cómo se mitiga]
-- **Issue / PR relacionado:** #[número]
+  1. **Catálogo global único de productos:** facilita el registro inicial, pero mezcla precios, ingredientes y permisos de negocios distintos.
+  2. **Catálogo por establecimiento:** permite fichas y cambios independientes; exige más relaciones.
+- **Decisión tomada:** Utilizar la jerarquía `campus → cafetería → establecimiento → producto`; cada establecimiento es dueño de sus fichas, precios, ingredientes y opciones.
+- **Justificación con datos del sistema:** RF-01 y RF-02 del documento de primera entrega; se contempla que varios establecimientos puedan vender alimentos parecidos con precios diferentes.
+- **Consecuencias / riesgos:** La API debe filtrar por establecimiento y campus; las FK del esquema relacional deben evitar vínculos cruzados. No publicar datos demo como catálogo oficial.
+
+## DEC-002: Usuarios globales sin campus de origen
+- **Fecha:** 2026-11-11
+- **Responsable(s):** Valeria Bernal Salcedo; Valeria Paola Chávez Flores; Vanessa Carolina Torres Rojas
+- **Estado:** Aceptada (primera entrega)
+- **Contexto:** Una misma persona debe poder consultar y pedir en distintos campus sin abrir cuentas adicionales.
+- **Alternativas consideradas:**
+  1. **Cuentas separadas por campus:** autorización local sencilla, pero duplica usuarios y sesiones.
+  2. **Identidad global compartida:** permite una cuenta única, pero requiere validar referencias entre servicios.
+- **Decisión tomada:** No almacenar `id_campus_origen` en el usuario. Determinar el campus de cada pedido a partir del establecimiento.
+- **Justificación con datos del sistema:** RF-03 y RF-04; se definieron consumidores registrados, visitantes y administradores, con acceso no vinculado al campus de procedencia.
+- **Consecuencias / riesgos:** Separar cuentas globales de información local por campus; controlar que cada usuario solo consulte sus pedidos privados.
+
+## DEC-003: Pedido anticipado por un solo establecimiento y pago presencial
+- **Fecha:** 2026-11-11
+- **Responsable(s):** Valeria Bernal Salcedo; Valeria Paola Chávez Flores; Vanessa Carolina Torres Rojas
+- **Estado:** Aceptada (primera entrega)
+- **Contexto:** La plataforma requiere encargos para recoger alimentos, pero no procesará cobros electrónicos.
+- **Alternativas consideradas:**
+  1. **Carrito multinegocio con pasarela de pago:** más amplio comercialmente, pero multiplica integraciones, riesgos y conflictos de entrega.
+  2. **Un pedido por establecimiento con pago en mostrador:** simplifica la operación, sin cobro en la aplicación.
+- **Decisión tomada:** Cada carrito y pedido contendrá productos de **un único establecimiento**; guardar cantidad, personalizaciones, comentarios y hora estimada de recolección. El pago será **en mostrador**.
+- **Justificación con datos del sistema:** RF-05, RF-06 y RF-07 del alcance aprobado; el pedido se liga al campus del establecimiento seleccionado.
+- **Consecuencias / riesgos:** La futura API deberá verificar pertenencia de todos los productos y guardar precios históricos. Estados, cancelación y tolerancia de recogida quedan por acordar.
+
+## DEC-004: Disponibilidad manual y foros globales/locales
+- **Fecha:** 2026-11-11
+- **Responsable(s):** Valeria Bernal Salcedo; Valeria Paola Chávez Flores; Vanessa Carolina Torres Rojas
+- **Estado:** Aceptada (primera entrega)
+- **Contexto:** Cada negocio administra su oferta y las personas necesitan realizar preguntas generales y específicas.
+- **Alternativas consideradas:**
+  1. **Inventario automático y foro único:** centraliza operaciones, pero necesita control de insumos no contemplado.
+  2. **Disponibilidad manual y foros por ámbito:** se ajusta al alcance; demanda permisos separados.
+- **Decisión tomada:** El gestor cambia manualmente la disponibilidad. Habrá foro global del sistema y foro particular por establecimiento.
+- **Justificación con datos del sistema:** RF-08, RF-10 y RF-11: la gestión corresponde al negocio autorizado y las respuestas deben respetar el ámbito de cada foro.
+- **Consecuencias / riesgos:** No descontar ingredientes automáticamente; validar autorizaciones y revalidar disponibilidad en la confirmación futura de pedidos.
+
+## DEC-005: Flutter multiplataforma con servicios Python
+- **Fecha:** 2026-11-11
+- **Responsable(s):** Valeria Bernal Salcedo; Valeria Paola Chávez Flores; Vanessa Carolina Torres Rojas
+- **Estado:** Aceptada (primera entrega)
+- **Contexto:** Se necesitan clientes Android, web y escritorio que compartan reglas y datos.
+- **Alternativas consideradas:**
+  1. **Tres aplicaciones y servidores independientes:** flexibilidad local, pero duplicación de lógica y mantenimiento.
+  2. **Flutter con una API Python común:** unifica los contratos, pero requiere coordinación y pruebas entre equipos.
+- **Decisión tomada:** Utilizar Flutter para los clientes y una API REST en Python con respuestas JSON para el catálogo y las operaciones aprobadas.
+- **Justificación con datos del sistema:** La primera entrega contempla explícitamente Android, navegador y escritorio con una base Flutter compartida y servicios Python.
+- **Consecuencias / riesgos:** Versionar las rutas `/api/v1`, documentar esquemas y respuestas HTTP y coordinar cambios contractuales con Flutter.
+
+## DEC-006: Representación de precios sin números de punto flotante
+- **Fecha:** 2026-11-15
+- **Responsable(s):** Valeria Bernal Salcedo
+- **Estado:** Propuesta (aplicada en el prototipo)
+- **Contexto:** Los precios de alimentos deben conservar centavos exactos al pasar entre Python, JSON, Flutter y la base.
+- **Alternativas consideradas:**
+  1. **Usar `float`:** más directo, pero puede introducir representaciones inexactas.
+  2. **Usar `Decimal` en Python y centavos enteros en JSON:** exactitud y contrato claro; exige conversión explícita.
+- **Decisión tomada:** Emplear `Decimal` en dominio y representar importes expuestos en JSON mediante `precio_centavos` entero.
+- **Justificación con datos del sistema:** El prototipo usa estas convenciones; todavía no hay mediciones de integración PostgreSQL/Flutter para declararlas definitivas.
+- **Consecuencias / riesgos:** Alinear con `NUMERIC` de PostgreSQL, validaciones de valores positivos y modelos de Flutter antes de aceptar el contrato definitivo.
+
+## DEC-007: Archivos CSV/JSON, limpieza pandas y eventos sintéticos reproducibles
+- **Fecha:** 2026-11-15
+- **Responsable(s):** Valeria Bernal Salcedo
+- **Estado:** Propuesta (implementada en scripts de demostración)
+- **Contexto:** La rúbrica requiere lectura/escritura de archivos, limpieza y pruebas sobre grandes volúmenes sin usar información personal real.
+- **Alternativas consideradas:**
+  1. **Cargar datos de personas y pedidos reales:** más realista, pero innecesario y riesgoso para privacidad.
+  2. **Generar registros sintéticos deterministas:** repetible y apto para pruebas, aunque no representa operación real.
+- **Decisión tomada:** Usar gestores de contexto `with` para CSV/JSON, pandas para depuración y un generador parametrizable de **100 000 eventos sintéticos**.
+- **Justificación con datos del sistema:** Evidencia previa del entorno asistido: limpieza de 5 filas de ejemplo a 3 válidas; 100 000 eventos distribuidos 33 334 / 33 333 / 33 333 entre campus demo 1, 2 y 3. Pendiente repetir localmente.
+- **Consecuencias / riesgos:** Etiquetar datos como sintéticos; no equiparar eventos con pedidos ni usar el conteo para afirmar que shards o réplicas funcionan.
+
+## DEC-008: Clave lógica de fragmentación por campus
+- **Fecha:** 2026-11-11
+- **Responsable(s):** Valeria Bernal Salcedo; Valeria Paola Chávez Flores; Vanessa Carolina Torres Rojas
+- **Estado:** Aceptada a nivel conceptual (implementación pendiente)
+- **Contexto:** La información de pedidos y catálogo local debe distribuirse de forma coherente con la ubicación del establecimiento.
+- **Alternativas consideradas:**
+  1. **Fragmentar por usuario:** complica que un mismo usuario opere en varios campus.
+  2. **Fragmentar por `id_campus` del establecimiento:** agrupa operaciones locales y permite enrutar pedidos por campus.
+- **Decisión tomada:** Utilizar `id_campus` **derivado del establecimiento** como clave de distribución lógica de datos de negocio. Mantener identidad y foro global fuera de dicha fragmentación.
+- **Justificación con datos del sistema:** La primera entrega describe explícitamente la distribución por campus; el documento técnico de segunda plantea `id_campus` en PK/FK de tablas locales.
+- **Consecuencias / riesgos:** La asignación real campus→grupo A/B, nodos, versión de PostgreSQL, réplica y pruebas de partición deben ser justificadas por Ingeniería de Datos; no presentarlas como validadas.
+
+## DEC-009: Postura CAP provisional: consistencia de escrituras
+- **Fecha:** 2026-11-15
+- **Responsable(s):** Valeria Bernal Salcedo; Vanessa Carolina Torres Rojas (revisión técnica pendiente)
+- **Estado:** Propuesta (sin pruebas de red)
+- **Contexto:** Un fallo o partición entre nodos no debe permitir aceptar dos versiones incompatibles de pedidos o disponibilidad.
+- **Alternativas consideradas:**
+  1. **Permitir escritura en ambos lados:** mayor disponibilidad aparente, pero riesgo de doble primario/conflictos.
+  2. **Rechazar escrituras sin primario legítimo:** protege consistencia, reduce disponibilidad temporal.
+- **Decisión tomada:** Ante partición, priorizar consistencia en **pedidos y disponibilidad**, bloqueando escrituras cuando no se compruebe el primario; tolerar lecturas de catálogo con marca de actualización.
+- **Justificación con datos del sistema:** La propuesta se deriva de los requisitos de integridad de pedidos; no se han presentado resultados medidos de replicación, latencia, RPO, RTO ni failover.
+- **Consecuencias / riesgos:** Definir réplica asíncrona/síncrona, quórum, fencing y promoción, y probar fallas en entorno autorizado antes de etiquetar esta postura como aceptada.
+
+## DEC-010: Flujo de trabajo GitHub y trazabilidad de asistencia de IA
+- **Fecha:** 2026-11-11
+- **Responsable(s):** Valeria Bernal Salcedo; Valeria Paola Chávez Flores; Vanessa Carolina Torres Rojas
+- **Estado:** Aceptada (primera entrega)
+- **Contexto:** El proyecto académico requiere historial comprobable, revisión cruzada y registro de apoyo de IA.
+- **Alternativas consideradas:**
+  1. **Cambios directos a `main` sin revisión:** menor fricción, pero sin control de calidad ni segunda revisión.
+  2. **Ramas, commits, issues y pull requests revisados:** mayor trazabilidad, requiere documentación y disciplina.
+- **Decisión tomada:** Trabajar con ramas `feature/`, `docs/`, `fix/` y `test/`; integrar por PR revisado por **otra integrante**; registrar uso de IA en bitácora y mensaje de commit cuando aplique.
+- **Justificación con datos del sistema:** README del repositorio y carta de uso de IA de primera entrega; `docs/bitacora_ia.md` ya contiene entradas del 7 al 15 de noviembre.
+- **Consecuencias / riesgos:** No marcar revisión, PR aprobado ni CI verde sin evidencias. Relacionar issues y SHAs reales después de publicarlos.
+
+## DEC-011: Pruebas de Python y controles automáticos en GitHub Actions
+- **Fecha:** 2026-11-15
+- **Responsable(s):** Valeria Bernal Salcedo
+- **Estado:** Propuesta (archivos preparados; ejecución en GitHub pendiente)
+- **Contexto:** La rúbrica requiere cobertura mínima de 60 %, PEP 8 y revisión de seguridad y dependencias en cada cambio.
+- **Alternativas consideradas:**
+  1. **Solo pruebas manuales:** poco esfuerzo inicial, resultados no repetibles.
+  2. **pytest/pytest-cov, Ruff, Bandit y pip-audit en Actions:** control repetible, con costo de mantenimiento y atención a hallazgos.
+- **Decisión tomada:** Configurar CI Python con **pytest y cobertura ≥60 %**, Ruff, Bandit y pip-audit; exigir validación real antes de fusionar.
+- **Justificación con datos del sistema:** Criterios PY-31 a PY-35 de la rúbrica; existe workflow en el paquete descargable. La cifra previa de 42 pruebas y 93.65 % solo describe el entorno asistido.
+- **Consecuencias / riesgos:** Ejecutar comandos en laptop y GitHub, documentar logs y corregir alertas. No interpretar la existencia del YAML como éxito de CI.
+
+
+---
+
+## Información que todavía requiere acuerdo del equipo
+
+- Mapa real de campus a grupos/nodos; versión final de PostgreSQL y política de replicación/quórum.
+- Estados del pedido, cambios de disponibilidad, confirmación y cancelación.
+- Registro, verificación de correo, tokens y retención de información personal.
+- Permisos y moderación en foros; orígenes CORS permitidos en producción.
+- Evidencia de ejecución de CI, pruebas de fallos de nodos y controles de infraestructura.
