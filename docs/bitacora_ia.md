@@ -1,8 +1,15 @@
 # Bitácora de uso de IA
+**Proyecto:** Sistema multiplataforma de cafeterías universitarias de la UAA. **Responsable de esta implementación:** Valeria Bernal Salcedo. **Fecha de actualización:** 15/11/2026.
 
 Se registran solo los usos que produjeron algo integrado al proyecto o que
 influyeron en una decisión. 
 
-| # | Fecha e integrante | Herramienta | Propósito | Resultado (aceptado / modificado / descartado y por qué) | Verificación | Commit relacionado |
+| Fecha | Participante | Herramienta | Motivo/solicitud | Resultado utilizado | Verificación y limitación | Commit/PR |
 |---|---|---|---|---|---|---|
-| 1 | [AAAA-MM-DD] / [Nombre] | [p. ej. Claude chat] | [qué se quería resolver] | [qué se aceptó, qué se cambió, qué se descartó] | [prueba, ejecución, revisión, doc. oficial] | [hash del commit] |
+| 07/11/2026 | Valeria Bernal Salcedo | ChatGPT | Revisar alcance del proyecto integrador y organizar definición del sistema de cafeterías. | Orientación sobre alcance, relaciones campus/cafetería/establecimiento, roles y tecnologías para la propuesta. | Contrastar con documento de primera entrega y acuerdos del equipo | No existió commit |
+| 11/11/2026 | Valeria Bernal Salcedo  Valeria Paola Chávez Flores Vanessa Carolina Torres Rojas | ChatGPT y Claude | Estructurar/revisar la primera entrega y compromisos de IA. | Documento técnico entregado con reglas de negocio y carta de IA fechada 11/11/2026. | La aprobación/entrega fue comunicada por el equipo | No existió commit |
+| 12/11/2026 | Vanessa Carolina Torres Rojas | ChatGPT | Crear rúbrica, dividir trabajo por entregas y materias | Identificación de requisitos por materia, dependencias e instrumentos de seguimiento. | Contrastar con documentos oficiales | No existió commit |
+| 13/11/2026 | Valeria Bernal Salcedo | ChatGPT | Revisar rúbrica, correcciones en el trabajo por entregas, revisar asignación y preparar desarrollo. | Identificación de requisitos por materia, dependencias e instrumentos de seguimiento. | Contrastar con rúbrica corregida y documentos oficiales | No existió commit |
+| 15/11/2026 | Valeria Bernal Salcedo | ChatGPT  | Generar base modular de Python/FastAPI, servicios, repositorio sintético, POO, errores, tests y OpenAPI. | Archivos `backend/src`, `backend/tests`, dependencias y documentación. | **Ejecución local en entorno asistido:** 42 pruebas aprobadas; cobertura de ramas **93.65 %**. Necesita revisión de Valeria y validación por segunda integrante antes de fusionar. | **PENDIENTE:** commit sugerido `feat(python): base modular FastAPI y pruebas [IA: ChatGPT, revisado]`. |
+| 15/11/2026 | Valeria Bernal Salcedo | ChatGPT  | Implementar JSON/CSV con `with`, ETL pandas y generador de gran volumen. | `etl/`, `scripts/`, CSV ejemplo y generador determinista. | **Ejecutado localmente:** pandas limpió 5 filas → 3; generador creó **100000** eventos en campus demo 1/2/3: 33334/33333/33333. Datos no oficiales, sin pruebas de SQL o replicación. | **PENDIENTE:** incluir con el PR de Python. |
+| 15/11/2026 | Valeria Bernal Salcedo | ChatGPT | Configurar controles automáticos, documentación y registros de GitHub. | `.github/workflows/python-ci.yml`, contrato API, guía y anexos de registros. | **Pendiente ejecución real** de GitHub Actions, Ruff, Bandit y pip-audit; CI generado, no declarado verde. Los registros deben aprobarse y fusionarse manualmente. | **PENDIENTE:** URL de PR y SHA real. |
