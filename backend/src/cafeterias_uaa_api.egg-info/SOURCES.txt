@@ -1,0 +1,12 @@
+pyproject.toml
+src/cafeterias_api/__init__.py
+src/cafeterias_api/domain/__init__.py
+src/cafeterias_api/etl/__init__.py
+src/cafeterias_api/repositories/__init__.py
+src/cafeterias_api/routers/__init__.py
+src/cafeterias_api/services/__init__.py
+src/cafeterias_uaa_api.egg-info/PKG-INFO
+src/cafeterias_uaa_api.egg-info/SOURCES.txt
+src/cafeterias_uaa_api.egg-info/dependency_links.txt
+src/cafeterias_uaa_api.egg-info/requires.txt
+src/cafeterias_uaa_api.egg-info/top_level.txt
