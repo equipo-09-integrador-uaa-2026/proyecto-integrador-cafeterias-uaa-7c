@@ -154,9 +154,11 @@ La configuración de CORS para Flutter web, HTTPS, autenticación y permisos que
 
 ## 9. Limitaciones actuales
 
-La API todavía no incluye autenticación, registro de usuarios, verificación de correo, creación de pedidos, modificación de disponibilidad, foros ni conexiones a las bases de datos distribuidas.
 
-La precisión y validación monetaria, así como la integridad de las relaciones entre entidades, deberán reforzarse antes de utilizar datos operativos.
+El dominio valida actualmente que los precios sean Decimal, finitos, no negativos y compatibles con centavos.
+
+Continúan pendientes la validación integral de relaciones entre entidades, los límites de negocio definitivos y la integración transaccional con PostgreSQL.
+
 
 ## 10. Verificación y referencias
 
