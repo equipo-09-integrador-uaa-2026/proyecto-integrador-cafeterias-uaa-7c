@@ -1,4 +1,8 @@
 
+from cafeterias_api.domain.excepciones import (
+    AlimentoNoDisponible,
+    ProductoNoEncontrado,
+)
 from cafeterias_api.domain.models import Alimento
 from cafeterias_api.repositories.alimentos import RepositorioAlimentos
 
@@ -27,7 +31,27 @@ class ServicioCatalogo:
         id_campus: int,
         id_establecimiento: int,
         id_producto: int,
-    ) -> Alimento | None:
-        return self._repositorio.obtener(
+    ) -> Alimento:
+        alimento = self._repositorio.obtener(
             id_campus, id_establecimiento, id_producto
         )
+
+        if alimento is None:
+            raise ProductoNoEncontrado("Producto no encontrado")
+
+        return alimento
+
+    def validar_disponibilidad_para_pedido(
+        self,
+        id_campus: int,
+        id_establecimiento: int,
+        id_producto: int,
+    ) -> Alimento:
+        alimento = self.obtener_producto(
+            id_campus, id_establecimiento, id_producto
+        )
+
+        if not alimento.disponible:
+            raise AlimentoNoDisponible("Producto no disponible")
+
+        return alimento
