@@ -18,7 +18,7 @@ Alternativas consideradas:
 2. FastAPI: permite definir rutas, validar solicitudes
    y generar documentación OpenAPI automáticamente.
 
-La elección corresponde a DEC-006 
+La elección corresponde a DEC-012 y está pendiente de ratificación por el equipo.
 
 ## Organización
 
@@ -113,4 +113,3 @@ identificadores, no mediante listas de objetos relacionados.
 - Repositorios PostgreSQL.
 - Autenticación, roles y permisos reales.
 - Pruebas de integración y seguridad.
-```
