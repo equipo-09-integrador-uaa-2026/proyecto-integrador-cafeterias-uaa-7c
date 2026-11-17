@@ -49,6 +49,9 @@ htmlcov/
 data/
 backups/
 
+# Archivos producidos por los scripts Python
+backend/generated/
+
 # Flutter / Android
 android/local.properties
 *.jks
