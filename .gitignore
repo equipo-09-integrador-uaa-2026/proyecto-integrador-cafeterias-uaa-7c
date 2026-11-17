@@ -52,6 +52,9 @@ backups/
 # Archivos producidos por los scripts Python
 backend/generated/
 
+# Permitir exclusivamente el CSV sintético de ejemplo
+!backend/examples/catalogo_sucio.csv
+
 # Flutter / Android
 android/local.properties
 *.jks

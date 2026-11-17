@@ -1,0 +1,12 @@
+
+id_campus,id_establecimiento,id_producto,nombre,precio,disponible
+1,10,1,  Sandwich   de prueba  ,45.00,Si
+1,10,2,Agua de prueba,18.00,TRUE
+2,20,1,  Ensalada  de prueba  ,55.00,no
+1,10,1,Sandwich repetido,45.00,si
+1,10,3,   ,23.00,true
+1,10,4,Pan de prueba,-5.00,si
+1,10,5,Jugo de prueba,12.345,si
+1,10,6,Fruta de prueba,15.00,quizas
+X,10,7,Barra de prueba,10.00,si
+2,20,2,Cafe   de prueba,27,1
