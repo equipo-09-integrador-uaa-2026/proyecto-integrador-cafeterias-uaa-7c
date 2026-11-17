@@ -42,8 +42,8 @@ jobs:
           cache: pip
           cache-dependency-path: backend/pyproject.toml
 
-      - name: Actualizar pip
-        run: python -m pip install --upgrade pip
+      - name: Actualizar pip y setuptools
+        run: python -m pip install --upgrade pip "setuptools>=84.1.0"
 
       - name: Instalar proyecto y herramientas
         run: python -m pip install -e ".[dev]"
