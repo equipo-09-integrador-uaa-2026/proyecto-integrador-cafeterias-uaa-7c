@@ -80,13 +80,13 @@ de nodos, controles de seguridad) se justifica con datos del propio sistema.
 ## DEC-007: Archivos CSV/JSON, limpieza pandas y eventos sintéticos reproducibles
 - **Fecha:** 2026-11-15
 - **Responsable(s):** Valeria Bernal Salcedo
-- **Estado:** Propuesta (implementada en scripts de demostración)
+- **Estado:** Propuesta (lectura/escritura y limpieza pandas implementadas en el repositorio; generación de 100 000 eventos pendiente del Issue #6).
 - **Contexto:** La rúbrica requiere lectura/escritura de archivos, limpieza y pruebas sobre grandes volúmenes sin usar información personal real.
 - **Alternativas consideradas:**
   1. **Cargar datos de personas y pedidos reales:** más realista, pero innecesario y riesgoso para privacidad.
   2. **Generar registros sintéticos deterministas:** repetible y apto para pruebas, aunque no representa operación real.
 - **Decisión tomada:** Usar gestores de contexto `with` para CSV/JSON, pandas para depuración y un generador parametrizable de **100 000 eventos sintéticos**.
-- **Justificación con datos del sistema:** Evidencia previa del entorno asistido: limpieza de 5 filas de ejemplo a 3 válidas; 100 000 eventos distribuidos 33 334 / 33 333 / 33 333 entre campus demo 1, 2 y 3. Pendiente repetir localmente.
+- **Justificación con datos del sistema:** En el Issue #5 se implementaron funciones de lectura/escritura JSON y CSV, además de un ETL con pandas. El ejemplo actual contiene 10 registros sintéticos y produce 4 válidos y 6 descartados, según los resultados esperados y las pruebas del código. La referencia histórica a 5 filas procesadas y 100 000 eventos corresponde a un prototipo asistido anterior; el generador de volumen todavía debe integrarse y verificarse en este repositorio durante el Issue #6.
 - **Consecuencias / riesgos:** Etiquetar datos como sintéticos; no equiparar eventos con pedidos ni usar el conteo para afirmar que shards o réplicas funcionan.
 
 ## DEC-008: Clave lógica de fragmentación por campus

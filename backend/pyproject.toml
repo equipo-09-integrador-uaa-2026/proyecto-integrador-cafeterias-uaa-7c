@@ -10,7 +10,8 @@ description = "Backend del proyecto Cafeterías UAA"
 requires-python = ">=3.11"
 dependencies = [
     "fastapi>=0.115,<1",
-    "uvicorn>=0.30,<1"
+    "uvicorn>=0.30,<1",
+    "pandas>=2.2,<3"
 ]
 
 [project.optional-dependencies]
