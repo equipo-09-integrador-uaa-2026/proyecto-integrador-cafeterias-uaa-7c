@@ -128,14 +128,15 @@ de nodos, controles de seguridad) se justifica con datos del propio sistema.
 ## DEC-011: Pruebas de Python y controles automáticos en GitHub Actions
 - **Fecha:** 2026-11-15
 - **Responsable(s):** Valeria Bernal Salcedo
-- **Estado:** Propuesta (archivos preparados; ejecución en GitHub pendiente)
+- **Estado:** Propuesta (workflow implementado y comprobado mediante ejecución satisfactoria de GitHub Actions; pendiente aceptación final del equipo).
 - **Contexto:** La rúbrica requiere cobertura mínima de 60 %, PEP 8 y revisión de seguridad y dependencias en cada cambio.
 - **Alternativas consideradas:**
   1. **Solo pruebas manuales:** poco esfuerzo inicial, resultados no repetibles.
   2. **pytest/pytest-cov, Ruff, Bandit y pip-audit en Actions:** control repetible, con costo de mantenimiento y atención a hallazgos.
 - **Decisión tomada:** Configurar CI Python con **pytest y cobertura ≥60 %**, Ruff, Bandit y pip-audit; exigir validación real antes de fusionar.
-- **Justificación con datos del sistema:** Criterios PY-31 a PY-35 de la rúbrica; existe workflow en el paquete descargable. La cifra previa de 42 pruebas y 93.65 % solo describe el entorno asistido.
+- **Justificación con datos del sistema:** En el Issue #7 se implementó `.github/workflows/python-ci.yml` para automatizar Ruff, pytest/pytest-cov, Bandit y pip-audit. La primera ejecución aprobó 92 pruebas, alcanzó 98.06 % de cobertura y superó Ruff y Bandit según sus umbrales, pero pip-audit identificó vulnerabilidades en setuptools 79.0.1. Se incorporó una actualización a setuptools>=84.1.0 para remediar el hallazgo.
 - **Consecuencias / riesgos:** Ejecutar comandos en laptop y GitHub, documentar logs y corregir alertas. No interpretar la existencia del YAML como éxito de CI.
+- **Issue / PR relacionado:** #7; PR aprobado.
 
 
 ## DEC-012: Selección de FastAPI y arquitectura modular Python
