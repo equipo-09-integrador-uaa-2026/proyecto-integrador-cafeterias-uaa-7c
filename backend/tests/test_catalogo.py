@@ -1,5 +1,7 @@
+import pytest
 
 from cafeterias_api.dependencies import crear_servicio_catalogo
+from cafeterias_api.domain.excepciones import ProductoNoEncontrado
 
 
 def test_catalogo_tiene_tres_productos_demo() -> None:
@@ -46,7 +48,9 @@ def test_obtener_producto_por_clave_compuesta() -> None:
     assert producto.nombre == "Ensalada de prueba"
 
 
+
 def test_producto_no_encontrado_en_otro_campus() -> None:
     servicio = crear_servicio_catalogo()
 
-    assert servicio.obtener_producto(1, 20, 1) is None
+    with pytest.raises(ProductoNoEncontrado):
+        servicio.obtener_producto(1, 20, 1)

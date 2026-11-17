@@ -4,6 +4,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Path, Query
 
 from cafeterias_api.dependencies import crear_servicio_catalogo
+from cafeterias_api.domain.excepciones import ProductoNoEncontrado
 from cafeterias_api.schemas.productos import ProductoRespuesta, convertir_producto
 from cafeterias_api.services.catalogo import ServicioCatalogo
 
@@ -32,6 +33,7 @@ def listar_productos(
     return [convertir_producto(alimento) for alimento in alimentos]
 
 
+
 @router.get(
     "/{id_producto}",
     response_model=ProductoRespuesta,
@@ -43,16 +45,16 @@ def obtener_producto(
     id_establecimiento: Annotated[int, Query(gt=0)],
     servicio: ServicioDep,
 ) -> ProductoRespuesta:
-    alimento = servicio.obtener_producto(
-        id_campus=id_campus,
-        id_establecimiento=id_establecimiento,
-        id_producto=id_producto,
-    )
-
-    if alimento is None:
+    try:
+        alimento = servicio.obtener_producto(
+            id_campus=id_campus,
+            id_establecimiento=id_establecimiento,
+            id_producto=id_producto,
+        )
+    except ProductoNoEncontrado as error:
         raise HTTPException(
             status_code=404,
-            detail="Producto no encontrado",
-        )
+            detail=str(error),
+        ) from error
 
     return convertir_producto(alimento)
