@@ -153,6 +153,20 @@ de nodos, controles de seguridad) se justifica con datos del propio sistema.
 - **Issue / PR relacionado:** #2; PR pendiente.
 
 
+## DEC-013: Contrato REST de consulta para integración Python y Flutter
+
+- **Fecha:** 2026-11-16
+- **Responsable(s):** Valeria Bernal Salcedo (propuesta); revisión pendiente con la responsable de Flutter.
+- **Estado:** Propuesta
+- **Contexto:** Flutter necesita consultar campus, cafeterías, establecimientos y productos mediante un contrato JSON estable. Los productos pueden tener identificadores locales repetidos entre establecimientos y campus.
+- **Alternativas consideradas:**
+  1. **Exponer directamente los objetos internos de Python:** requiere menos conversiones, pero acopla Flutter a la implementación interna y dificulta cambios posteriores.
+  2. **Utilizar schemas Pydantic y endpoints REST versionados:** define respuestas verificables y documentadas mediante OpenAPI, aunque requiere mantener los modelos de respuesta.
+- **Decisión tomada:** Utilizar endpoints GET bajo `/api/v1`, schemas explícitos y precios en centavos enteros. Para consultar un producto individual, exigir `id_campus`, `id_establecimiento` e `id_producto`.
+- **Justificación con datos del sistema:** El prototipo incluye dos campus, dos cafeterías, dos establecimientos y tres productos sintéticos. Existen productos con `id_producto=1` en diferentes campus. Las pruebas del Issue #3 comprueban filtros, respuestas 200, errores 404/422 y generación de OpenAPI.
+- **Consecuencias / riesgos:** El contrato deberá acordarse con Flutter. La futura conexión PostgreSQL debe conservar integridad y evitar diferencias entre campus, establecimientos y productos. La versión actual es de consulta y no incluye autenticación ni escrituras.
+- **Issue / PR relacionado:** #3; PR pendiente.
+
 ---
 
 ## Información que todavía requiere acuerdo del equipo

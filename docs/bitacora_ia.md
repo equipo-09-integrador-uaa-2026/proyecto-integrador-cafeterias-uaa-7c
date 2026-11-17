@@ -2,7 +2,7 @@
 **Proyecto:** Sistema multiplataforma de cafeterías universitarias de la UAA. **Responsable de esta implementación:** Valeria Bernal Salcedo. **Fecha de actualización:** 15/11/2026.
 
 Se registran solo los usos que produjeron algo integrado al proyecto o que
-influyeron en una decisión. 
+influyeron en una decisión.
 
 | Fecha | Participante | Herramienta | Motivo/solicitud | Resultado utilizado | Verificación y limitación | Commit/PR |
 |---|---|---|---|---|---|---|
@@ -14,4 +14,4 @@ influyeron en una decisión.
 | 15/11/2026 | Valeria Bernal Salcedo | ChatGPT  | Implementar JSON/CSV con `with`, ETL pandas y generador de gran volumen. | `etl/`, `scripts/`, CSV ejemplo y generador determinista. | **Ejecutado localmente:** pandas limpió 5 filas → 3; generador creó **100000** eventos en campus demo 1/2/3: 33334/33333/33333. Datos no oficiales, sin pruebas de SQL o replicación. | **PENDIENTE:** incluir con el PR de Python. |
 | 15/11/2026 | Valeria Bernal Salcedo | ChatGPT | Configurar controles automáticos, documentación y registros de GitHub. | `.github/workflows/python-ci.yml`, contrato API, guía y anexos de registros. | **Pendiente ejecución real** de GitHub Actions, Ruff, Bandit y pip-audit; CI generado, no declarado verde. Los registros deben aprobarse y fusionarse manualmente. | **PENDIENTE:** URL de PR y SHA real. |
 | 16/11/2026 | Valeria Bernal Salcedo | ChatGPT | Desarrollo guiado del backend Python: POO, herencia, polimorfismo, repositorios, servicios, rutas y pruebas. | Implementación de los módulos y documentación UML del Issue #2. | 18 pruebas aprobadas localmente y verificación de Ruff, sujeta al resultado registrado. API /health comprobada. Pendiente revisión del PR e integración con PostgreSQL. | Commits de feature/python-arquitectura; PR pendiente. |
-
+| 16/11/2026 | Valeria Bernal Salcedo | ChatGPT | Desarrollo guiado de la API REST del catálogo, modelos JSON, filtros, pruebas y documentación del contrato para Flutter. | Endpoints GET de campus, cafeterías, establecimientos y productos; schemas Pydantic; 18 pruebas nuevas; contrato `docs/contrato_api.md`. | 36 pruebas aprobadas localmente según verificación de la responsable; comprobar Ruff y conservar capturas. Datos sintéticos, sin PostgreSQL ni autenticación real. | Issue #3; commits `cd0b643` y `2edc467`; PR pendiente. |
