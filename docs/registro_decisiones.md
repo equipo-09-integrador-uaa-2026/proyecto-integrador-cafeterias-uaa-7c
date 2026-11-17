@@ -80,13 +80,13 @@ de nodos, controles de seguridad) se justifica con datos del propio sistema.
 ## DEC-007: Archivos CSV/JSON, limpieza pandas y eventos sintéticos reproducibles
 - **Fecha:** 2026-11-15
 - **Responsable(s):** Valeria Bernal Salcedo
-- **Estado:** Propuesta (lectura/escritura y limpieza pandas implementadas en el repositorio; generación de 100 000 eventos pendiente del Issue #6).
+- **Estado:** Propuesta (lectura/escritura CSV/JSON, limpieza pandas y generador de eventos sintéticos implementados; pendiente validación final del equipo).
 - **Contexto:** La rúbrica requiere lectura/escritura de archivos, limpieza y pruebas sobre grandes volúmenes sin usar información personal real.
 - **Alternativas consideradas:**
   1. **Cargar datos de personas y pedidos reales:** más realista, pero innecesario y riesgoso para privacidad.
   2. **Generar registros sintéticos deterministas:** repetible y apto para pruebas, aunque no representa operación real.
 - **Decisión tomada:** Usar gestores de contexto `with` para CSV/JSON, pandas para depuración y un generador parametrizable de **100 000 eventos sintéticos**.
-- **Justificación con datos del sistema:** En el Issue #5 se implementaron funciones de lectura/escritura JSON y CSV, además de un ETL con pandas. El ejemplo actual contiene 10 registros sintéticos y produce 4 válidos y 6 descartados, según los resultados esperados y las pruebas del código. La referencia histórica a 5 filas procesadas y 100 000 eventos corresponde a un prototipo asistido anterior; el generador de volumen todavía debe integrarse y verificarse en este repositorio durante el Issue #6.
+- **Justificación con datos del sistema:** En el Issue #5 se implementaron las operaciones JSON/CSV y la limpieza con pandas, utilizando 10 registros sintéticos, de los cuales 4 se conservaron y 6 se descartaron. En el Issue #6 se incorporó un generador configurable por cantidad, semilla y ruta de salida, con pruebas automatizadas que incluyen 100 000 eventos. La configuración de referencia utiliza la semilla 2026 y dos campus ficticios con 50 000 eventos cada uno. Las métricas reales de tiempo, tamaño y verificación se documentan en `docs/datos_sinteticos_python.md`.
 - **Consecuencias / riesgos:** Etiquetar datos como sintéticos; no equiparar eventos con pedidos ni usar el conteo para afirmar que shards o réplicas funcionan.
 
 ## DEC-008: Clave lógica de fragmentación por campus
