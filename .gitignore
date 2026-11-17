@@ -34,8 +34,12 @@ __pycache__/
 .venv/
 venv/
 .pytest_cache/
+.ruff_cache/
 .coverage
 htmlcov/
+
+# Metadatos generados al instalar paquetes Python
+*.egg-info/
 
 # Secretos y configuración local (nunca subir)
 .env
@@ -47,6 +51,12 @@ htmlcov/
 *.csv
 data/
 backups/
+
+# Archivos producidos por los scripts Python
+backend/generated/
+
+# Permitir exclusivamente el CSV sintético de ejemplo
+!backend/examples/catalogo_sucio.csv
 
 # Flutter / Android
 android/local.properties
