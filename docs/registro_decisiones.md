@@ -138,6 +138,21 @@ de nodos, controles de seguridad) se justifica con datos del propio sistema.
 - **Consecuencias / riesgos:** Ejecutar comandos en laptop y GitHub, documentar logs y corregir alertas. No interpretar la existencia del YAML como éxito de CI.
 
 
+## DEC-012: Selección de FastAPI y arquitectura modular Python
+
+- **Fecha:** 2026-11-16
+- **Responsable(s):** Valeria Bernal Salcedo
+- **Estado:** Propuesta (implementada en prototipo; pendiente de aprobación del equipo)
+- **Contexto:** El proyecto necesita servicios Python para Flutter, una API REST documentada, programación orientada a objetos y una arquitectura que permita integrar posteriormente PostgreSQL.
+- **Alternativas consideradas:**
+  1. **Flask:** framework flexible y sencillo; requiere configurar por separado más componentes para validación de datos y documentación OpenAPI.
+  2. **FastAPI:** permite generar documentación OpenAPI, utilizar type hints y organizar rutas mediante APIRouter; implica conocer sus modelos y mecanismos de dependencias.
+- **Decisión tomada:** Utilizar FastAPI para el prototipo y separar el backend en domain, repositories, services, routers y dependencies.py.
+- **Justificación con datos del sistema:** El prototipo implementa /health, clases POO, un repositorio de productos en memoria y un servicio de catálogo. En la computadora de desarrollo se han ejecutado 18 pruebas satisfactoriamente, según la verificación local de la responsable. La API aún no utiliza PostgreSQL.
+- **Consecuencias / riesgos:** Mantener interfaces independientes del almacenamiento, documentar las respuestas JSON, coordinar el contrato con Flutter y comprobar la integración posterior. La elección requiere revisión del equipo.
+- **Issue / PR relacionado:** #2; PR pendiente.
+
+
 ---
 
 ## Información que todavía requiere acuerdo del equipo
