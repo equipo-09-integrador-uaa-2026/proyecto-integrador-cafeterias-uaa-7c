@@ -38,6 +38,9 @@ venv/
 .coverage
 htmlcov/
 
+# Metadatos generados al instalar paquetes Python
+*.egg-info/
+
 # Secretos y configuración local (nunca subir)
 .env
 *.pem
