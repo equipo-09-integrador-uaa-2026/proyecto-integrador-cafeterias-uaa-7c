@@ -7,6 +7,7 @@ class TarjetaProducto extends StatelessWidget {
   final String descripcion;
   final double precio;
   final bool disponible;
+  final List<String> ingredientes;
   final VoidCallback? alTocar;
 
   const TarjetaProducto({
@@ -15,6 +16,7 @@ class TarjetaProducto extends StatelessWidget {
     required this.descripcion,
     required this.precio,
     required this.disponible,
+    this.ingredientes = const [],
     this.alTocar,
   });
 
@@ -39,6 +41,13 @@ class TarjetaProducto extends StatelessWidget {
                     Text(nombre, style: textos.titleMedium),
                     const SizedBox(height: 4),
                     Text(descripcion, style: textos.bodyMedium),
+                    if (ingredientes.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        'Ingredientes: ${ingredientes.join(', ')}',
+                        style: textos.bodySmall,
+                      ),
+                    ],
                     const SizedBox(height: 8),
                     EtiquetaDisponibilidad(disponible: disponible),
                   ],
