@@ -454,3 +454,95 @@ Las evidencias se encuentran en:
 **Commit relacionado:** `f70e0fb`.
 
 **Pull Request:** pendiente.
+
+## DEC-017 — Replicación física asíncrona PostgreSQL mediante Docker
+
+**Fecha:** 18/11/2026
+**Estado:** Aplicada y verificada en el entorno experimental de DAT-12; pendiente de integración con el sistema completo.
+**Responsable:** Vanessa Carolina Torres Rojas
+**Materia:** Ingeniería de Datos I
+**Entrega:** Segunda
+**Issue relacionado:** #51 — DAT-12
+
+### Contexto
+
+La arquitectura distribuida de DAT-09 propone mecanismos de replicación PostgreSQL para apoyar la disponibilidad y las consultas de los distintos campus.
+
+En DAT-11 se implementaron cuatro nodos PostgreSQL mediante Docker Compose, con fragmentación horizontal de pedidos en N1, N2 y N3.
+
+Sin embargo, los datos de esos fragmentos no se replicaban automáticamente.
+
+Era necesario implementar y comprobar un mecanismo de replicación real, sin eliminar los datos existentes ni modificar la distribución de los campus.
+
+### Alternativas consideradas
+
+1. Mantener únicamente la fragmentación horizontal sin réplicas.
+2. Configurar replicación física síncrona desde el inicio.
+3. Configurar una primera replicación física asíncrona entre un primario y una réplica.
+4. Implementar simultáneamente réplicas para todos los nodos de campus.
+
+### Decisión
+
+Se seleccionó la alternativa 3: implementar una primera réplica física asíncrona de PostgreSQL utilizando Docker Compose.
+
+Se establecieron los siguientes componentes:
+
+- **N1:** primario PostgreSQL correspondiente al Campus Central.
+- **N1-R:** réplica física secundaria de N1, configurada en modo de solo lectura.
+- **N0, N2 y N3:** conservan las funciones establecidas en DAT-11.
+
+La replicación se implementó mediante streaming WAL.
+
+La réplica se inicializó utilizando `pg_basebackup` y un volumen Docker independiente.
+
+Se configuró un usuario dedicado `dat12_replica`, autenticación `scram-sha-256`, autorización en `pg_hba.conf` y un archivo privado `.pgpass`.
+
+No se implementó promoción automática ni failover.
+
+### Justificación
+
+La replicación física asíncrona permitió demostrar la reproducción automática de cambios con una configuración acotada y compatible con PostgreSQL 18.
+
+La implementación conserva los pedidos previamente almacenados, utiliza instancias independientes y distingue la replicación de la fragmentación horizontal.
+
+La modalidad asíncrona evita exigir confirmación de la réplica para cada escritura del primario, aunque puede presentar retrasos y riesgo de pérdida de cambios recientes si falla el primario antes de su reproducción.
+
+### Verificaciones realizadas
+
+- N1 funciona como primario.
+- N1-R funciona en modo recuperación.
+- El primario reporta `streaming` y `async`.
+- La réplica recibe WAL desde `n1:5432`.
+- Las inserciones realizadas en N1 aparecen en N1-R.
+- Las actualizaciones se reproducen automáticamente.
+- N1-R rechaza escrituras directas.
+- La réplica se reconecta después de reiniciarse.
+- Los cambios posteriores al reinicio siguen reproduciéndose.
+- Los fragmentos de N2 y N3 conservan sus datos.
+- La prueba automatizada de replicación finalizó correctamente.
+
+### Consecuencias y limitaciones
+
+- La implementación agrega una réplica física de N1, pero no de N2 ni N3.
+- N0 no coordina todavía la replicación.
+- No se implementó replicación síncrona.
+- No se configuró un slot permanente de replicación.
+- Una desconexión prolongada puede requerir una nueva copia base si se eliminan los segmentos WAL necesarios.
+- No existe failover ni promoción automática.
+- Los contenedores se ejecutan en una sola computadora, sin tolerancia a fallos físicos independientes.
+- La configuración de `samenet` deberá restringirse para entornos distintos al experimental.
+- La sincronización y el tratamiento definitivo de datos compartidos continúan pendientes.
+
+### Seguimiento
+
+**Documento técnico:** `docs/ingenieria/replicacion_postgresql.md`
+
+**Configuración y pruebas:** `database/postgresql/replicacion/`
+
+**Evidencias:** `docs/ingenieria/evidencias_ingenieria/issue_51/`
+
+**Commit relacionado:** `f75561b`
+
+**Pull Request:** pendiente.
+
+**Implementación extendida, failover y pruebas de particiones:** pendientes.
