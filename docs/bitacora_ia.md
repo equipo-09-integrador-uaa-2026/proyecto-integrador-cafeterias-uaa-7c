@@ -1,7 +1,7 @@
 # Bitácora de uso de IA
 
-**Proyecto:** Sistema multiplataforma de cafeterías universitarias de la UAA.  
-**Responsables:** Integrantes del equipo, según las actividades registradas.  
+**Proyecto:** Sistema multiplataforma de cafeterías universitarias de la UAA.
+**Responsables:** Integrantes del equipo, según las actividades registradas.
 **Última actualización:** 17/11/2026.
 
 Se registran solo los usos que produjeron algo integrado al proyecto o que
@@ -28,3 +28,4 @@ influyeron en una decisión.
 | 17/11/2026 | Vanessa Carolina Torres Rojas | ChatGPT | Revisar en GitHub la integración de las pruebas de integridad del Issue #16 y comprobar la trazabilidad de sus evidencias. | Verificación del script `pruebas_integridad.sql`, las cuatro capturas de pruebas y su correspondiente commit. | Se confirmó la presencia de los archivos y del commit en la rama de trabajo. La revisión de GitHub no sustituye la ejecución de las pruebas en PostgreSQL. | Issue #16; commit `5463a33`; PR pendiente. |
 | 17/11/2026 | Vanessa Carolina Torres Rojas | ChatGPT | Documentar y verificar el modelo relacional, la normalización, las restricciones de integridad, los índices y la reconstrucción del esquema PostgreSQL del Issue #16. | Elaboración de cinco documentos técnicos: modelo_relacional.md, normalizacion.md, integridad_postgresql.md, indices_postgresql.md y reconstruccion_postgresql.md. Verificación de 18 tablas, 8 índices, 3 campus, 3 roles y cuatro consultas EXPLAIN. | Se ejecutaron las pruebas en pgAdmin y se registraron 16 capturas. La normalización identifica redundancias pendientes; las pruebas de integridad no cubren todavía todas las reglas de negocio y no se realizaron mediciones comparativas de rendimiento. | Issue #16; commit a558cbf; PR pendiente. |
 | 17/11/2026 | Valeria Paola Chávez Flores | Claude | Desarrollo guiado de la base de la aplicación Flutter (FL-01): creación del proyecto, estructura común, pantalla inicial, prueba de widget y orientación sobre opciones de `flutter create`. | `app_flutter/lib/main.dart`, `app_flutter/lib/pantallas/pantalla_inicio.dart` y `app_flutter/test/widget_test.dart`. El proyecto base se generó con `flutter create`, sin IA. | `flutter analyze` sin problemas, `flutter test` aprobado y ejecución en Chrome. Pantalla inicial temporal sin datos; Android y Windows sin probar aún. | Issue #15; commit `7719d02`; PR #22. |
+| 18/11/2026 | Valeria Bernal Salcedo | ChatGPT | Configurar autenticación SSH mediante llaves en Ubuntu WSL2 y verificar el rechazo de contraseñas para SEG-09. | Instalación y configuración de OpenSSH Server, generación de llaves Ed25519, acceso mediante llave, restricciones de autenticación y documentación técnica. | Conexión SSH exitosa desde Windows hacia Ubuntu mediante llave; `whoami` devolvió `vaber`. Intento sin llave rechazado con `Permission denied (publickey)`. Pruebas locales, pendiente de implementación en servidores definitivos. | Issue #24; commit y PR pendientes. |
