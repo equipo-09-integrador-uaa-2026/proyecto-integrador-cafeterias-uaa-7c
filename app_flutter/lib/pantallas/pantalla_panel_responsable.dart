@@ -1,0 +1,88 @@
+import 'package:flutter/material.dart';
+
+import '../modelos/establecimiento.dart';
+import '../repositorios/catalogo_repositorio.dart';
+import '../widgets/tarjeta_opcion.dart';
+import 'pantalla_foro.dart';
+import 'pantalla_productos_responsable.dart';
+
+class PantallaPanelResponsable extends StatelessWidget {
+  final CatalogoRepositorio repositorio;
+  final Establecimiento establecimiento;
+
+  const PantallaPanelResponsable({
+    super.key,
+    required this.repositorio,
+    required this.establecimiento,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final textos = Theme.of(context).textTheme;
+    final colores = Theme.of(context).colorScheme;
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Panel del responsable')),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Text(establecimiento.nombre, style: textos.headlineSmall),
+          const SizedBox(height: 8),
+          Card(
+            color: colores.secondaryContainer,
+            child: const Padding(
+              padding: EdgeInsets.all(12),
+              child: Text(
+                'Prototipo con un establecimiento de demostración. En la 3ª '
+                'entrega el panel se mostrará según el rol del usuario que '
+                'inicie sesión.',
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          TarjetaOpcion(
+            icono: Icons.restaurant_menu,
+            titulo: 'Productos',
+            subtitulo: 'Menú, disponibilidad y alta de productos',
+            alTocar: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => PantallaProductosResponsable(
+                  repositorio: repositorio,
+                  establecimiento: establecimiento,
+                ),
+              ),
+            ),
+          ),
+          const TarjetaOpcion(
+            icono: Icons.receipt_long,
+            titulo: 'Pedidos recibidos',
+            subtitulo: 'Disponible al conectar la API (3ª entrega)',
+          ),
+          TarjetaOpcion(
+            icono: Icons.forum_outlined,
+            titulo: 'Preguntas del establecimiento',
+            subtitulo: 'Consultar las preguntas de los clientes',
+            alTocar: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => PantallaForo(
+                  titulo: 'Preguntas: ${establecimiento.nombre}',
+                  descripcion:
+                      'Preguntas de los clientes de este '
+                      'establecimiento.',
+                  preguntas: repositorio.obtenerPreguntasDeEstablecimiento(
+                    establecimiento.idEstablecimiento,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const TarjetaOpcion(
+            icono: Icons.bar_chart,
+            titulo: 'Indicadores',
+            subtitulo: 'Gráficas de demanda en la 3ª entrega',
+          ),
+        ],
+      ),
+    );
+  }
+}

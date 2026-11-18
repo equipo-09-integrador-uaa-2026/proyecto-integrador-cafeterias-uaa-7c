@@ -27,7 +27,7 @@ class TarjetaOpcion extends StatelessWidget {
         ),
         title: Text(titulo),
         subtitle: subtitulo != null ? Text(subtitulo!) : null,
-        trailing: const Icon(Icons.chevron_right),
+        trailing: alTocar != null ? const Icon(Icons.chevron_right) : null,
         onTap: alTocar,
       ),
     );

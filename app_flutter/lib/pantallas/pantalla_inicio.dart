@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../repositorios/catalogo_repositorio.dart';
 import '../widgets/tarjeta_opcion.dart';
 import 'pantalla_cafeterias.dart';
-
 import 'pantalla_foro.dart';
+import 'pantalla_panel_responsable.dart';
 
 class PantallaInicio extends StatelessWidget {
   final CatalogoRepositorio repositorio;
@@ -31,6 +31,25 @@ class PantallaInicio extends StatelessWidget {
                 ),
               ),
             ),
+          ),
+          IconButton(
+            tooltip: 'Panel del responsable',
+            icon: const Icon(Icons.admin_panel_settings_outlined),
+            onPressed: () {
+              // Prototipo: establecimiento de demostración (Antojitos) hasta
+              // tener inicio de sesión y roles en la 3ª entrega.
+              final establecimiento = repositorio
+                  .obtenerEstablecimientos(100)
+                  .first;
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => PantallaPanelResponsable(
+                    repositorio: repositorio,
+                    establecimiento: establecimiento,
+                  ),
+                ),
+              );
+            },
           ),
         ],
       ),
