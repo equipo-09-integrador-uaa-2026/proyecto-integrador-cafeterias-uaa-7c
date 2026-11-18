@@ -111,15 +111,177 @@ La tabla `pago` utiliza una restricción para asociar cada registro con un pedid
 
 Cuando `id_cafeteria` es nulo, la pregunta puede considerarse general del sistema.
 
+
 ## 4. Identificadores y relaciones
 
-Se utilizan diferentes tipos de identificadores según la entidad.
+El modelo relacional implementado en `database/postgresql/crear_bd.sql` está compuesto por 18 tablas.
 
-- `SMALLINT` para los catálogos iniciales `campus` y `rol`.
-- `UUID` para las principales entidades, como usuarios, cafeterías, establecimientos, productos y pedidos.
-- Claves primarias compuestas para `usuario_rol`, `usuario_establecimiento`, `menu` y `detalle_pedido`.
+Se utilizan:
 
-Las claves foráneas relacionan las entidades y evitan referencias hacia registros inexistentes.
+- `SMALLINT` como clave primaria en `campus` y `rol`.
+- `UUID` como clave primaria en la mayoría de las entidades.
+- Claves primarias compuestas en `usuario_rol`, `usuario_establecimiento`, `menu` y `detalle_pedido`.
+- Claves foráneas para representar las relaciones entre tablas.
+
+Las relaciones documentadas corresponden al esquema PostgreSQL implementado, no a relaciones propuestas para versiones futuras.
+
+### 4.1. Relaciones uno a muchos (1:N)
+
+La siguiente tabla identifica las relaciones basadas en claves foráneas del esquema actual.
+
+| Tabla principal (1) | Tabla relacionada (N) | Clave foránea | Observación |
+|---|---|---|---|
+| `campus` | `cafeteria` | `cafeteria.id_campus` | Obligatoria |
+| `cafeteria` | `establecimiento` | `establecimiento.id_cafeteria` | Obligatoria |
+| `campus` | `usuario` | `usuario.id_campus_origen` | Opcional |
+| `usuario` | `usuario_rol` | `usuario_rol.id_usuario` | Obligatoria |
+| `rol` | `usuario_rol` | `usuario_rol.id_rol` | Obligatoria |
+| `usuario` | `usuario_rol` | `usuario_rol.asignado_por` | Opcional; usuario que asignó el rol |
+| `usuario` | `usuario_establecimiento` | `usuario_establecimiento.id_usuario` | Obligatoria |
+| `establecimiento` | `usuario_establecimiento` | `usuario_establecimiento.id_establecimiento` | Obligatoria |
+| `usuario` | `historial_roles` | `historial_roles.id_usuario` | Obligatoria |
+| `rol` | `historial_roles` | `historial_roles.id_rol` | Obligatoria |
+| `usuario` | `historial_roles` | `historial_roles.realizado_por` | Opcional; usuario que realizó la acción |
+| `categoria` | `producto` | `producto.id_categoria` | Obligatoria |
+| `establecimiento` | `menu` | `menu.id_establecimiento` | Obligatoria |
+| `producto` | `menu` | `menu.id_producto` | Obligatoria |
+| `usuario` | `pedido` | `pedido.id_usuario` | Obligatoria |
+| `establecimiento` | `pedido` | `pedido.id_establecimiento` | Obligatoria |
+| `campus` | `pedido` | `pedido.id_campus` | Obligatoria |
+| `pedido` | `detalle_pedido` | `detalle_pedido.id_pedido` | Obligatoria |
+| `producto` | `detalle_pedido` | `detalle_pedido.id_producto` | Obligatoria |
+| `pedido` | `historial_pedido` | `historial_pedido.id_pedido` | Obligatoria |
+| `usuario` | `historial_pedido` | `historial_pedido.cambiado_por` | Opcional |
+| `usuario` | `cargo_pendiente` | `cargo_pendiente.id_usuario` | Obligatoria |
+| `pedido` | `pago` | `pago.id_pedido` | Opcional; destino alternativo del pago |
+| `cargo_pendiente` | `pago` | `pago.id_cargo` | Opcional; destino alternativo del pago |
+| `cargo_pendiente` | `movimiento_cargo` | `movimiento_cargo.id_cargo` | Obligatoria |
+| `pago` | `movimiento_cargo` | `movimiento_cargo.id_pago` | Opcional |
+| `cafeteria` | `faq` | `faq.id_cafeteria` | Opcional; NULL representa una FAQ general |
+
+En las relaciones marcadas como opcionales, la clave foránea admite `NULL`.
+
+En las relaciones obligatorias, cada registro de la tabla relacionada debe referenciar un registro de la tabla principal.
+
+La tabla principal puede tener cero, uno o varios registros relacionados, salvo que existan restricciones adicionales.
+
+### 4.2. Relación uno a uno opcional (1:0..1)
+
+Existe una relación especial entre `pedido` y `cargo_pendiente`.
+
+| Tabla principal | Tabla relacionada | Clave foránea | Cardinalidad |
+|---|---|---|---|
+| `pedido` | `cargo_pendiente` | `cargo_pendiente.id_pedido` | 1:0..1 |
+
+La columna `cargo_pendiente.id_pedido` está definida como `NOT NULL UNIQUE`.
+
+Por lo tanto:
+
+- Cada cargo pendiente pertenece a un único pedido.
+- Un pedido puede no tener cargo pendiente.
+- Un pedido puede tener como máximo un cargo pendiente.
+
+Esta relación no debe representarse como 1:N en el diagrama.
+
+### 4.3. Relaciones muchos a muchos (N:M)
+
+Las relaciones N:M se implementan mediante tablas intermedias con claves primarias compuestas.
+
+| Primera entidad | Tabla intermedia | Segunda entidad |
+|---|---|---|
+| `usuario` | `usuario_rol` | `rol` |
+| `usuario` | `usuario_establecimiento` | `establecimiento` |
+| `establecimiento` | `menu` | `producto` |
+| `pedido` | `detalle_pedido` | `producto` |
+
+**Usuarios y roles**
+
+Un usuario puede tener varios roles y un rol puede asignarse a varios usuarios.
+
+La tabla `usuario_rol` utiliza la clave primaria compuesta (`id_usuario`, `id_rol`).
+
+**Usuarios y establecimientos**
+
+Un usuario puede estar autorizado para administrar varios establecimientos y un establecimiento puede tener varios usuarios administradores.
+
+La tabla `usuario_establecimiento` utiliza la clave primaria compuesta (`id_usuario`, `id_establecimiento`).
+
+El límite de tres administradores por establecimiento todavía no está implementado en el esquema.
+
+**Establecimientos y productos**
+
+Un establecimiento puede ofrecer varios productos y un producto puede ofrecerse en distintos establecimientos.
+
+La tabla `menu` utiliza la clave primaria compuesta (`id_establecimiento`, `id_producto`) y almacena el precio y la disponibilidad correspondientes a cada combinación.
+
+**Pedidos y productos**
+
+Un pedido puede contener distintos productos y un producto puede aparecer en diferentes pedidos.
+
+La tabla `detalle_pedido` utiliza la clave primaria compuesta (`id_pedido`, `id_producto`) y almacena la cantidad y el precio unitario histórico.
+
+En el diagrama físico, las relaciones N:M se representan mediante dos relaciones 1:N conectadas por la tabla intermedia.
+
+### 4.4. Relaciones y restricciones especiales
+
+**Pagos simulados**
+
+La tabla `pago` contiene las claves foráneas `id_pedido` e `id_cargo`.
+
+La restricción `chk_destino_pago` exige que cada pago esté relacionado con un pedido o con un cargo pendiente, pero no con ambos simultáneamente.
+
+Los métodos de pago permitidos son `EFECTIVO` y `TARJETA_SIMULADA`.
+
+**Preguntas frecuentes**
+
+La tabla `faq` puede referenciar una cafetería mediante `id_cafeteria`.
+
+Cuando esta columna contiene `NULL`, la pregunta frecuente se considera general del sistema.
+
+**Campus de origen del usuario**
+
+El esquema SQL actual incluye `usuario.id_campus_origen` como clave foránea opcional hacia `campus`.
+
+Esta columna debe revisarse porque DEC-002 establece que la identidad de los usuarios sea global, sin depender de un campus de origen.
+
+**Campus del pedido**
+
+La tabla `pedido` contiene `id_campus` y `id_establecimiento`.
+
+El campus real del establecimiento puede determinarse mediante:
+
+`pedido → establecimiento → cafeteria → campus`
+
+Se debe garantizar posteriormente que `pedido.id_campus` coincida con el campus real del establecimiento, especialmente antes de implementar la fragmentación por campus.
+
+### 4.5. Consideraciones para el diagrama relacional
+
+El diagrama debe mostrar:
+
+1. Las 18 tablas del esquema.
+2. Sus claves primarias (PK).
+3. Sus claves foráneas (FK).
+4. Las relaciones 1:N.
+5. La relación especial 1:0..1 entre `pedido` y `cargo_pendiente`.
+6. Las relaciones N:M mediante tablas intermedias.
+7. Las claves foráneas opcionales.
+8. Las restricciones especiales que afectan la cardinalidad.
+
+El diseño debe coincidir con `database/postgresql/crear_bd.sql`.
+
+No deben añadirse entidades, relaciones o restricciones que todavía no estén implementadas.
+
+
+### 4.6. Diagrama del modelo relacional
+
+El diagrama del esquema PostgreSQL se encuentra en:
+
+`docs/ingenieria/diagramas/modelo_relacional_cafeterias_uaa.svg`
+
+El diagrama representa las 18 tablas implementadas, sus claves primarias y foráneas, tipos de datos, relaciones 1:N, relaciones N:M mediante tablas intermedias, campos opcionales y restricciones especiales.
+
+Se elaboró a partir de `database/postgresql/crear_bd.sql`, conservando la estructura implementada. No representa todavía la fragmentación física ni la replicación de PostgreSQL.
+
 
 ## 5. Restricciones de integridad
 
