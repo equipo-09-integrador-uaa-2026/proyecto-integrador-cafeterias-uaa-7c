@@ -177,3 +177,24 @@ de nodos, controles de seguridad) se justifica con datos del propio sistema.
 - Registro, verificación de correo, tokens y retención de información personal.
 - Permisos y moderación en foros; orígenes CORS permitidos en producción.
 - Evidencia de ejecución de CI, pruebas de fallos de nodos y controles de infraestructura.
+
+
+## DEC-014: Modelo relacional inicial de PostgreSQL para cafeterías UAA
+
+- **Fecha:** 2026-11-17
+- **Responsable(s):** Vanessa Carolina Torres Rojas
+- **Estado:** Implementada y verificada inicialmente por la responsable de Ingeniería de Datos I; ajustes de integridad y normalización pendientes.
+
+- **Contexto:** La segunda entrega de Ingeniería de Datos I requiere un esquema relacional normalizado que permita gestionar campus, cafeterías, establecimientos, usuarios, menús, pedidos y operaciones simuladas. También debe servir como base para la futura fragmentación y replicación.
+
+- **Alternativas consideradas:**
+  1. **Modelo reducido sin historial ni separación de operaciones:** más sencillo de implementar, pero dificulta la trazabilidad de pedidos, roles y cargos.
+  2. **Modelo relacional de 18 tablas:** separa las entidades y sus relaciones, conserva datos históricos y facilita agregar restricciones, aunque requiere validaciones adicionales.
+
+- **Decisión tomada:** Implementar un esquema inicial de 18 tablas en PostgreSQL 18, utilizando claves primarias, claves foráneas, restricciones CHECK e índices. Mantener el campo `activo` únicamente en `establecimiento`. Utilizar UUID para las principales entidades y registrar `id_campus` en `pedido` como referencia para la futura fragmentación horizontal.
+
+- **Justificación con datos del sistema:** El esquema responde a la estructura campus → cafetería → establecimiento y a los requisitos de usuarios, productos, menús, pedidos y pagos exclusivamente simulados. Se implementaron 18 tablas, ocho índices personalizados, tres campus y tres roles iniciales. La reconstrucción del esquema se comprobó en una base independiente mediante PostgreSQL 18 y pgAdmin. También se ejecutaron cuatro pruebas de integridad y cuatro consultas `EXPLAIN` que evidencian la selección de índices.
+
+- **Consecuencias / riesgos:** El modelo relacional inicial se implementó en PostgreSQL 18 y se documentó su análisis de normalización. Se identificaron posibles redundancias en `pedido.id_campus`, `cargo_pendiente.id_usuario` y `pedido.total`, además de aspectos pendientes sobre ingredientes y alérgenos. Se verificó la reconstrucción del esquema, se ejecutaron pruebas iniciales de integridad y se analizaron cuatro consultas mediante `EXPLAIN`. Las reglas de negocio adicionales, los ajustes derivados de la normalización y la distribución física de los datos permanecen pendientes de implementación y validación.
+
+- **Issue / PR relacionado:** Issue #16; documentación en `docs/ingenieria/`; pruebas en `database/postgresql/pruebas_integridad.sql`; evidencias en `docs/ingenieria/evidencias_ingenieria/issue_16/`; commits `a3aeddf`, `ba8071a`, `5463a33` y `a558cbf`; PR pendiente.
