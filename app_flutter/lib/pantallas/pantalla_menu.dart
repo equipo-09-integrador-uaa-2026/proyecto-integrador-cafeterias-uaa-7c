@@ -8,6 +8,7 @@ import '../widgets/tarjeta_producto.dart';
 import 'pantalla_detalle_producto.dart';
 
 import '../widgets/boton_carrito.dart';
+import 'pantalla_foro.dart';
 
 class PantallaMenu extends StatelessWidget {
   final CatalogoRepositorio repositorio;
@@ -32,7 +33,26 @@ class PantallaMenu extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(establecimiento.nombre),
-        actions: const [BotonCarrito()],
+        actions: [
+          IconButton(
+            tooltip: 'Preguntas del establecimiento',
+            icon: const Icon(Icons.forum_outlined),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => PantallaForo(
+                  titulo: 'Preguntas: ${establecimiento.nombre}',
+                  descripcion:
+                      'Campus ${campus.nombre} › '
+                      '${cafeteria.nombre} › ${establecimiento.nombre}',
+                  preguntas: repositorio.obtenerPreguntasDeEstablecimiento(
+                    establecimiento.idEstablecimiento,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const BotonCarrito(),
+        ],
       ),
       body: productos.isEmpty
           ? const Center(
