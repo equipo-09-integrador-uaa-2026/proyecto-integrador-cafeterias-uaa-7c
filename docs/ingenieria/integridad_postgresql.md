@@ -92,6 +92,54 @@ El manejo de errores permite comprobar el rechazo esperado y evitar que las inse
 
 Estas pruebas verifican cuatro casos específicos, pero no equivalen a una validación exhaustiva del esquema.
 
+### 6.1. Verificación de las restricciones registradas
+
+Se ejecutó una consulta al catálogo `pg_constraint` de PostgreSQL 18 para verificar las restricciones definidas en el esquema `public`.
+
+La consulta permitió enumerar **68 restricciones** correspondientes a claves primarias (`PRIMARY KEY`), claves foráneas (`FOREIGN KEY`), restricciones de unicidad (`UNIQUE`) y restricciones de comprobación (`CHECK`).
+
+En las 68 filas mostradas, la columna `convalidated`, presentada como `validada`, indicó el valor `true`.
+
+#### 6.1.1. Resumen de restricciones
+
+Se ejecutó una consulta de agrupación sobre `pg_constraint` para comprobar la cantidad y el estado de validación de las restricciones del esquema `public`.
+
+| Tipo de restricción | Total | Validadas | No validadas |
+|---|---:|---:|---:|
+| CHECK | 17 | 17 | 0 |
+| FOREIGN KEY | 28 | 28 | 0 |
+| PRIMARY KEY | 18 | 18 | 0 |
+| UNIQUE | 5 | 5 | 0 |
+| **Total** | **68** | **68** | **0** |
+
+Los resultados confirman que las 68 restricciones registradas aparecen validadas en PostgreSQL.
+
+#### 6.1.2. Restricciones identificadas
+
+Se identificaron, entre otras, restricciones relacionadas con:
+
+- Identificadores únicos y relaciones entre entidades.
+- Validación básica del correo electrónico.
+- Precios y cantidades permitidas.
+- Estados de pedidos y cargos pendientes.
+- Métodos de pago exclusivamente simulados.
+- Asociación exclusiva de un pago con un pedido o un cargo pendiente.
+
+#### 6.1.3. Evidencias
+
+Las capturas se encuentran en `docs/ingenieria/evidencias_ingenieria/issue_16/`:
+
+- `issue16_restricciones_esquema_1.png`
+- `issue16_restricciones_esquema_2.png`
+- `issue16_restricciones_esquema_3.png`
+- `issue16_resumen_restricciones.png`
+
+#### 6.1.4. Alcance de la verificación
+
+Los resultados confirman que las restricciones declaradas en el esquema inicial aparecen registradas y validadas en PostgreSQL.
+
+Esta verificación no demuestra por sí sola la correcta aplicación de todas las reglas de negocio. Las validaciones adicionales deberán implementarse y probarse en las actividades correspondientes.
+
 ## 7. Limitaciones y pendientes
 
 Aunque existen claves primarias, foráneas y restricciones básicas, algunas reglas de negocio necesitan controles adicionales.
