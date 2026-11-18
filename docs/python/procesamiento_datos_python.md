@@ -137,7 +137,7 @@ Se incorporaron pruebas para:
 
 **Resultados locales:** pruebas aprobadas: 80 passed, cobertura: 99%
 
-Las capturas de ejecución se conservan en `docs/evidencias_python/`.
+Las capturas de ejecución se conservan en `docs/python/evidencias_python/`.
 
 ## 8. Relación con la arquitectura del sistema
 

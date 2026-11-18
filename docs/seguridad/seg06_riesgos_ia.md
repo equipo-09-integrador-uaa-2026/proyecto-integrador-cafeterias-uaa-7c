@@ -119,4 +119,4 @@ Sin embargo, es necesario mantener la revisión humana y comprobar periódicamen
 - NIST. *Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile*. https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence
 - OWASP. *Secure Coding with AI Cheat Sheet*. https://cheatsheetseries.owasp.org/cheatsheets/Secure_Coding_with_AI_Cheat_Sheet.html
 - OpenSSF. *Security-Focused Guide for AI Code Assistant Instructions*. https://best.openssf.org/Security-Focused-Guide-for-AI-Code-Assistant-Instructions.html
-- Documentación interna: `docs/bitacora_ia.md`, `docs/registro_decisiones.md`, `docs/ci_seguridad_python.md` y carta de uso de IA de la primera entrega.
+- Documentación interna: `docs/bitacora_ia.md`, `docs/registro_decisiones.md`, `docs/python/ci_seguridad_python.md` y carta de uso de IA de la primera entrega.
