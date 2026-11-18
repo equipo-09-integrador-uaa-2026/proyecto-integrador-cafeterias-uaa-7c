@@ -21,7 +21,8 @@ dev = [
     "pytest-cov>=5,<8",
     "ruff>=0.8,<1",
     "bandit>=1.8,<2",
-    "pip-audit>=2.8,<3"
+    "pip-audit>=2.8,<3",
+    "cryptography>=44,<47",
 ]
 
 [tool.setuptools.packages.find]
