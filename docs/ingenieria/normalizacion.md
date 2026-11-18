@@ -142,11 +142,11 @@ Sin embargo, no se declara un cumplimiento absoluto de tercera forma normal en l
 
 ## 9. Actividades pendientes
 
-- Confirmar con el equipo la representación de ingredientes y alérgenos.
+- Definir la representación definitiva de ingredientes y alérgenos según las necesidades de consulta del sistema.
 - Justificar y controlar la coherencia de `pedido.id_campus`.
 - Revisar la redundancia de `cargo_pendiente.id_usuario`.
 - Establecer la validación del total del pedido.
-- Registrar los ajustes de diseño que sean aprobados.
+- Documentar los ajustes de diseño que se implementen y comprobar su funcionamiento.
 
 ## 10. Conclusión
 

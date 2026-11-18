@@ -176,7 +176,7 @@ El esquema corresponde a la implementación relacional inicial.
 
 Todavía se requiere:
 
-- Documentar formalmente el cumplimiento de 1FN, 2FN y 3FN.
+- Revisar y resolver los hallazgos de normalización documentados en normalizacion.md, particularmente las redundancias y dependencias funcionales identificadas.
 - Evaluar redundancias y dependencias funcionales.
 - Comprobar la reconstrucción del esquema desde una base vacía.
 - Completar pruebas de integridad y de índices.
