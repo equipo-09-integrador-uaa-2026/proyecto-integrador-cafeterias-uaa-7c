@@ -4,9 +4,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:app_flutter/pantallas/pantalla_inicio.dart';
 import 'package:app_flutter/repositorios/catalogo_repositorio_prueba.dart';
 
+import 'package:app_flutter/estado/carrito.dart';
+import 'package:app_flutter/estado/proveedor_carrito.dart';
+
 Widget crearApp() {
-  return MaterialApp(
-    home: PantallaInicio(repositorio: CatalogoRepositorioPrueba()),
+  return ProveedorCarrito(
+    carrito: Carrito(),
+    child: MaterialApp(
+      home: PantallaInicio(repositorio: CatalogoRepositorioPrueba()),
+    ),
   );
 }
 
