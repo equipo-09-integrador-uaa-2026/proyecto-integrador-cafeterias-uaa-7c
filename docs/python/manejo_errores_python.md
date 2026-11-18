@@ -98,7 +98,7 @@ Comandos de verificación:
 
 **Resultados locales:** 57 pruebas aceptadas, cobertura del 100% de pruebas
 
-Las evidencias se almacenan en `docs/evidencias_python/`.
+Las evidencias se almacenan en `docs/python/evidencias_python/`.
 
 ## 7. Limitaciones y trabajo pendiente
 

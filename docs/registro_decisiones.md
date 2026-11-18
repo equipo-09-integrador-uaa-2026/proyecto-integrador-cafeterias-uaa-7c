@@ -86,7 +86,7 @@ de nodos, controles de seguridad) se justifica con datos del propio sistema.
   1. **Cargar datos de personas y pedidos reales:** más realista, pero innecesario y riesgoso para privacidad.
   2. **Generar registros sintéticos deterministas:** repetible y apto para pruebas, aunque no representa operación real.
 - **Decisión tomada:** Usar gestores de contexto `with` para CSV/JSON, pandas para depuración y un generador parametrizable de **100 000 eventos sintéticos**.
-- **Justificación con datos del sistema:** En el Issue #5 se implementaron las operaciones JSON/CSV y la limpieza con pandas, utilizando 10 registros sintéticos, de los cuales 4 se conservaron y 6 se descartaron. En el Issue #6 se incorporó un generador configurable por cantidad, semilla y ruta de salida, con pruebas automatizadas que incluyen 100 000 eventos. La configuración de referencia utiliza la semilla 2026 y dos campus ficticios con 50 000 eventos cada uno. Las métricas reales de tiempo, tamaño y verificación se documentan en `docs/datos_sinteticos_python.md`.
+- **Justificación con datos del sistema:** En el Issue #5 se implementaron las operaciones JSON/CSV y la limpieza con pandas, utilizando 10 registros sintéticos, de los cuales 4 se conservaron y 6 se descartaron. En el Issue #6 se incorporó un generador configurable por cantidad, semilla y ruta de salida, con pruebas automatizadas que incluyen 100 000 eventos. La configuración de referencia utiliza la semilla 2026 y dos campus ficticios con 50 000 eventos cada uno. Las métricas reales de tiempo, tamaño y verificación se documentan en `docs/python/datos_sinteticos_python.md`.
 - **Consecuencias / riesgos:** Etiquetar datos como sintéticos; no equiparar eventos con pedidos ni usar el conteo para afirmar que shards o réplicas funcionan.
 
 ## DEC-008: Clave lógica de fragmentación por campus
@@ -128,14 +128,15 @@ de nodos, controles de seguridad) se justifica con datos del propio sistema.
 ## DEC-011: Pruebas de Python y controles automáticos en GitHub Actions
 - **Fecha:** 2026-11-15
 - **Responsable(s):** Valeria Bernal Salcedo
-- **Estado:** Propuesta (archivos preparados; ejecución en GitHub pendiente)
+- **Estado:** Propuesta (workflow implementado y comprobado mediante ejecución satisfactoria de GitHub Actions; pendiente aceptación final del equipo).
 - **Contexto:** La rúbrica requiere cobertura mínima de 60 %, PEP 8 y revisión de seguridad y dependencias en cada cambio.
 - **Alternativas consideradas:**
   1. **Solo pruebas manuales:** poco esfuerzo inicial, resultados no repetibles.
   2. **pytest/pytest-cov, Ruff, Bandit y pip-audit en Actions:** control repetible, con costo de mantenimiento y atención a hallazgos.
 - **Decisión tomada:** Configurar CI Python con **pytest y cobertura ≥60 %**, Ruff, Bandit y pip-audit; exigir validación real antes de fusionar.
-- **Justificación con datos del sistema:** Criterios PY-31 a PY-35 de la rúbrica; existe workflow en el paquete descargable. La cifra previa de 42 pruebas y 93.65 % solo describe el entorno asistido.
+- **Justificación con datos del sistema:** En el Issue #7 se implementó `.github/workflows/python-ci.yml` para automatizar Ruff, pytest/pytest-cov, Bandit y pip-audit. La primera ejecución aprobó 92 pruebas, alcanzó 98.06 % de cobertura y superó Ruff y Bandit según sus umbrales, pero pip-audit identificó vulnerabilidades en setuptools 79.0.1. Se incorporó una actualización a setuptools>=84.1.0 para remediar el hallazgo.
 - **Consecuencias / riesgos:** Ejecutar comandos en laptop y GitHub, documentar logs y corregir alertas. No interpretar la existencia del YAML como éxito de CI.
+- **Issue / PR relacionado:** #7; PR aprobado.
 
 
 ## DEC-012: Selección de FastAPI y arquitectura modular Python
@@ -176,3 +177,24 @@ de nodos, controles de seguridad) se justifica con datos del propio sistema.
 - Registro, verificación de correo, tokens y retención de información personal.
 - Permisos y moderación en foros; orígenes CORS permitidos en producción.
 - Evidencia de ejecución de CI, pruebas de fallos de nodos y controles de infraestructura.
+
+
+## DEC-014: Modelo relacional inicial de PostgreSQL para cafeterías UAA
+
+- **Fecha:** 2026-11-17
+- **Responsable(s):** Vanessa Carolina Torres Rojas
+- **Estado:** Implementada y verificada inicialmente por la responsable de Ingeniería de Datos I; ajustes de integridad y normalización pendientes.
+
+- **Contexto:** La segunda entrega de Ingeniería de Datos I requiere un esquema relacional normalizado que permita gestionar campus, cafeterías, establecimientos, usuarios, menús, pedidos y operaciones simuladas. También debe servir como base para la futura fragmentación y replicación.
+
+- **Alternativas consideradas:**
+  1. **Modelo reducido sin historial ni separación de operaciones:** más sencillo de implementar, pero dificulta la trazabilidad de pedidos, roles y cargos.
+  2. **Modelo relacional de 18 tablas:** separa las entidades y sus relaciones, conserva datos históricos y facilita agregar restricciones, aunque requiere validaciones adicionales.
+
+- **Decisión tomada:** Implementar un esquema inicial de 18 tablas en PostgreSQL 18, utilizando claves primarias, claves foráneas, restricciones CHECK e índices. Mantener el campo `activo` únicamente en `establecimiento`. Utilizar UUID para las principales entidades y registrar `id_campus` en `pedido` como referencia para la futura fragmentación horizontal.
+
+- **Justificación con datos del sistema:** El esquema responde a la estructura campus → cafetería → establecimiento y a los requisitos de usuarios, productos, menús, pedidos y pagos exclusivamente simulados. Se implementaron 18 tablas, ocho índices personalizados, tres campus y tres roles iniciales. La reconstrucción del esquema se comprobó en una base independiente mediante PostgreSQL 18 y pgAdmin. También se ejecutaron cuatro pruebas de integridad y cuatro consultas `EXPLAIN` que evidencian la selección de índices.
+
+- **Consecuencias / riesgos:** El modelo relacional inicial se implementó en PostgreSQL 18 y se documentó su análisis de normalización. Se identificaron posibles redundancias en `pedido.id_campus`, `cargo_pendiente.id_usuario` y `pedido.total`, además de aspectos pendientes sobre ingredientes y alérgenos. Se verificó la reconstrucción del esquema, se ejecutaron pruebas iniciales de integridad y se analizaron cuatro consultas mediante `EXPLAIN`. Las reglas de negocio adicionales, los ajustes derivados de la normalización y la distribución física de los datos permanecen pendientes de implementación y validación.
+
+- **Issue / PR relacionado:** Issue #16; documentación en `docs/ingenieria/`; pruebas en `database/postgresql/pruebas_integridad.sql`; evidencias en `docs/ingenieria/evidencias_ingenieria/issue_16/`; commits `a3aeddf`, `ba8071a`, `5463a33` y `a558cbf`; PR pendiente.
