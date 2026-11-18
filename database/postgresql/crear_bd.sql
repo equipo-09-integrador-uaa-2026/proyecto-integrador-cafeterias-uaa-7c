@@ -370,3 +370,15 @@ WHERE schemaname = 'public'
   );
 
 
+-- ============================================================================
+-- 10. VALIDAR FORMATOS DE CORREO
+-- ============================================================================
+
+
+-- Validar el formato básico de los correos electrónicos.
+ALTER TABLE usuario
+ADD CONSTRAINT chk_usuario_correo
+CHECK (
+    correo ~* '^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$'
+);
+
