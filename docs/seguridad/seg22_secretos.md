@@ -18,7 +18,7 @@ El `.gitignore` excluye `.env*`, `*.pem`, `*.key`, `*.crt`, `*.jks` y `*.keystor
 |---|---|---|
 | Archivos de llaves, certificados o `.env` versionados actualmente | `git ls-files \| grep -i -E "\.pem$\|\.key$\|\.crt$\|id_rsa\|id_ed25519\|\.env$"` | Ninguno |
 | Archivos de llaves, certificados o `.env` en todo el historial | `git log --all --name-only --format="" \| grep -i -E "\.pem$\|\.key$\|\.crt$\|\.env$\|id_rsa\|id_ed25519" \| sort -u` | Ninguno |
-| Commits que agregaron o quitaron una llave privada | `git log --all --oneline -S "PRIVATE KEY"` | Ninguno |
+| Commits que agregaron o quitaron una llave privada | `git log --all --oneline -G "-----BEGIN [A-Z ]*PRIVATE KEY-----"` | Ninguno. La búsqueda simple `-S "PRIVATE KEY"` solo encuentra este documento, porque menciona el texto en la descripción del comando. |
 | Variables de entorno leídas por el backend | `git grep -n -i -E "getenv\|environ" -- backend` | Ninguna; el backend aún no usa configuración externa |
 | Archivos que mencionan contraseñas, secretos o tokens | `git grep -l -i -E "password\|secret\|token\|private key"` | 13 archivos revisados manualmente |
 
