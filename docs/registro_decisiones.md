@@ -301,4 +301,4 @@ La revisión corresponde al Issue #38 — DAT-09.
 
 **Pruebas de fragmentación, replicación y fallos:** pendientes.
 
-**Commits y Pull Request:** pendientes.
+**Commits y Pull Request:** commit `7e6982a`; PR pendiente.
