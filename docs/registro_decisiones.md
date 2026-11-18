@@ -177,3 +177,24 @@ de nodos, controles de seguridad) se justifica con datos del propio sistema.
 - Registro, verificación de correo, tokens y retención de información personal.
 - Permisos y moderación en foros; orígenes CORS permitidos en producción.
 - Evidencia de ejecución de CI, pruebas de fallos de nodos y controles de infraestructura.
+
+
+## DEC-014: Modelo relacional inicial de PostgreSQL para cafeterías UAA
+
+- **Fecha:** 2026-11-17
+- **Responsable(s):** Vanessa Carolina Torres Rojas
+- **Estado:** Propuesta (implementada localmente; pendiente de revisión y aprobación del equipo)
+
+- **Contexto:** La segunda entrega de Ingeniería de Datos I requiere un esquema relacional normalizado que permita gestionar campus, cafeterías, establecimientos, usuarios, menús, pedidos y operaciones simuladas. También debe servir como base para la futura fragmentación y replicación.
+
+- **Alternativas consideradas:**
+  1. **Modelo reducido sin historial ni separación de operaciones:** más sencillo de implementar, pero dificulta la trazabilidad de pedidos, roles y cargos.
+  2. **Modelo relacional de 18 tablas:** separa las entidades y sus relaciones, conserva datos históricos y facilita agregar restricciones, aunque requiere validaciones adicionales.
+
+- **Decisión tomada:** Implementar un esquema inicial de 18 tablas en PostgreSQL 18, utilizando claves primarias, claves foráneas, restricciones CHECK e índices. Mantener el campo `activo` únicamente en `establecimiento`. Utilizar UUID para las principales entidades y registrar `id_campus` en `pedido` como referencia para la futura fragmentación horizontal.
+
+- **Justificación con datos del sistema:** El modelo responde a la estructura campus → cafetería → establecimiento y a los requisitos de usuarios, productos, menús, pedidos y pagos exclusivamente simulados. El archivo `database/postgresql/crear_bd.sql` contiene la definición y los índices.
+
+- **Consecuencias / riesgos:** Debe verificarse formalmente la normalización, el comportamiento de las restricciones y la consistencia de los datos. Las tablas locales todavía no constituyen una implementación distribuida. Existen diferencias con decisiones anteriores sobre campus de origen, pagos y administración de productos que requieren ratificación del equipo.
+
+- **Issue / PR relacionado:** Issue #16; commits `a3aeddf` y `ba8071a`; PR pendiente.
