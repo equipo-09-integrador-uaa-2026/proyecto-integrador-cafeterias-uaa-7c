@@ -451,6 +451,6 @@ Las evidencias se encuentran en:
 
 **Issue relacionado:** #44 — DAT-11.
 
-**Commits relacionados:** pendientes.
+**Commit relacionado:** `f70e0fb`.
 
 **Pull Request:** pendiente.
