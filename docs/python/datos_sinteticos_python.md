@@ -145,7 +145,7 @@ Comandos de comprobación:
 - Ruff: All checks passed!.
 - Cobertura: 98%.
 
-Las capturas correspondientes se almacenan en `docs/evidencias_python/`.
+Las capturas correspondientes se almacenan en `docs/python/evidencias_python/`.
 
 ## 9. Gestión de archivos y privacidad
 

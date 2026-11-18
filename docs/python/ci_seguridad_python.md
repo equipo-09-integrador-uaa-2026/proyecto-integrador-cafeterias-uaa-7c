@@ -99,7 +99,7 @@ La aceptación de este issue depende de comprobar una ejecución satisfactoria e
 
 ## 7. Evidencias
 
-Las capturas de ejecución se almacenan en `docs/evidencias_python/`.
+Las capturas de ejecución se almacenan en `docs/python/evidencias_python/`.
 
 Se conservan evidencias de:
 

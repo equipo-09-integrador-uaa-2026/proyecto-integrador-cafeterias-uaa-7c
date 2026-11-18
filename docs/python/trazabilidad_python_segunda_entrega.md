@@ -50,7 +50,7 @@ La documentación se mantiene dentro de `docs/`, incluyendo:
 - `registro_decisiones.md`
 - `bitacora_ia.md`
 
-Las evidencias de ejecución se encuentran en `docs/evidencias_python/`.
+Las evidencias de ejecución se encuentran en `docs/python/evidencias_python/`.
 
 ## 5. Revisión y trazabilidad en GitHub
 
