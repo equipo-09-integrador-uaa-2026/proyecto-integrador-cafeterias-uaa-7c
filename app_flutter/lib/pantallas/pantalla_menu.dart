@@ -7,6 +7,8 @@ import '../repositorios/catalogo_repositorio.dart';
 import '../widgets/tarjeta_producto.dart';
 import 'pantalla_detalle_producto.dart';
 
+import '../widgets/boton_carrito.dart';
+
 class PantallaMenu extends StatelessWidget {
   final CatalogoRepositorio repositorio;
   final Campus campus;
@@ -28,7 +30,10 @@ class PantallaMenu extends StatelessWidget {
     );
 
     return Scaffold(
-      appBar: AppBar(title: Text(establecimiento.nombre)),
+      appBar: AppBar(
+        title: Text(establecimiento.nombre),
+        actions: const [BotonCarrito()],
+      ),
       body: productos.isEmpty
           ? const Center(
               child: Text('Este establecimiento aún no tiene productos.'),

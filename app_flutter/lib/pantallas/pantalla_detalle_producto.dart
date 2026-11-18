@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 
+import '../estado/carrito.dart';
+import '../estado/proveedor_carrito.dart';
 import '../modelos/cafeteria.dart';
 import '../modelos/campus.dart';
 import '../modelos/establecimiento.dart';
 import '../modelos/producto.dart';
+import '../widgets/boton_carrito.dart';
 import '../widgets/etiqueta_disponibilidad.dart';
+import '../widgets/selector_cantidad.dart';
 
-class PantallaDetalleProducto extends StatelessWidget {
+class PantallaDetalleProducto extends StatefulWidget {
   final Producto producto;
   final Campus campus;
   final Cafeteria cafeteria;
@@ -21,18 +25,68 @@ class PantallaDetalleProducto extends StatelessWidget {
   });
 
   @override
+  State<PantallaDetalleProducto> createState() =>
+      _PantallaDetalleProductoState();
+}
+
+class _PantallaDetalleProductoState extends State<PantallaDetalleProducto> {
+  int _cantidad = 1;
+
+  Future<void> _agregarAlCarrito() async {
+    final carrito = ProveedorCarrito.de(context);
+    final mensajero = ScaffoldMessenger.of(context);
+    final producto = widget.producto;
+
+    if (!carrito.esDelMismoEstablecimiento(producto)) {
+      final vaciar = await showDialog<bool>(
+        context: context,
+        builder: (contextoDialogo) => AlertDialog(
+          title: const Text('Carrito de otro establecimiento'),
+          content: const Text(
+            'Cada pedido solo puede incluir productos de un establecimiento. '
+            '¿Quieres vaciar tu carrito y agregar este producto?',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(contextoDialogo).pop(false),
+              child: const Text('Cancelar'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(contextoDialogo).pop(true),
+              child: const Text('Vaciar y agregar'),
+            ),
+          ],
+        ),
+      );
+      if (vaciar != true) return;
+      carrito.vaciar();
+    }
+
+    carrito.agregar(producto, _cantidad);
+    mensajero.showSnackBar(
+      SnackBar(
+        content: Text('Agregaste $_cantidad × ${producto.nombre} al carrito.'),
+      ),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final producto = widget.producto;
     final textos = Theme.of(context).textTheme;
     final colores = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: Text(producto.nombre)),
+      appBar: AppBar(
+        title: Text(producto.nombre),
+        actions: const [BotonCarrito()],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           Text(
-            'Campus ${campus.nombre} › ${cafeteria.nombre} › '
-            '${establecimiento.nombre}',
+            'Campus ${widget.campus.nombre} › ${widget.cafeteria.nombre} › '
+            '${widget.establecimiento.nombre}',
             style: textos.bodyMedium,
           ),
           const SizedBox(height: 12),
@@ -81,6 +135,28 @@ class PantallaDetalleProducto extends StatelessWidget {
             for (final ingrediente in producto.ingredientes)
               Text('• $ingrediente'),
         ],
+      ),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              SelectorCantidad(
+                cantidad: _cantidad,
+                maximo: Carrito.maximoPorProducto,
+                alCambiar: (valor) => setState(() => _cantidad = valor),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: FilledButton.icon(
+                  onPressed: producto.disponible ? _agregarAlCarrito : null,
+                  icon: const Icon(Icons.add_shopping_cart),
+                  label: const Text('Agregar al carrito'),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
