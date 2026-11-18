@@ -302,3 +302,155 @@ La revisión corresponde al Issue #38 — DAT-09.
 **Pruebas de fragmentación, replicación y fallos:** pendientes.
 
 **Commits y Pull Request:** commit `7e6982a`; PR pendiente.
+
+
+## DEC-016 — Implementación experimental de fragmentación horizontal PostgreSQL por campus mediante Docker Compose
+
+**Fecha:** 18/11/2026  
+**Estado:** Aplicada en el entorno experimental de DAT-11; pendiente de integración y validación para el sistema completo.  
+**Responsable:** Vanessa Carolina Torres Rojas  
+**Materia:** Ingeniería de Datos I  
+**Entrega:** Segunda  
+**Issue relacionado:** #44 — DAT-11  
+**Decisiones relacionadas:** DEC-002, DEC-008, DEC-009, DEC-014 y DEC-015.
+
+### Contexto
+
+En DAT-09 se documentó una arquitectura distribuida PostgreSQL para Cafeterías UAA, basada en los nodos lógicos N0–N3 y en la distribución de datos por campus.
+
+La planeación original `Definición_BD` proponía fragmentar horizontalmente los pedidos y distribuir sus detalles junto con el pedido correspondiente.
+
+Para DAT-11 era necesario implementar una primera demostración verificable de esa fragmentación, considerando que se dispone de una sola computadora de desarrollo y que todavía no se implementan mecanismos de replicación o coordinación automática entre nodos.
+
+### Alternativas consideradas
+
+| Alternativa | Ventajas | Limitaciones |
+|---|---|---|
+| Utilizar una sola instancia PostgreSQL con particiones internas | Configuración sencilla y relaciones administradas dentro de un único servidor | No representa instancias independientes como las previstas en N0–N3 |
+| Utilizar varias instalaciones PostgreSQL directamente en Windows | Permite procesos de base de datos separados | Mayor complejidad de instalación, configuración y mantenimiento local |
+| Utilizar instancias PostgreSQL independientes mediante Docker Compose | Permite reproducir varios nodos en un equipo y controlar sus configuraciones y volúmenes | Los contenedores comparten la misma computadora y no ofrecen alta disponibilidad física |
+
+### Decisión adoptada
+
+Implementar una primera fragmentación horizontal experimental mediante cuatro contenedores PostgreSQL 18 administrados con Docker Compose.
+
+La distribución adoptada es:
+
+- **N0:** nodo central preparado para futuras funciones de coordinación.
+- **N1:** fragmento de pedidos correspondiente a Campus Central, `id_campus = 1`.
+- **N2:** fragmento de pedidos correspondiente a Posta Zootécnica, `id_campus = 2`.
+- **N3:** fragmento de pedidos correspondiente a Campus Sur, `id_campus = 3`.
+
+Los pedidos se almacenan en el nodo correspondiente al campus de su establecimiento.
+
+Los detalles de pedido permanecen en la misma instancia que su pedido, mediante fragmentación horizontal derivada.
+
+Se incorporó la restricción `chk_pedido_campus_fragmento` en cada nodo y una validación PL/pgSQL mediante la función `validar_campus_pedido()` y el trigger `trg_validar_campus_pedido`.
+
+Las tablas de referencia necesarias se crearon en las instancias y se cargaron con datos sintéticos para la demostración.
+
+No se configuró replicación automática de esas referencias.
+
+### Justificación
+
+La alternativa con Docker Compose se seleccionó porque permite:
+
+- Representar la arquitectura N0–N3 en una sola computadora.
+- Ejecutar bases PostgreSQL independientes.
+- Separar físicamente los datos de prueba en instancias diferentes.
+- Controlar la distribución por campus mediante restricciones.
+- Conservar relaciones locales entre pedidos y detalles.
+- Automatizar verificaciones utilizando SQL y PowerShell.
+- Mantener los datos mediante volúmenes Docker.
+- Facilitar la reproducción de la práctica por otros integrantes.
+
+La decisión mantiene la coherencia con la propuesta de distribución por campus de DEC-008 y con la arquitectura conceptual revisada en DEC-015.
+
+### Implementación realizada
+
+Se configuraron cuatro servicios PostgreSQL con los puertos locales 5433, 5434, 5435 y 5436.
+
+Se prepararon los scripts:
+
+- `01_catalogo_campus.sql`
+- `02_tablas_referencia.sql`
+- `03_fragmentos_pedidos.sql`
+- `04_datos_referencia_prueba.sql`
+- `05_pedidos_prueba.sql`
+
+También se crearon:
+
+- `01_verificar_fragmentos.sql`
+- `02_verificar_reconstruccion.ps1`
+
+Se utilizaron exclusivamente registros ficticios para los usuarios, cafeterías, establecimientos, productos, pedidos y detalles empleados en las pruebas.
+
+La reconstrucción global se realizó mediante PowerShell; N0 no ejecuta todavía consultas distribuidas automáticas.
+
+### Verificaciones y resultados
+
+| Verificación | Resultado observado |
+|---|---|
+| Cuatro instancias PostgreSQL accesibles | Correcto |
+| Cuatro contenedores con estado `Healthy` | Correcto |
+| Restricción de campus por nodo | N1 = 1, N2 = 2, N3 = 3 |
+| Pedidos sintéticos insertados | 3 |
+| Importe total reconstruido | $270.00 |
+| Pedidos fuera de su fragmento | 0 |
+| Detalles huérfanos | 0 |
+| Coincidencia entre total de pedido y detalles | Correcta en los tres nodos |
+| Completitud del conjunto de prueba | True |
+| Disyunción entre fragmentos | True |
+| Ubicación correcta por campus | True |
+| Rechazo de pedido con campus inconsistente | Correcto, mediante trigger |
+| Persistencia después de reiniciar contenedores | Correcta |
+| Validación de Docker Compose | Sin errores |
+
+Los resultados corresponden únicamente al entorno experimental y al conjunto de datos sintéticos definido para DAT-11.
+
+### Seguridad y configuración
+
+Los puertos de PostgreSQL se vincularon a `127.0.0.1`.
+
+La configuración `compose.yaml` utiliza variables de entorno en lugar de contraseñas escritas directamente.
+
+El archivo `.env` se conserva localmente y se excluye del control de versiones. Se utiliza `.env.example` como referencia de configuración sin credenciales privadas.
+
+Los volúmenes de PostgreSQL no se incluyen en Git.
+
+### Consecuencias y riesgos
+
+- La aplicación Python todavía no dirige automáticamente cada pedido hacia su nodo correspondiente.
+- N0 no realiza consultas distribuidas ni replicación automática.
+- Las claves foráneas validan relaciones dentro de cada instancia, pero no entre instancias independientes.
+- Los catálogos locales deben mantenerse coherentes; actualmente su carga es manual.
+- La fragmentación de pedidos no resuelve por sí sola la ubicación de cargos, pagos simulados, historiales y demás tablas transaccionales.
+- Los identificadores de pedidos deben permanecer globalmente únicos para permitir una reconstrucción correcta.
+- Las pruebas de completitud utilizan un conjunto sintético conocido y no sustituyen pruebas de operación real.
+- Los contenedores dependen del mismo equipo físico.
+- Es necesario revisar cómo se integrarán los componentes existentes para calcular y actualizar el total de los pedidos.
+- Se requieren pruebas posteriores de carga, concurrencia, fallos y recuperación.
+
+### Seguimiento
+
+La documentación técnica se encuentra en:
+
+`docs/ingenieria/fragmentacion_horizontal_postgresql.md`
+
+Los scripts y la configuración se encuentran en:
+
+`database/postgresql/fragmentacion/`
+
+Las evidencias se encuentran en:
+
+`docs/ingenieria/evidencias_ingenieria/issue_44/`
+
+**Fragmentación inicial de pedidos y detalles:** implementada y verificada con datos sintéticos.
+
+**Replicación, coordinación automática, failover y recuperación distribuida:** pendientes.
+
+**Issue relacionado:** #44 — DAT-11.
+
+**Commit relacionado:** `f70e0fb`.
+
+**Pull Request:** pendiente.
