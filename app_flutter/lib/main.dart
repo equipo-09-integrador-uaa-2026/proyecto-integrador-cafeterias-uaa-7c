@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'pantallas/pantalla_inicio.dart';
+import 'repositorios/catalogo_repositorio_prueba.dart';
 import 'tema/tema_app.dart';
 
 void main() {
@@ -16,7 +17,7 @@ class CafeteriasApp extends StatelessWidget {
       title: 'Cafeterías UAA',
       debugShowCheckedModeBanner: false,
       theme: TemaApp.claro,
-      home: const PantallaInicio(),
+      home: PantallaInicio(repositorio: CatalogoRepositorioPrueba()),
     );
   }
 }

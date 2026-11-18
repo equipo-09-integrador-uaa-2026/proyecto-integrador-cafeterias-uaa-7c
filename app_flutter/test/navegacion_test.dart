@@ -1,0 +1,53 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:app_flutter/pantallas/pantalla_inicio.dart';
+import 'package:app_flutter/repositorios/catalogo_repositorio_prueba.dart';
+
+Widget crearApp() {
+  return MaterialApp(
+    home: PantallaInicio(repositorio: CatalogoRepositorioPrueba()),
+  );
+}
+
+void main() {
+  testWidgets('La pantalla de inicio muestra los tres campus', (tester) async {
+    await tester.pumpWidget(crearApp());
+
+    expect(find.text('Campus Central'), findsOneWidget);
+    expect(find.text('Campus Sur'), findsOneWidget);
+    expect(find.text('Campus Posta'), findsOneWidget);
+  });
+
+  testWidgets('Al elegir un campus se ven sus cafeterías y se puede regresar', (
+    tester,
+  ) async {
+    await tester.pumpWidget(crearApp());
+
+    await tester.tap(find.text('Campus Central'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Edificio 47'), findsOneWidget);
+    expect(find.text('Cafetería Ingenierías'), findsNothing);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Elige un campus'), findsOneWidget);
+  });
+
+  testWidgets('Al elegir una cafetería se ven sus establecimientos', (
+    tester,
+  ) async {
+    await tester.pumpWidget(crearApp());
+
+    await tester.tap(find.text('Campus Central'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Edificio 47'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Campus Central › Edificio 47'), findsOneWidget);
+    expect(find.text('Antojitos'), findsOneWidget);
+    expect(find.text('Café y postres'), findsOneWidget);
+  });
+}
