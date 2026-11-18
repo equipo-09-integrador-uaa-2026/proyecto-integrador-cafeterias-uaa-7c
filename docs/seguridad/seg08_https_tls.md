@@ -122,7 +122,7 @@ La restricción original `cryptography>=44,<47` impedía actualizar a versiones 
 
 Se propuso reemplazarla por `cryptography>=50.0.2,<51` y repetir la instalación y las comprobaciones de seguridad.
 
-**Resultado de la auditoría posterior:** [COMPLETAR CON LA EJECUCIÓN CORREGIDA].
+**Resultado de la auditoría posterior:** Certificado e identidad TLS verificados correctamente
 
 La auditoría no debe considerarse aprobada hasta comprobar el resultado de pip-audit en GitHub Actions.
 
