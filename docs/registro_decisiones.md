@@ -204,3 +204,101 @@ de nodos, controles de seguridad) se justifica con datos del propio sistema.
 - **Seguimiento técnico — DAT-08 (18/11/2026):** Se implementó y verificó el trigger `trg_actualizar_total_pedido` sobre `detalle_pedido` para ejecutar automáticamente el procedimiento `actualizar_total_pedido(UUID)` después de operaciones INSERT, UPDATE y DELETE. El procedimiento reutiliza la función `calcular_total_pedido(UUID)`. Se ejecutaron nueve pruebas satisfactorias en PostgreSQL 18 mediante pgAdmin, incluyendo la actualización del total al insertar, modificar y eliminar productos, el traslado de detalles entre pedidos y el caso de pedidos sin productos. El trigger está habilitado y las pruebas se realizaron con datos ficticios revertidos mediante ROLLBACK. La validación de concurrencia, el rendimiento ante operaciones masivas y otras reglas de negocio quedan pendientes. Issue #34; commit `4e3f9b0`; PR pendiente.
 
 - **Issue / PR relacionado:** Issue #16; documentación en `docs/ingenieria/`; pruebas en `database/postgresql/pruebas_integridad.sql`; evidencias en `docs/ingenieria/evidencias_ingenieria/issue_16/`; commits `a3aeddf`, `ba8071a`, `5463a33` y `a558cbf`; PR #21 integrado.
+
+
+## DEC-015: Revisión de arquitectura distribuida PostgreSQL N0–N3 y análisis CAP
+
+- **Fecha:** 2026-11-18
+- **Responsable de documentación:** Vanessa Carolina Torres Rojas
+- **Estado:** Propuesta de diseño documentada; pendiente de validación por el equipo e implementación física.
+- **Issue relacionado:** #38 — DAT-09.
+
+### Contexto
+
+En el documento `Definición_BD`, elaborado por el equipo el 22 de octubre de 2026, se propuso una arquitectura distribuida para el sistema Cafeterías UAA.
+
+La planeación original contempla cuatro nodos lógicos: N0 como nodo central y N1, N2 y N3 como nodos correspondientes a los tres campus.
+
+También considera fragmentación horizontal por campus, fragmentación vertical de `PRODUCTO`, replicación de información compartida, réplicas de solo lectura y servidores hot standby para recuperación.
+
+Posteriormente se implementó un modelo relacional inicial de 18 tablas en PostgreSQL 18. Este modelo y algunas decisiones de negocio actuales presentan diferencias respecto a la planeación original.
+
+Por ello, se requiere revisar la arquitectura para conservar las propuestas útiles, identificar las diferencias y establecer qué decisiones permanecen pendientes.
+
+### Alternativas consideradas
+
+1. **Conservar sin cambios la arquitectura de `Definición_BD`:** mantiene la planeación original, pero no contempla todas las modificaciones posteriores del modelo relacional y de las reglas de negocio.
+2. **Utilizar una única base PostgreSQL sin distribución:** simplifica el desarrollo, pero no permite evaluar las necesidades de fragmentación, replicación y tolerancia a fallos previstas para Ingeniería de Datos.
+3. **Actualizar conceptualmente la arquitectura N0–N3:** conserva el diseño del equipo y lo contrasta con el esquema PostgreSQL actual, distinguiendo elementos implementados de propuestas pendientes.
+
+### Decisión propuesta
+
+Utilizar la arquitectura lógica N0–N3 de `Definición_BD` como base para el diseño distribuido, con las siguientes consideraciones:
+
+- **N0:** nodo central lógico propuesto para información compartida, réplicas y consultas globales.
+- **N1, N2 y N3:** nodos lógicos asociados a los tres campus, responsables de las operaciones locales correspondientes.
+- **Fragmentación horizontal:** organizar los datos de negocio mediante `id_campus`, derivado del establecimiento, conforme a DEC-008.
+- **Fragmentación vertical de `PRODUCTO`:** conservar la propuesta `PRODUCTO_V1` y `PRODUCTO_V2` como alternativa pendiente de evaluación, sin afirmar que está implementada.
+- **Identidad de usuarios:** mantener la propuesta de cuentas globales de DEC-002 y revisar la fragmentación `USUARIO_k` planteada originalmente.
+- **Replicación:** considerar primarios, réplicas de solo lectura y hot standby, sujetos a configuración y pruebas posteriores.
+- **Transacciones:** priorizar la consistencia de pedidos, disponibilidad, cargos y pagos exclusivamente simulados.
+- **Análisis CAP:** ante una partición de red, evitar escrituras críticas si no puede comprobarse la autoridad del primario, conforme a DEC-009.
+- **Consultas informativas:** permitir, cuando corresponda, lecturas eventualmente consistentes, sin utilizarlas como confirmación de una transacción.
+
+La asignación física de nodos, las tecnologías de distribución, las políticas definitivas de replicación y los mecanismos de recuperación siguen pendientes.
+
+### Justificación con datos del sistema
+
+La propuesta se fundamenta en:
+
+- El análisis de consultas C1–C8 de `Definición_BD`.
+- La organización del sistema en Campus Central, Posta Zootécnica y Campus Sur.
+- El esquema relacional inicial de 18 tablas definido en `database/postgresql/crear_bd.sql`.
+- La relación de los pedidos con su establecimiento y campus.
+- Las decisiones DEC-002, DEC-008, DEC-009 y DEC-014.
+- Los componentes DAT-07, DAT-06 y DAT-08 para el cálculo y la actualización del total de pedidos.
+
+La distribución busca mantener próximas las operaciones asociadas a cada establecimiento y facilitar consultas globales mediante mecanismos específicos.
+
+Los objetivos de latencia, disponibilidad y sincronización mencionados en `Definición_BD` continúan siendo metas del diseño, no resultados medidos.
+
+### Diferencias respecto a la planeación original
+
+| Tema | Planeación original | Revisión actual |
+|---|---|---|
+| Usuarios | Fragmentación `USUARIO_k` por campus de origen | Se propone identidad global; pendiente resolver su distribución física y la diferencia con el campo `id_campus_origen` del esquema actual. |
+| Productos | Fragmentación vertical `PRODUCTO_V1` y `PRODUCTO_V2` | Se conserva como propuesta; el esquema actual no contiene fragmentos físicos independientes. |
+| Pedidos | Fragmentación por campus | Se mantiene como criterio lógico, considerando las tablas transaccionales adicionales del modelo actual. |
+| Replicación | Réplicas en N0 y hot standby local | Continúa como propuesta pendiente de configuración, control de primario y pruebas. |
+| Pagos | Procesamiento mediante pasarela y patrón saga | Se ajusta al alcance de pagos exclusivamente simulados, sin operaciones bancarias reales. |
+| Operaciones multinodo | Coordinación mediante 2PC | Se mantiene como alternativa por evaluar, no como mecanismo implementado. |
+
+### Consecuencias y riesgos
+
+- Es necesario definir cómo se mantendrá la integridad referencial cuando los datos se separen físicamente.
+- La API Python deberá incorporar mecanismos de localización y enrutamiento de datos.
+- N0 podría convertirse en un punto único de fallo si no se implementa redundancia adecuada.
+- Las réplicas asíncronas pueden entregar información desactualizada.
+- La promoción de un hot standby no debe considerarse automática sin mecanismos específicos.
+- Se requiere evitar la existencia de dos primarios que acepten escrituras incompatibles.
+- Las consultas globales deberán distinguir resultados completos de resultados parciales.
+- Deben evaluarse los efectos de la distribución sobre las funciones, procedimientos y triggers existentes.
+- Los objetivos de rendimiento, disponibilidad y recuperación requieren pruebas posteriores.
+
+### Seguimiento
+
+La documentación técnica de la propuesta se encuentra en:
+
+`docs/ingenieria/arquitectura_distribuida_postgresql.md`
+
+El diagrama visual se encuentra en:
+
+`docs/ingenieria/diagramas/arquitectura_distribuida_cafeterias_uaa.svg`
+
+La revisión corresponde al Issue #38 — DAT-09.
+
+**Implementación física:** pendiente.
+
+**Pruebas de fragmentación, replicación y fallos:** pendientes.
+
+**Commits y Pull Request:** commit `7e6982a`; PR pendiente.
