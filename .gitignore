@@ -13,6 +13,8 @@ doc/api/
 
 # dotenv environment variables file
 .env*
+# para la plantilla de variables de entorno
+!.env.example
 
 # Avoid committing generated Javascript files:
 *.dart.js
