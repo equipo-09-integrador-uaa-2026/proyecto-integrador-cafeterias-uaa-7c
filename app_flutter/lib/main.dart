@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'pantallas/pantalla_inicio.dart';
+import 'tema/tema_app.dart';
 
 void main() {
   runApp(const CafeteriasApp());
@@ -11,10 +12,11 @@ class CafeteriasApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
+    return MaterialApp(
       title: 'Cafeterías UAA',
       debugShowCheckedModeBanner: false,
-      home: PantallaInicio(),
+      theme: TemaApp.claro,
+      home: const PantallaInicio(),
     );
   }
 }
