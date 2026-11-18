@@ -10,6 +10,16 @@ Widget crearApp() {
   );
 }
 
+Future<void> irAlMenuDeAntojitos(WidgetTester tester) async {
+  await tester.pumpWidget(crearApp());
+  await tester.tap(find.text('Campus Central'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Edificio 47'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Antojitos'));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets('La pantalla de inicio muestra los tres campus', (tester) async {
     await tester.pumpWidget(crearApp());
@@ -49,5 +59,35 @@ void main() {
     expect(find.text('Campus Central › Edificio 47'), findsOneWidget);
     expect(find.text('Antojitos'), findsOneWidget);
     expect(find.text('Café y postres'), findsOneWidget);
+  });
+
+  testWidgets('El menú muestra productos con ingredientes y disponibilidad', (
+    tester,
+  ) async {
+    await irAlMenuDeAntojitos(tester);
+
+    expect(find.text('Molletes'), findsOneWidget);
+    expect(
+      find.text('Ingredientes: Pan bolillo, Frijoles, Queso'),
+      findsOneWidget,
+    );
+    expect(find.text('No disponible'), findsOneWidget);
+  });
+
+  testWidgets('Al tocar un producto se abre su detalle y se puede regresar', (
+    tester,
+  ) async {
+    await irAlMenuDeAntojitos(tester);
+
+    await tester.tap(find.text('Molletes'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Ingredientes'), findsOneWidget);
+    expect(find.text('• Pan bolillo'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Menú'), findsOneWidget);
   });
 }

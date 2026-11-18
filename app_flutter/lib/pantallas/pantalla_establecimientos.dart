@@ -4,6 +4,7 @@ import '../modelos/cafeteria.dart';
 import '../modelos/campus.dart';
 import '../repositorios/catalogo_repositorio.dart';
 import '../widgets/tarjeta_opcion.dart';
+import 'pantalla_menu.dart';
 
 class PantallaEstablecimientos extends StatelessWidget {
   final CatalogoRepositorio repositorio;
@@ -44,7 +45,16 @@ class PantallaEstablecimientos extends StatelessWidget {
                   TarjetaOpcion(
                     icono: Icons.storefront,
                     titulo: establecimiento.nombre,
-                    // El menú se conecta en el siguiente paso.
+                    alTocar: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => PantallaMenu(
+                          repositorio: repositorio,
+                          campus: campus,
+                          cafeteria: cafeteria,
+                          establecimiento: establecimiento,
+                        ),
+                      ),
+                    ),
                   ),
               ],
             ),
