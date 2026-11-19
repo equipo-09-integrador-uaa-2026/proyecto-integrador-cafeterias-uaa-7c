@@ -546,3 +546,166 @@ La modalidad asíncrona evita exigir confirmación de la réplica para cada escr
 **Pull Request:** pendiente.
 
 **Implementación extendida, failover y pruebas de particiones:** pendientes.
+
+## DEC-018 — Failover manual PostgreSQL mediante promoción controlada de réplica
+
+**Fecha:** 18/11/2026  
+**Estado:** Aplicada y verificada en el entorno experimental de DAT-16; pendiente de automatización e integración con el sistema completo.  
+**Responsable:** Vanessa Carolina Torres Rojas  
+**Materia:** Ingeniería de Datos I  
+**Entrega:** Segunda  
+**Issue relacionado:** #54 — DAT-16
+
+### Contexto
+
+En DAT-09 se diseñó la arquitectura distribuida PostgreSQL del sistema Cafeterías UAA, considerando la distribución de datos por campus y mecanismos de replicación para mejorar la disponibilidad.
+
+En DAT-11 se implementó la fragmentación horizontal de pedidos y sus detalles mediante nodos PostgreSQL independientes.
+
+Posteriormente, en DAT-12 se configuró una réplica física asíncrona N1-R del primario N1 mediante streaming WAL. Se comprobó que los cambios realizados en el primario se reproducían correctamente en la réplica.
+
+Sin embargo, DAT-12 no incluía pruebas de pérdida del primario ni promoción de la réplica.
+
+Por ello, DAT-16 requirió implementar y comprobar un procedimiento de recuperación de la capacidad de escritura después de detener N1, evitando modificar los recursos utilizados en las actividades anteriores.
+
+### Alternativas consideradas
+
+1. **Mantener únicamente el primario y la réplica sin failover:** permite consultar datos replicados, pero no recupera la capacidad de escritura cuando falla N1.
+2. **Implementar failover automático con herramientas de coordinación:** permitiría detectar fallas y promover réplicas automáticamente, pero requiere mecanismos adicionales de supervisión, elección y prevención de split-brain.
+3. **Implementar promoción manual controlada:** permite comprobar la recuperación del servicio de escritura mediante funciones nativas de PostgreSQL, manteniendo un alcance experimental.
+4. **Realizar las pruebas directamente sobre DAT-12:** reutilizaría la infraestructura anterior, pero podría alterar los datos y el estado de la réplica previamente verificados.
+
+### Decisión
+
+Se seleccionó la alternativa 3: implementar una prueba de failover manual controlado mediante PostgreSQL 18 y Docker Compose.
+
+Adicionalmente, se decidió crear un laboratorio independiente de DAT-11 y DAT-12 para proteger los datos y las configuraciones existentes.
+
+Se establecieron los siguientes componentes:
+
+- **N1:** primario PostgreSQL inicial.
+- **N1-R:** réplica física asíncrona inicial, configurada en modo de solo lectura.
+- **Streaming WAL:** mecanismo de replicación entre N1 y N1-R.
+- **`pg_promote()`:** función utilizada para promover manualmente N1-R cuando N1 queda fuera de servicio.
+- **Volúmenes Docker independientes:** almacenamiento persistente para cada nodo.
+
+Antes de realizar la promoción se estableció como condición mantener detenido el primario anterior para evitar que ambos nodos aceptaran escrituras simultáneamente durante la prueba.
+
+No se implementó elección automática, quorum ni reincorporación del primario anterior.
+
+### Justificación
+
+La promoción manual se seleccionó porque permite demostrar el comportamiento de PostgreSQL ante la pérdida del primario sin incorporar herramientas externas de alta disponibilidad que exceden el alcance experimental.
+
+El laboratorio independiente permitió:
+
+- Conservar los recursos y resultados de DAT-11 y DAT-12.
+- Preparar una réplica mediante `pg_basebackup`.
+- Verificar el streaming WAL antes de la falla.
+- Controlar la detención del primario.
+- Comprobar la promoción de N1-R.
+- Consultar los datos previamente replicados.
+- Verificar nuevas operaciones de escritura.
+- Registrar resultados mediante scripts PowerShell y capturas.
+
+Esta decisión permite distinguir entre replicación de datos y recuperación del servicio de escritura.
+
+### Implementación realizada
+
+Se creó el laboratorio:
+
+`database/postgresql/failover_dat16/`
+
+Se configuraron dos servicios PostgreSQL:
+
+- `cafeterias-dat16-n1`
+- `cafeterias-dat16-n1r`
+
+Se preparó la replicación física asíncrona mediante streaming WAL, utilizando:
+
+- Usuario dedicado `dat16_replica`.
+- Autenticación `scram-sha-256`.
+- Configuración de `pg_hba.conf`.
+- Copia base mediante `pg_basebackup`.
+- Archivo `standby.signal`.
+- Archivo privado `.pgpass` con permisos `600`.
+
+Se creó la tabla sintética `prueba_failover_dat16` y se verificó que el registro inicial estuviera disponible en N1-R antes de simular la falla.
+
+Posteriormente se detuvo N1 y se promovió manualmente N1-R mediante:
+
+`SELECT pg_promote(true, 60);`
+
+El primario anterior permaneció detenido después de la promoción.
+
+### Verificaciones y resultados
+
+| Verificación | Resultado observado |
+|---|---|
+| Primario N1 inicialmente activo | Correcto |
+| Réplica N1-R inicialmente en recuperación | Correcto |
+| Streaming WAL entre ambos nodos | `streaming` |
+| Modalidad de replicación | `async` |
+| Registro sintético visible en N1-R | Correcto |
+| Réplica inicialmente de solo lectura | Correcto |
+| Detención del primario N1 | `Exited (0)` |
+| Promoción mediante `pg_promote()` | `t` |
+| `pg_is_in_recovery()` después de la promoción | `f` |
+| Conservación del registro inicial | Correcto |
+| Inserción de un nuevo registro | `INSERT 0 1` |
+| Dos registros disponibles en el nuevo primario | Correcto |
+| Primario anterior detenido durante la prueba | Correcto |
+| Verificación automatizada final | Aprobada |
+
+La verificación automatizada concluyó con el siguiente resultado:
+
+`PRUEBA APROBADA: failover manual DAT-16 verificado.`
+
+Los resultados corresponden exclusivamente al entorno experimental y a los datos sintéticos utilizados.
+
+### Seguridad y configuración
+
+- Se utilizó un laboratorio Docker independiente.
+- Los datos empleados fueron sintéticos.
+- Se configuró un usuario dedicado de replicación sin privilegios de superusuario.
+- Se utilizó autenticación `scram-sha-256`.
+- Las contraseñas se mantuvieron fuera de los archivos versionados.
+- El archivo `.env` se excluyó de Git.
+- El archivo `.pgpass` permaneció en un volumen privado con permisos `600`.
+- No se publicaron puertos PostgreSQL adicionales en el equipo anfitrión.
+- El primario anterior permaneció detenido después de promover N1-R.
+
+### Consecuencias y riesgos
+
+- La promoción de N1-R requiere intervención manual.
+- No existe un mecanismo automático de detección de fallas.
+- No se implementó elección de primario mediante quorum.
+- La prevención de dos primarios activos depende del procedimiento manual aplicado.
+- Si el primario anterior se reinicia sin resincronización, existe riesgo de split-brain.
+- La replicación asíncrona no garantiza pérdida de datos cero ante fallas reales.
+- La prueba demuestra la conservación de un registro que ya estaba replicado antes de detener N1.
+- No se implementó redirección automática de clientes ni integración con la API Python.
+- Los contenedores se ejecutan en una sola computadora, sin tolerancia a fallas físicas independientes.
+- No se probó la reincorporación del primario anterior.
+- La preparación inicial requiere pasos manuales documentados en el README.
+- El procedimiento debe ampliarse y endurecerse antes de considerarse para producción.
+
+### Seguimiento
+
+**Documento técnico:** `docs/ingenieria/failover_primario_dat16.md`
+
+**Bitácora de ejecución:** `docs/ingenieria/bitacora_failover_dat16.md`
+
+**Configuración y pruebas:** `database/postgresql/failover_dat16/`
+
+**Evidencias:** `docs/ingenieria/evidencias_ingenieria/issue_54/`
+
+**Issue relacionado:** #54 — DAT-16.
+
+**Pull Request de implementación:** #59, fusionado a `main`.
+
+**Commit de integración:** `6d37560`.
+
+**Failover manual:** implementado y verificado.
+
+**Failover automático, resincronización e integración con la aplicación:** pendientes de trabajos posteriores.
