@@ -1,0 +1,47 @@
+
+name: cafeterias-uaa-dat16
+
+services:
+  n1:
+    image: postgres:18
+    container_name: cafeterias-dat16-n1
+    environment:
+      POSTGRES_USER: dat16
+      POSTGRES_PASSWORD: ${DAT16_PASSWORD:?Definir DAT16_PASSWORD en .env local}
+      POSTGRES_DB: dat16_lab
+    volumes:
+      - datos_n1:/var/lib/postgresql
+    networks:
+      - red_dat16
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U dat16 -d dat16_lab
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: "no"
+
+  n1r:
+    image: postgres:18
+    container_name: cafeterias-dat16-n1r
+    volumes:
+      - datos_n1r:/var/lib/postgresql
+    networks:
+      - red_dat16
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U dat16 -d dat16_lab
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: "no"
+
+volumes:
+  datos_n1:
+  datos_n1r:
+
+networks:
+  red_dat16:
+    driver: bridge
