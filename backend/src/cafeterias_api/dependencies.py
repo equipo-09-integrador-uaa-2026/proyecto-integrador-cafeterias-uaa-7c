@@ -1,52 +1,65 @@
-
+import os
 from decimal import Decimal
 
 from cafeterias_api.domain.models import Alimento, Cafeteria, Campus, Establecimiento
 from cafeterias_api.repositories.alimentos import RepositorioAlimentosEnMemoria
 from cafeterias_api.repositories.organizacion import RepositorioOrganizacionEnMemoria
+from cafeterias_api.repositories.postgresql import (
+    RepositorioAlimentosPostgres,
+    RepositorioOrganizacionPostgres,
+)
 from cafeterias_api.services.catalogo import ServicioCatalogo
 from cafeterias_api.services.organizacion import ServicioOrganizacion
 
 
+def _origen_datos() -> tuple[str, str | None]:
+    origen = os.getenv("CATALOGO_DATA_SOURCE", "demo").strip().lower()
+    if origen not in {"demo", "postgres"}:
+        raise ValueError("CATALOGO_DATA_SOURCE debe ser demo o postgres")
+    if origen == "postgres":
+        dsn = os.getenv("DATABASE_URL")
+        if not dsn:
+            raise RuntimeError("DATABASE_URL es obligatoria en modo postgres")
+        return origen, dsn
+    return origen, None
+
+
 def crear_servicio_catalogo() -> ServicioCatalogo:
+    origen, dsn = _origen_datos()
+    if origen == "postgres":
+        assert dsn is not None
+        return ServicioCatalogo(RepositorioAlimentosPostgres(dsn))
+
     productos_demo = [
-        Alimento(
-            1, 10, 1, "Sandwich de prueba", Decimal("45.00")
-        ),
-        Alimento(
-            2, 10, 1, "Agua de prueba", Decimal("18.00")
-        ),
-        Alimento(
-            1, 20, 2, "Ensalada de prueba", Decimal("55.00")
-        ),
+        Alimento(1, 10, 1, "Sandwich de prueba", Decimal("45.00")),
+        Alimento(2, 10, 1, "Agua de prueba", Decimal("18.00")),
+        Alimento(1, 20, 2, "Ensalada de prueba", Decimal("55.00")),
     ]
-
-    repositorio = RepositorioAlimentosEnMemoria(productos_demo)
-
-    return ServicioCatalogo(repositorio)
-
+    return ServicioCatalogo(RepositorioAlimentosEnMemoria(productos_demo))
 
 
 def crear_servicio_organizacion() -> ServicioOrganizacion:
+    origen, dsn = _origen_datos()
+    if origen == "postgres":
+        assert dsn is not None
+        return ServicioOrganizacion(RepositorioOrganizacionPostgres(dsn))
+
     campus_demo = [
         Campus(1, "Campus de demostracion 1"),
         Campus(2, "Campus de demostracion 2"),
     ]
-
     cafeterias_demo = [
         Cafeteria(100, 1, "Cafeteria demo norte"),
         Cafeteria(200, 2, "Cafeteria demo sur"),
     ]
-
     establecimientos_demo = [
         Establecimiento(10, 100, 1, "Loncheria demo"),
         Establecimiento(20, 200, 2, "Comida saludable demo"),
     ]
-
-    repositorio = RepositorioOrganizacionEnMemoria(
-        campus=campus_demo,
-        cafeterias=cafeterias_demo,
-        establecimientos=establecimientos_demo,
+    return ServicioOrganizacion(
+        RepositorioOrganizacionEnMemoria(
+            campus=campus_demo,
+            cafeterias=cafeterias_demo,
+            establecimientos=establecimientos_demo,
+        )
     )
-
-    return ServicioOrganizacion(repositorio)

@@ -1,8 +1,6 @@
+from uuid import UUID
 
-from cafeterias_api.domain.excepciones import (
-    AlimentoNoDisponible,
-    ProductoNoEncontrado,
-)
+from cafeterias_api.domain.excepciones import AlimentoNoDisponible, ProductoNoEncontrado
 from cafeterias_api.domain.models import Alimento
 from cafeterias_api.repositories.alimentos import RepositorioAlimentos
 
@@ -14,7 +12,7 @@ class ServicioCatalogo:
     def listar_productos(
         self,
         id_campus: int | None = None,
-        id_establecimiento: int | None = None,
+        id_establecimiento: int | UUID | None = None,
     ) -> list[Alimento]:
         return [
             alimento
@@ -29,29 +27,21 @@ class ServicioCatalogo:
     def obtener_producto(
         self,
         id_campus: int,
-        id_establecimiento: int,
-        id_producto: int,
+        id_establecimiento: int | UUID,
+        id_producto: int | UUID,
     ) -> Alimento:
-        alimento = self._repositorio.obtener(
-            id_campus, id_establecimiento, id_producto
-        )
-
+        alimento = self._repositorio.obtener(id_campus, id_establecimiento, id_producto)
         if alimento is None:
             raise ProductoNoEncontrado("Producto no encontrado")
-
         return alimento
 
     def validar_disponibilidad_para_pedido(
         self,
         id_campus: int,
-        id_establecimiento: int,
-        id_producto: int,
+        id_establecimiento: int | UUID,
+        id_producto: int | UUID,
     ) -> Alimento:
-        alimento = self.obtener_producto(
-            id_campus, id_establecimiento, id_producto
-        )
-
+        alimento = self.obtener_producto(id_campus, id_establecimiento, id_producto)
         if not alimento.disponible:
             raise AlimentoNoDisponible("Producto no disponible")
-
         return alimento
