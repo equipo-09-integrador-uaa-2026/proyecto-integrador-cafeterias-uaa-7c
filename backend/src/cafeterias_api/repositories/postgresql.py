@@ -19,10 +19,12 @@ class RepositorioOrganizacionPostgres:
         self._dsn = dsn
 
     def listar_campus(self) -> list[Campus]:
-        with psycopg.connect(self._dsn, row_factory=dict_row) as conexion:
-            with conexion.cursor() as cursor:
-                cursor.execute("SELECT id_campus, nombre FROM campus ORDER BY id_campus")
-                filas = cursor.fetchall()
+        with (
+            psycopg.connect(self._dsn, row_factory=dict_row) as conexion,
+            conexion.cursor() as cursor,
+        ):
+            cursor.execute("SELECT id_campus, nombre FROM campus ORDER BY id_campus")
+            filas = cursor.fetchall()
         return [Campus(id_campus=fila["id_campus"], nombre=fila["nombre"]) for fila in filas]
 
     def listar_cafeterias(self) -> list[Cafeteria]:
@@ -31,10 +33,12 @@ class RepositorioOrganizacionPostgres:
             FROM cafeteria
             ORDER BY id_campus, nombre, id_cafeteria
         """
-        with psycopg.connect(self._dsn, row_factory=dict_row) as conexion:
-            with conexion.cursor() as cursor:
-                cursor.execute(consulta)
-                filas = cursor.fetchall()
+        with (
+            psycopg.connect(self._dsn, row_factory=dict_row) as conexion,
+            conexion.cursor() as cursor,
+        ):
+            cursor.execute(consulta)
+            filas = cursor.fetchall()
         return [
             Cafeteria(fila["id_cafeteria"], fila["id_campus"], fila["nombre"])
             for fila in filas
@@ -48,10 +52,12 @@ class RepositorioOrganizacionPostgres:
             WHERE e.activo = TRUE
             ORDER BY c.id_campus, e.nombre, e.id_establecimiento
         """
-        with psycopg.connect(self._dsn, row_factory=dict_row) as conexion:
-            with conexion.cursor() as cursor:
-                cursor.execute(consulta)
-                filas = cursor.fetchall()
+        with (
+            psycopg.connect(self._dsn, row_factory=dict_row) as conexion,
+            conexion.cursor() as cursor,
+        ):
+            cursor.execute(consulta)
+            filas = cursor.fetchall()
         return [
             Establecimiento(
                 fila["id_establecimiento"],
@@ -103,10 +109,12 @@ class RepositorioAlimentosPostgres:
         if filtros:
             consulta += " AND " + " AND ".join(filtros)
         consulta += " ORDER BY cf.id_campus, e.nombre, p.nombre, p.id_producto"
-        with psycopg.connect(self._dsn, row_factory=dict_row) as conexion:
-            with conexion.cursor() as cursor:
-                cursor.execute(consulta, parametros)
-                filas = cursor.fetchall()
+        with (
+            psycopg.connect(self._dsn, row_factory=dict_row) as conexion,
+            conexion.cursor() as cursor,
+        ):
+            cursor.execute(consulta, parametros)
+            filas = cursor.fetchall()
         return [self._convertir_fila(fila) for fila in filas]
 
     def listar(self) -> list[Alimento]:
