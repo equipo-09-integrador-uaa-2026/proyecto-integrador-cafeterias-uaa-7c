@@ -1,3 +1,4 @@
+from uuid import UUID
 
 from cafeterias_api.domain.models import Cafeteria, Campus, Establecimiento
 from cafeterias_api.repositories.organizacion import RepositorioOrganizacion
@@ -11,8 +12,7 @@ class ServicioOrganizacion:
         return self._repositorio.listar_campus()
 
     def listar_cafeterias(
-        self,
-        id_campus: int | None = None,
+        self, id_campus: int | None = None
     ) -> list[Cafeteria]:
         return [
             cafeteria
@@ -23,14 +23,11 @@ class ServicioOrganizacion:
     def listar_establecimientos(
         self,
         id_campus: int | None = None,
-        id_cafeteria: int | None = None,
+        id_cafeteria: int | UUID | None = None,
     ) -> list[Establecimiento]:
         return [
             establecimiento
             for establecimiento in self._repositorio.listar_establecimientos()
             if (id_campus is None or establecimiento.id_campus == id_campus)
-            and (
-                id_cafeteria is None
-                or establecimiento.id_cafeteria == id_cafeteria
-            )
+            and (id_cafeteria is None or establecimiento.id_cafeteria == id_cafeteria)
         ]
