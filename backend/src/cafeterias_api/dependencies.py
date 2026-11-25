@@ -3,11 +3,13 @@ from decimal import Decimal
 
 from cafeterias_api.domain.models import Alimento, Cafeteria, Campus, Establecimiento
 from cafeterias_api.repositories.alimentos import RepositorioAlimentosEnMemoria
+from cafeterias_api.repositories.credenciales import RepositorioCredencialesPostgres
 from cafeterias_api.repositories.organizacion import RepositorioOrganizacionEnMemoria
 from cafeterias_api.repositories.postgresql import (
     RepositorioAlimentosPostgres,
     RepositorioOrganizacionPostgres,
 )
+from cafeterias_api.services.autenticacion import ServicioAutenticacion
 from cafeterias_api.services.catalogo import ServicioCatalogo
 from cafeterias_api.services.organizacion import ServicioOrganizacion
 
@@ -62,4 +64,16 @@ def crear_servicio_organizacion() -> ServicioOrganizacion:
             cafeterias=cafeterias_demo,
             establecimientos=establecimientos_demo,
         )
+    )
+
+def crear_servicio_autenticacion() -> ServicioAutenticacion:
+    dsn = os.getenv("DATABASE_URL_AUTH")
+
+    if not dsn:
+        raise RuntimeError(
+            "DATABASE_URL_AUTH es obligatoria para iniciar sesion"
+        )
+
+    return ServicioAutenticacion(
+        RepositorioCredencialesPostgres(dsn)
     )
