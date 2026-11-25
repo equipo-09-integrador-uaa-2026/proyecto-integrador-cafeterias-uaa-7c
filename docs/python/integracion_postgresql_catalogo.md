@@ -28,6 +28,67 @@ Para mantener las pruebas existentes, `CATALOGO_DATA_SOURCE=demo` (valor por def
 - `disponible`: booleano proveniente de `menu`; `ingredientes`: lista inferida separando el campo TEXT por comas.
 - `descripcion`, `alergenos`, `imagen_url`: desde `producto`; no afirmar que sean datos confirmados por establecimientos.
 
+
+## Validacion de integracion real con PostgreSQL
+
+**Fecha:** 24 de noviembre de 2026
+**Issue:** #61
+**Entorno:** Windows, PostgreSQL 18.7 y Python 3.14.7
+
+### Entorno utilizado
+
+Se preparo una base de datos local llamada
+`cafeterias_uaa_dev`, utilizando el esquema relacional
+de 18 tablas existente en el repositorio.
+
+Se creo un usuario `cafeterias_api` con permisos de
+lectura para las consultas de la API.
+
+La conexion se configuro con:
+- CATALOGO_DATA_SOURCE=postgres
+- DATABASE_URL mediante variable de entorno privada.
+
+No se almacenaron credenciales en el repositorio.
+
+### Datos de demostracion
+
+Se registraron datos sinteticos correspondientes a:
+
+- Campus Central.
+- Una cafeteria de demostracion.
+- Un establecimiento de demostracion.
+- Una categoria de prueba.
+- El producto Molletes DEMO.
+- Un registro de menu con precio de $35.50.
+
+Estos datos no representan informacion oficial de la UAA.
+
+El script reproducible se encuentra en:
+`backend/examples/catalogo_postgresql_demo.sql`.
+
+### Pruebas de integracion
+
+| Prueba | Resultado |
+|---|---|
+| Conexion de FastAPI con PostgreSQL | Correcta |
+| GET /api/v1/campus | HTTP 200 |
+| GET /api/v1/cafeterias | HTTP 200 |
+| GET /api/v1/establecimientos | HTTP 200 |
+| GET /api/v1/productos | HTTP 200 |
+| GET /api/v1/productos/{id_producto} | HTTP 200 |
+| Consulta de producto con campus incorrecto | HTTP 404 |
+| Conversion de precio de 35.50 a 3550 centavos | Correcta |
+| Conversion de ingredientes a lista JSON | Correcta |
+| Consulta de UUID y relaciones SQL | Correcta |
+
+### Pruebas automatizadas
+
+Registrar aqui el resultado real de pytest, Ruff y cobertura despues de ejecutarlos.
+Pytest: 100 passed
+Ruff: All checks passed!
+Cobertura de pruebas: 98%
+
+
 **Pendiente de coordinación con Flutter:** los modelos actuales usan `int` y métodos síncronos; deben migrar a UUID-string y peticiones asíncronas. El repositorio de prueba Flutter asigna Sur/Posta al revés respecto de PostgreSQL: corregir antes de conectar.
 
 ## Limitaciones y siguientes Issues
@@ -42,3 +103,14 @@ Para mantener las pruebas existentes, `CATALOGO_DATA_SOURCE=demo` (valor por def
 `python -m pytest`, `python -m ruff check .` y pipeline CI deben ser verdes. Los tests de repositorios utilizan una conexión simulada. Documentar aparte evidencia de prueba **real** de conectividad antes de marcar cumplida la integración física.
 
 **IA:** ChatGPT asistió en el diseño y en el código; las pruebas y las decisiones arquitectónicas requieren validación humana.
+
+### Evidencias
+
+Las capturas se almacenan en:
+`docs/python/evidencias_python/`
+
+### Uso de inteligencia artificial
+
+Se utilizo ChatGPT como apoyo para organizar las pruebas, estructurar el script SQL y documentar los resultados.
+
+Las operaciones de PostgreSQL, consultas de FastAPI y verificaciones fueron ejecutadas y revisadas manualmente por la responsable de Python.
