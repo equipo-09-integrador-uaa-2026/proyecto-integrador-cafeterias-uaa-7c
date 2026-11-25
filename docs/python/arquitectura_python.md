@@ -1,5 +1,14 @@
-
 # Arquitectura del backend Python
+
+> **Actualización del 25/11/2026:** las secciones de estado
+> y próximas integraciones describen la arquitectura inicial.
+> Actualmente existen repositorios PostgreSQL, servicios
+> de administración, autenticación JWT con Argon2 y endpoints
+> administrativos protegidos, comprobados localmente.
+>
+> Consultar
+> [administracion_catalogo_postgresql.md](administracion_catalogo_postgresql.md)
+> para conocer la implementación y sus limitaciones.
 
 ## Propósito
 

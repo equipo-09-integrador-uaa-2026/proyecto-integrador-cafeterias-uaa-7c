@@ -100,3 +100,9 @@ class MenuActualizarSolicitud(BaseModel):
                 "Debe proporcionar precio_centavos o disponible"
             )
         return self
+
+
+class ProductoCreadoRespuesta(BaseModel):
+    """Identificador del producto registrado correctamente."""
+
+    id_producto: UUID

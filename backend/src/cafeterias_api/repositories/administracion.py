@@ -1,22 +1,67 @@
 
-"""Operaciones de escritura del catalogo en PostgreSQL.
-
-Este repositorio no expone endpoints HTTP ni autentica usuarios.
-La autorizacion se implementara en la capa de servicios.
-"""
+"""Escrituras del catalogo con autorizacion transaccional."""
 
 from decimal import Decimal
 from uuid import UUID
 
 import psycopg
+from psycopg import IsolationLevel
 from psycopg.rows import dict_row
+
+from cafeterias_api.domain.excepciones import PermisoDenegado
+from cafeterias_api.repositories.permisos import (
+    CONSULTA_PERMISO_ADMINISTRAR,
+)
 
 
 class RepositorioAdministracionPostgres:
-    """Acceso transaccional a las tablas producto y menu."""
+    """Operaciones SQL autorizadas y transaccionales."""
 
-    def __init__(self, dsn: str) -> None:
+    def __init__(
+        self,
+        dsn: str,
+        *,
+        id_usuario: UUID,
+    ) -> None:
+        if not isinstance(id_usuario, UUID):
+            raise TypeError("id_usuario debe ser UUID")
+
         self._dsn = dsn
+        self._id_usuario = id_usuario
+
+    def _verificar_permiso(
+        self,
+        cursor: psycopg.Cursor,
+        id_establecimiento: UUID,
+    ) -> None:
+        """Comprobar el permiso usando la transaccion actual."""
+
+        cursor.execute(
+            CONSULTA_PERMISO_ADMINISTRAR,
+            (id_establecimiento, self._id_usuario),
+        )
+        fila = cursor.fetchone()
+
+        if not fila or not fila["permitido"]:
+            raise PermisoDenegado(
+                "No tiene permiso para administrar este establecimiento"
+            )
+
+
+    def _conectar(self) -> psycopg.Connection:
+        conexion = psycopg.connect(
+            self._dsn,
+            row_factory=dict_row,
+        )
+
+        try:
+            conexion.isolation_level = IsolationLevel.SERIALIZABLE
+        except Exception:
+            conexion.close()
+            raise
+
+        return conexion
+
 
     def crear_producto(
         self,
@@ -31,8 +76,6 @@ class RepositorioAdministracionPostgres:
         precio: Decimal,
         disponible: bool,
     ) -> UUID:
-        """Crear producto y asociarlo al menu en una transaccion."""
-
         consulta_producto = """
             INSERT INTO producto (
                 id_categoria,
@@ -57,9 +100,14 @@ class RepositorioAdministracionPostgres:
         """
 
         with (
-            psycopg.connect(self._dsn, row_factory=dict_row) as conexion,
+            self._conectar() as conexion,
             conexion.cursor() as cursor,
         ):
+            self._verificar_permiso(
+                cursor,
+                id_establecimiento,
+            )
+
             cursor.execute(
                 consulta_producto,
                 (
@@ -101,8 +149,6 @@ class RepositorioAdministracionPostgres:
         precio: Decimal | None = None,
         disponible: bool | None = None,
     ) -> bool:
-        """Actualizar el menu de un establecimiento especifico."""
-
         if precio is None and disponible is None:
             raise ValueError(
                 "Debe proporcionar precio o disponibilidad"
@@ -119,9 +165,14 @@ class RepositorioAdministracionPostgres:
         """
 
         with (
-            psycopg.connect(self._dsn, row_factory=dict_row) as conexion,
+            self._conectar() as conexion,
             conexion.cursor() as cursor,
         ):
+            self._verificar_permiso(
+                cursor,
+                id_establecimiento,
+            )
+
             cursor.execute(
                 consulta,
                 (
@@ -135,7 +186,6 @@ class RepositorioAdministracionPostgres:
             fila = cursor.fetchone()
 
         return fila is not None
-
 
     def actualizar_producto(
         self,
@@ -176,9 +226,14 @@ class RepositorioAdministracionPostgres:
         """
 
         with (
-            psycopg.connect(self._dsn, row_factory=dict_row) as conexion,
+            self._conectar() as conexion,
             conexion.cursor() as cursor,
         ):
+            self._verificar_permiso(
+                cursor,
+                id_establecimiento,
+            )
+
             cursor.execute(
                 consulta,
                 (
@@ -193,6 +248,7 @@ class RepositorioAdministracionPostgres:
                     id_establecimiento,
                 ),
             )
+
             fila = cursor.fetchone()
 
         return fila is not None

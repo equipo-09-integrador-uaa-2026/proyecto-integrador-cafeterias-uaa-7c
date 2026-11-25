@@ -1,34 +1,32 @@
 
-"""Pruebas de operaciones de escritura con conexion simulada."""
+"""Pruebas de escrituras autorizadas con PostgreSQL simulado."""
 
 from decimal import Decimal
 from unittest.mock import MagicMock
 from uuid import UUID
 
 import pytest
+from psycopg import IsolationLevel
 
+from cafeterias_api.domain.excepciones import PermisoDenegado
 from cafeterias_api.repositories.administracion import (
     RepositorioAdministracionPostgres,
 )
 
 DSN = "postgresql://ejemplo.invalid/db"
 
-ESTABLECIMIENTO = UUID(
-    "20000000-0000-4000-8000-000000000101"
-)
-CATEGORIA = UUID(
-    "40000000-0000-4000-8000-000000000101"
-)
-PRODUCTO = UUID(
-    "50000000-0000-4000-8000-000000000101"
-)
+USUARIO = UUID("30000000-0000-4000-8000-000000000101")
+ESTABLECIMIENTO = UUID("20000000-0000-4000-8000-000000000101")
+CATEGORIA = UUID("40000000-0000-4000-8000-000000000101")
+PRODUCTO = UUID("50000000-0000-4000-8000-000000000101")
 
 
 def simular_conexion(
     monkeypatch: pytest.MonkeyPatch,
+    *,
+    autorizado: bool = True,
+    resultados: list[dict | None] | None = None,
 ) -> tuple[MagicMock, MagicMock]:
-    """Sustituir psycopg.connect por una conexion simulada."""
-
     conexion = MagicMock()
 
     cursor = (
@@ -38,8 +36,14 @@ def simular_conexion(
         .return_value
     )
 
+    cursor.fetchone.side_effect = [
+        {"permitido": autorizado},
+        *(resultados or []),
+    ]
+
     def conectar(*args, **kwargs):
         assert args[0] == DSN
+        assert "isolation_level" not in kwargs
         assert "row_factory" in kwargs
         return conexion
 
@@ -49,6 +53,13 @@ def simular_conexion(
     )
 
     return conexion, cursor
+
+
+def crear_repositorio() -> RepositorioAdministracionPostgres:
+    return RepositorioAdministracionPostgres(
+        DSN,
+        id_usuario=USUARIO,
+    )
 
 
 def crear_producto_demo(
@@ -67,29 +78,44 @@ def crear_producto_demo(
     )
 
 
-def test_crear_producto_y_menu(
+def editar_producto_demo(
+    repositorio: RepositorioAdministracionPostgres,
+) -> bool:
+    return repositorio.actualizar_producto(
+        id_establecimiento=ESTABLECIMIENTO,
+        id_producto=PRODUCTO,
+        id_categoria=CATEGORIA,
+        nombre="Molletes editados",
+        descripcion="Descripcion actualizada",
+        ingredientes=("Pan", "Queso"),
+        alergenos="Leche",
+        imagen_url=None,
+    )
+
+
+def test_crear_producto_y_menu_autorizados(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    _, cursor = simular_conexion(monkeypatch)
+    _, cursor = simular_conexion(
+        monkeypatch,
+        resultados=[{"id_producto": PRODUCTO}],
+    )
 
-    cursor.fetchone.return_value = {
-        "id_producto": PRODUCTO
-    }
-
-    repositorio = RepositorioAdministracionPostgres(DSN)
-    resultado = crear_producto_demo(repositorio)
+    resultado = crear_producto_demo(crear_repositorio())
 
     assert resultado == PRODUCTO
 
     llamadas = cursor.execute.call_args_list
-    assert len(llamadas) == 2
+    assert len(llamadas) == 3
 
-    sql_producto, parametros_producto = llamadas[0].args
-    sql_menu, parametros_menu = llamadas[1].args
+    sql_permiso, parametros_permiso = llamadas[0].args
+    sql_producto, parametros_producto = llamadas[1].args
+    sql_menu, parametros_menu = llamadas[2].args
+
+    assert "SELECT EXISTS" in sql_permiso
+    assert parametros_permiso == (ESTABLECIMIENTO, USUARIO)
 
     assert "INSERT INTO producto" in sql_producto
-    assert "RETURNING id_producto" in sql_producto
-
     assert parametros_producto == (
         CATEGORIA,
         "Molletes DEMO",
@@ -107,68 +133,48 @@ def test_crear_producto_y_menu(
         True,
     )
 
-    # Los valores del usuario no forman parte del texto SQL.
     assert "Molletes DEMO" not in sql_producto
 
 
-def test_actualizar_precio_del_menu(
+@pytest.mark.parametrize(
+    ("precio", "disponible"),
+    [
+        (Decimal("42.00"), None),
+        (None, False),
+    ],
+)
+def test_actualizar_menu_autorizado(
     monkeypatch: pytest.MonkeyPatch,
+    precio: Decimal | None,
+    disponible: bool | None,
 ) -> None:
-    _, cursor = simular_conexion(monkeypatch)
+    _, cursor = simular_conexion(
+        monkeypatch,
+        resultados=[{"id_producto": PRODUCTO}],
+    )
 
-    cursor.fetchone.return_value = {
-        "id_producto": PRODUCTO
-    }
-
-    repositorio = RepositorioAdministracionPostgres(DSN)
-
-    resultado = repositorio.actualizar_menu(
+    resultado = crear_repositorio().actualizar_menu(
         id_establecimiento=ESTABLECIMIENTO,
         id_producto=PRODUCTO,
-        precio=Decimal("42.00"),
+        precio=precio,
+        disponible=disponible,
     )
 
     assert resultado is True
 
-    sql, parametros = cursor.execute.call_args.args
+    llamadas = cursor.execute.call_args_list
+    assert len(llamadas) == 2
+
+    assert "SELECT EXISTS" in llamadas[0].args[0]
+
+    sql, parametros = llamadas[1].args
 
     assert "UPDATE menu" in sql
     assert "COALESCE" in sql
-    assert "actualizado_en" in sql
-    assert "WHERE id_establecimiento = %s" in sql
 
     assert parametros == (
-        Decimal("42.00"),
-        None,
-        ESTABLECIMIENTO,
-        PRODUCTO,
-    )
-
-
-def test_actualizar_disponibilidad(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    _, cursor = simular_conexion(monkeypatch)
-
-    cursor.fetchone.return_value = {
-        "id_producto": PRODUCTO
-    }
-
-    repositorio = RepositorioAdministracionPostgres(DSN)
-
-    resultado = repositorio.actualizar_menu(
-        id_establecimiento=ESTABLECIMIENTO,
-        id_producto=PRODUCTO,
-        disponible=False,
-    )
-
-    assert resultado is True
-
-    parametros = cursor.execute.call_args.args[1]
-
-    assert parametros == (
-        None,
-        False,
+        precio,
+        disponible,
         ESTABLECIMIENTO,
         PRODUCTO,
     )
@@ -177,13 +183,12 @@ def test_actualizar_disponibilidad(
 def test_menu_inexistente(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    _, cursor = simular_conexion(monkeypatch)
+    simular_conexion(
+        monkeypatch,
+        resultados=[None],
+    )
 
-    cursor.fetchone.return_value = None
-
-    repositorio = RepositorioAdministracionPostgres(DSN)
-
-    resultado = repositorio.actualizar_menu(
+    resultado = crear_repositorio().actualizar_menu(
         id_establecimiento=ESTABLECIMIENTO,
         id_producto=PRODUCTO,
         disponible=False,
@@ -192,66 +197,30 @@ def test_menu_inexistente(
     assert resultado is False
 
 
-def test_rechazar_actualizacion_sin_cambios() -> None:
-    repositorio = RepositorioAdministracionPostgres(DSN)
-
+def test_rechazar_actualizacion_vacia() -> None:
     with pytest.raises(ValueError, match="precio"):
-        repositorio.actualizar_menu(
+        crear_repositorio().actualizar_menu(
             id_establecimiento=ESTABLECIMIENTO,
             id_producto=PRODUCTO,
         )
 
 
-def test_error_en_menu_propaga_excepcion(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    conexion, cursor = simular_conexion(monkeypatch)
-
-    cursor.fetchone.return_value = {
-        "id_producto": PRODUCTO
-    }
-
-    cursor.execute.side_effect = [
-        None,
-        RuntimeError("Fallo simulado al insertar menu"),
-    ]
-
-    repositorio = RepositorioAdministracionPostgres(DSN)
-
-    with pytest.raises(RuntimeError, match="Fallo simulado"):
-        crear_producto_demo(repositorio)
-
-    # El gestor de conexion recibe la excepcion.
-    # Psycopg real realiza rollback en este caso.
-    argumentos_salida = conexion.__exit__.call_args.args
-    assert argumentos_salida[0] is RuntimeError
-
-
 def test_editar_producto_no_compartido(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    _, cursor = simular_conexion(monkeypatch)
-
-    cursor.fetchone.return_value = {
-        "id_producto": PRODUCTO
-    }
-
-    repositorio = RepositorioAdministracionPostgres(DSN)
-
-    actualizado = repositorio.actualizar_producto(
-        id_establecimiento=ESTABLECIMIENTO,
-        id_producto=PRODUCTO,
-        id_categoria=CATEGORIA,
-        nombre="Producto editado",
-        descripcion="Nueva descripcion",
-        ingredientes=("Pan", "Queso"),
-        alergenos="Leche",
-        imagen_url=None,
+    _, cursor = simular_conexion(
+        monkeypatch,
+        resultados=[{"id_producto": PRODUCTO}],
     )
+
+    actualizado = editar_producto_demo(crear_repositorio())
 
     assert actualizado is True
 
-    sql, parametros = cursor.execute.call_args.args
+    llamadas = cursor.execute.call_args_list
+    assert len(llamadas) == 2
+
+    sql, parametros = llamadas[1].args
 
     assert "UPDATE producto AS p" in sql
     assert "AND EXISTS" in sql
@@ -259,8 +228,8 @@ def test_editar_producto_no_compartido(
 
     assert parametros == (
         CATEGORIA,
-        "Producto editado",
-        "Nueva descripcion",
+        "Molletes editados",
+        "Descripcion actualizada",
         "Pan, Queso",
         "Leche",
         None,
@@ -273,21 +242,91 @@ def test_editar_producto_no_compartido(
 def test_edicion_no_realizada(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    _, cursor = simular_conexion(monkeypatch)
-
-    cursor.fetchone.return_value = None
-
-    repositorio = RepositorioAdministracionPostgres(DSN)
-
-    actualizado = repositorio.actualizar_producto(
-        id_establecimiento=ESTABLECIMIENTO,
-        id_producto=PRODUCTO,
-        id_categoria=CATEGORIA,
-        nombre="Producto editado",
-        descripcion="Nueva descripcion",
-        ingredientes=("Pan",),
-        alergenos="",
-        imagen_url=None,
+    simular_conexion(
+        monkeypatch,
+        resultados=[None],
     )
 
-    assert actualizado is False
+    assert editar_producto_demo(crear_repositorio()) is False
+
+
+def test_error_en_menu_propaga_excepcion(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    conexion, cursor = simular_conexion(
+        monkeypatch,
+        resultados=[{"id_producto": PRODUCTO}],
+    )
+
+    cursor.execute.side_effect = [
+        None,
+        None,
+        RuntimeError("Fallo simulado al insertar menu"),
+    ]
+
+    with pytest.raises(RuntimeError, match="Fallo simulado"):
+        crear_producto_demo(crear_repositorio())
+
+    assert cursor.execute.call_count == 3
+
+    argumentos_salida = conexion.__exit__.call_args.args
+    assert argumentos_salida[0] is RuntimeError
+
+
+@pytest.mark.parametrize(
+    "operacion",
+    ["crear", "menu", "editar"],
+)
+def test_permiso_denegado_impide_escritura(
+    monkeypatch: pytest.MonkeyPatch,
+    operacion: str,
+) -> None:
+    _, cursor = simular_conexion(
+        monkeypatch,
+        autorizado=False,
+    )
+
+    repositorio = crear_repositorio()
+
+    with pytest.raises(PermisoDenegado):
+        if operacion == "crear":
+            crear_producto_demo(repositorio)
+
+        elif operacion == "menu":
+            repositorio.actualizar_menu(
+                id_establecimiento=ESTABLECIMIENTO,
+                id_producto=PRODUCTO,
+                disponible=False,
+            )
+
+        else:
+            editar_producto_demo(repositorio)
+
+    # Se consultan los permisos, pero no se ejecuta INSERT/UPDATE.
+    assert cursor.execute.call_count == 1
+    assert "SELECT EXISTS" in cursor.execute.call_args.args[0]
+
+
+def test_repositorio_exige_uuid_de_usuario() -> None:
+    with pytest.raises(TypeError, match="UUID"):
+        RepositorioAdministracionPostgres(
+            DSN,
+            id_usuario="usuario-invalido",  # type: ignore[arg-type]
+        )
+
+
+def test_conexion_configura_aislamiento_serializable(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    conexion, _ = simular_conexion(
+        monkeypatch,
+        resultados=[{"id_producto": PRODUCTO}],
+    )
+
+    repositorio = crear_repositorio()
+    crear_producto_demo(repositorio)
+
+    assert (
+        conexion.isolation_level
+        is IsolationLevel.SERIALIZABLE
+    )

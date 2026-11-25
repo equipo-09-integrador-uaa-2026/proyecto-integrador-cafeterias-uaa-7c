@@ -1,5 +1,17 @@
 # Contrato de API REST — Cafeterías UAA
 
+
+> **Actualización del 25/11/2026:** este documento conserva
+> el contrato inicial del prototipo con datos en memoria
+> (Issue #3). El backend actual también admite PostgreSQL,
+> UUID para productos y establecimientos, autenticación JWT
+> y operaciones administrativas protegidas.
+>
+> El contrato actualizado de administración está en
+> [administracion_catalogo_postgresql.md](administracion_catalogo_postgresql.md).
+> Para la lectura PostgreSQL, consultar
+> [integracion_postgresql_catalogo.md](integracion_postgresql_catalogo.md).
+
 **Versión:** 0.1.0
 **Fecha:** 2026-11-16
 **Responsable:** Valeria Bernal Salcedo

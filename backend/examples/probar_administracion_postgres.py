@@ -67,7 +67,10 @@ def main() -> None:
     comprobar_base_desarrollo(dsn)
 
     permisos = RepositorioPermisosPostgres(dsn)
-    repositorio = RepositorioAdministracionPostgres(dsn)
+    repositorio = RepositorioAdministracionPostgres(
+        dsn,
+        id_usuario=GESTOR,
+    )
 
     servicio = ServicioAdministracionCatalogo(
         repositorio,

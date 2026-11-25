@@ -1,13 +1,27 @@
 import os
 from decimal import Decimal
+from typing import Annotated
+from uuid import UUID
+
+from fastapi import Depends
 
 from cafeterias_api.domain.models import Alimento, Cafeteria, Campus, Establecimiento
+from cafeterias_api.repositories.administracion import (
+    RepositorioAdministracionPostgres,
+)
 from cafeterias_api.repositories.alimentos import RepositorioAlimentosEnMemoria
 from cafeterias_api.repositories.credenciales import RepositorioCredencialesPostgres
 from cafeterias_api.repositories.organizacion import RepositorioOrganizacionEnMemoria
+from cafeterias_api.repositories.permisos import (
+    RepositorioPermisosPostgres,
+)
 from cafeterias_api.repositories.postgresql import (
     RepositorioAlimentosPostgres,
     RepositorioOrganizacionPostgres,
+)
+from cafeterias_api.security.tokens import obtener_usuario_autenticado
+from cafeterias_api.services.administracion import (
+    ServicioAdministracionCatalogo,
 )
 from cafeterias_api.services.autenticacion import ServicioAutenticacion
 from cafeterias_api.services.catalogo import ServicioCatalogo
@@ -76,4 +90,31 @@ def crear_servicio_autenticacion() -> ServicioAutenticacion:
 
     return ServicioAutenticacion(
         RepositorioCredencialesPostgres(dsn)
+    )
+
+def crear_servicio_administracion(
+    id_usuario: Annotated[
+        UUID,
+        Depends(obtener_usuario_autenticado),
+    ],
+) -> ServicioAdministracionCatalogo:
+    """Construir el servicio para el usuario autenticado."""
+
+    dsn = os.getenv("DATABASE_URL_WRITE")
+
+    if not dsn:
+        raise RuntimeError(
+            "DATABASE_URL_WRITE es obligatoria para administrar"
+        )
+
+    repositorio = RepositorioAdministracionPostgres(
+        dsn,
+        id_usuario=id_usuario,
+    )
+
+    permisos = RepositorioPermisosPostgres(dsn)
+
+    return ServicioAdministracionCatalogo(
+        repositorio,
+        permisos,
     )
