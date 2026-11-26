@@ -1081,7 +1081,11 @@ Al finalizar, ambos nodos DAT-17 se encontraban saludables, con replicación fí
 
 **Commit de implementación:** `936b668`.
 
-**Pull Request:** pendiente.
+**Commit de evidencias y trazabilidad:** `67a408c`.
+
+**Pull Request:** #73, fusionado a `main`.
+
+**Commit de integración:** `04d81aa`.
 
 **Monitoreo de estado, procesos y conectividad:** implementado y verificado en el laboratorio experimental.
 

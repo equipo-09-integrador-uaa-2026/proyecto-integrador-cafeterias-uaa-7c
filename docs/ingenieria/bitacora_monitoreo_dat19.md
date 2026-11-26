@@ -179,8 +179,15 @@ No se realizaron promociones de réplicas ni se eliminaron contenedores, redes o
 - Issue: #72.
 - Bitácora de IA: `docs/bitacora_ia.md`.
 - Registro de decisiones: `docs/registro_decisiones.md`.
+- Decisión relacionada: DEC-021.
 - Commit de implementación: `936b668`.
-- Pull Request: pendiente de creación e integración.
+- Commit de evidencias y trazabilidad: `67a408c`.
+- Pull Request: #73, fusionado a main.
+- Commit de integración: `04d81aa`.
+- Fecha de integración: 26/11/2026.
+- Archivos integrados: 37.
+- Evidencias: 19 capturas PNG, 5 reportes CSV y 5 reportes JSON.
+- Estado de integración: verificado correctamente en GitHub y en la rama main local.
 
 ## 9. Referencias
 
