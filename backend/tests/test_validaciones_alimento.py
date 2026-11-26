@@ -58,3 +58,31 @@ def test_precio_se_convierte_a_centavos() -> None:
     respuesta = convertir_producto(alimento)
 
     assert respuesta.precio_centavos == 4500
+
+@pytest.mark.parametrize(
+    "precio_invalido",
+    [
+        Decimal("-1.00"),
+        Decimal("NaN"),
+        Decimal("15.001"),
+        15.0,
+    ],
+)
+def test_rechaza_modificar_precio_invalido(
+    precio_invalido: object,
+) -> None:
+    alimento = crear_alimento(Decimal("35.50"))
+
+    with pytest.raises((TypeError, ValueError)):
+        alimento.precio = precio_invalido  # type: ignore[assignment]
+
+    assert alimento.precio == Decimal("35.50")
+
+
+def test_permite_modificar_precio_valido() -> None:
+    alimento = crear_alimento(Decimal("35.50"))
+
+    alimento.precio = Decimal("42.00")
+
+    assert alimento.precio == Decimal("42.00")
+    assert alimento.calcular_subtotal(2) == Decimal("84.00")
