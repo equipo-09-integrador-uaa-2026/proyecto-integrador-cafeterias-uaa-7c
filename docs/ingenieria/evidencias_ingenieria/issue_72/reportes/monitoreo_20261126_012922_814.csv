@@ -1,0 +1,4 @@
+﻿"fecha","id","laboratorio","contenedor","estado","docker_estado","healthcheck","pg_isready","sql","rol_esperado","rol","solo_lectura_por_recuperacion","remoto","remoto_codigo","retraso_total_bytes","advertencias"
+"2026-11-26T01:29:19.4225012-06:00","DAT17-N1","DAT-17","cafeterias-dat17-n1","SALUDABLE","running","healthy","0","True","primario","primario","False","n1r","0","0",""
+"2026-11-26T01:29:21.1391831-06:00","DAT17-N1R","DAT-17","cafeterias-dat17-n1r","SALUDABLE","running","healthy","0","True","replica","replica","True","n1","0",,""
+"2026-11-26T01:29:22.6781671-06:00","DAT16-N1","DAT-16","cafeterias-dat16-n1","NO DISPONIBLE","exited","unhealthy",,"False","primario",,,,,,"Contenedor no esta en ejecucion."

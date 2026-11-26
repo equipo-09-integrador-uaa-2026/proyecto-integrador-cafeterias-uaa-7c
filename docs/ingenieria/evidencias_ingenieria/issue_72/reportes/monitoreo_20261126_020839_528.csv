@@ -1,0 +1,4 @@
+﻿"fecha","id","laboratorio","contenedor","estado","docker_estado","healthcheck","pg_isready","sql","rol_esperado","rol","solo_lectura_por_recuperacion","remoto","remoto_codigo","retraso_total_bytes","advertencias"
+"2026-11-26T02:08:29.5250843-06:00","DAT17-N1","DAT-17","cafeterias-dat17-n1","DEGRADADO","running","healthy","0","True","primario","primario","False","n1r","2",,"Conectividad remota: codigo 2; No se observo walsender.; Emisor WAL ausente o fuera de streaming.; Retraso total WAL no disponible."
+"2026-11-26T02:08:39.2626925-06:00","DAT17-N1R","DAT-17","cafeterias-dat17-n1r","NO DISPONIBLE","exited","unhealthy",,"False","replica",,,"n1",,,"Contenedor no esta en ejecucion."
+"2026-11-26T02:08:39.4073019-06:00","DAT16-N1","DAT-16","cafeterias-dat16-n1","NO DISPONIBLE","exited","unhealthy",,"False","primario",,,,,,"Contenedor no esta en ejecucion."
