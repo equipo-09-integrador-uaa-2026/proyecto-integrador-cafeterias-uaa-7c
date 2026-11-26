@@ -918,7 +918,7 @@ La tolerancia a particiones se analizó exclusivamente dentro del escenario expe
 
 **Issue relacionado:** #66 — DAT-17.
 
-**Commits relacionados:** pendientes.
+**Commit de implementación:** `dbbb4a6`.
 
 **Pull Request:** pendiente.
 
