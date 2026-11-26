@@ -1079,7 +1079,7 @@ Al finalizar, ambos nodos DAT-17 se encontraban saludables, con replicación fí
 
 **Issue relacionado:** #72 — DAT-19.
 
-**Commit de implementación:** pendiente.
+**Commit de implementación:** `936b668`.
 
 **Pull Request:** pendiente.
 

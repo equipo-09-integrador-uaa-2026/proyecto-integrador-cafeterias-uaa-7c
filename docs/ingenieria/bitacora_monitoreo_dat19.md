@@ -179,7 +179,7 @@ No se realizaron promociones de réplicas ni se eliminaron contenedores, redes o
 - Issue: #72.
 - Bitácora de IA: `docs/bitacora_ia.md`.
 - Registro de decisiones: `docs/registro_decisiones.md`.
-- Commits: pendientes de registrar.
+- Commit de implementación: `936b668`.
 - Pull Request: pendiente de creación e integración.
 
 ## 9. Referencias
