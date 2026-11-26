@@ -1,0 +1,46 @@
+
+{
+  "proyecto": "Cafeterias UAA",
+  "rubrica": "DAT-19",
+  "descripcion": "Monitoreo de estado, procesos y conectividad PostgreSQL",
+  "configuracion": {
+    "puerto_predeterminado": 5432,
+    "timeout_conexion_segundos": 5,
+    "umbral_retraso_wal_bytes": 1048576
+  },
+  "nodos": [
+    {
+      "id": "DAT17-N1",
+      "laboratorio": "DAT-17",
+      "contenedor": "cafeterias-dat17-n1",
+      "base_datos": "dat17_lab",
+      "usuario": "dat17",
+      "puerto": 5432,
+      "rol_esperado": "primario",
+      "replicacion_esperada": true,
+      "nodo_remoto": "n1r"
+    },
+    {
+      "id": "DAT17-N1R",
+      "laboratorio": "DAT-17",
+      "contenedor": "cafeterias-dat17-n1r",
+      "base_datos": "dat17_lab",
+      "usuario": "dat17",
+      "puerto": 5432,
+      "rol_esperado": "replica",
+      "replicacion_esperada": true,
+      "nodo_remoto": "n1"
+    },
+    {
+      "id": "DAT16-N1",
+      "laboratorio": "DAT-16",
+      "contenedor": "cafeterias-dat16-n1",
+      "base_datos": "dat16_lab",
+      "usuario": "dat16",
+      "puerto": 5432,
+      "rol_esperado": "primario",
+      "replicacion_esperada": false,
+      "nodo_remoto": null
+    }
+  ]
+}
