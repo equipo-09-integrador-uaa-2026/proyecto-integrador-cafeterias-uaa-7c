@@ -27,6 +27,8 @@ doc/api/
 *.js.deps
 *.js.map
 
+!backend/mongodb/init/01-crear-usuario.js
+
 .flutter-plugins
 .flutter-plugins-dependencies
 
