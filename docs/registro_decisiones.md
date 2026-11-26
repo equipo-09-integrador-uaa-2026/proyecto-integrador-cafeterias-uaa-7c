@@ -709,3 +709,219 @@ Los resultados corresponden exclusivamente al entorno experimental y a los datos
 **Failover manual:** implementado y verificado.
 
 **Failover automático, resincronización e integración con la aplicación:** pendientes de trabajos posteriores.
+
+## DEC-019 — Simulación controlada de partición de red PostgreSQL mediante Docker
+
+**Fecha:** 25/11/2026  
+**Estado:** Aplicada y verificada en el entorno experimental de DAT-17; pendiente de integración con el sistema completo.  
+**Responsable:** Vanessa Carolina Torres Rojas  
+**Materia:** Ingeniería de Datos I  
+**Entrega:** Segunda  
+**Issue relacionado:** #66 — DAT-17
+
+### Contexto
+
+En DAT-13 se diseñó la arquitectura distribuida PostgreSQL del sistema Cafeterías UAA, considerando mecanismos de fragmentación, replicación y una postura frente al teorema CAP.
+
+En DAT-32 se implementó físicamente la fragmentación horizontal de pedidos por campus mediante Docker Compose.
+
+Posteriormente, en DAT-15 se configuró una réplica física asíncrona N1-R del primario N1 mediante streaming WAL.
+
+En DAT-16 se realizó una prueba controlada de pérdida del nodo primario y promoción manual de la réplica.
+
+Sin embargo, la pérdida de comunicación entre dos nodos activos representa un escenario diferente de la detención completa del primario.
+
+Por ello, DAT-17 requirió comprobar el comportamiento de los nodos PostgreSQL ante una interrupción temporal de la comunicación, considerando la disponibilidad de las operaciones, el retraso de replicación y la conservación de los roles de los nodos.
+
+### Alternativas consideradas
+
+1. **Detener el nodo primario:** permite simular la pérdida del servidor, pero no representa una partición de red entre nodos activos.
+
+2. **Modificar reglas de firewall:** permite controlar el tráfico entre nodos, pero requiere configuraciones adicionales y puede afectar otros servicios del equipo.
+
+3. **Desconectar temporalmente la réplica de una red Docker independiente:** permite interrumpir la comunicación sin detener PostgreSQL ni modificar los recursos de otros laboratorios.
+
+4. **Utilizar herramientas especializadas de simulación de fallos de red:** permite reproducir escenarios más complejos, pero introduce dependencias adicionales que exceden el alcance de esta actividad.
+
+### Decisión
+
+Se seleccionó la alternativa 3: implementar una prueba controlada de partición de red mediante la desconexión temporal de N1-R de una red Docker independiente.
+
+Se decidió utilizar PostgreSQL 18 y Docker Compose, conservando la replicación física asíncrona mediante streaming WAL.
+
+El laboratorio se configuró con los siguientes componentes:
+
+- **N1:** nodo primario PostgreSQL.
+- **N1-R:** réplica física secundaria de solo lectura.
+- **Streaming WAL:** mecanismo de replicación física asíncrona.
+- **Red Docker independiente:** medio de comunicación entre ambos nodos.
+- **Volúmenes independientes:** almacenamiento persistente para cada instancia.
+- **Scripts SQL y PowerShell:** preparación de datos y verificación reproducible de resultados.
+
+Durante la partición se estableció como condición mantener ambos contenedores activos y conservar sus roles originales.
+
+No se promoverá la réplica como respuesta automática a la pérdida de comunicación.
+
+### Justificación
+
+La desconexión de N1-R de la red Docker permitió reproducir una interrupción de comunicación sin detener ninguno de los dos nodos.
+
+La utilización de un laboratorio independiente permitió conservar los datos, volúmenes y configuraciones de las actividades anteriores.
+
+Esta decisión permitió:
+
+- Comprobar el estado inicial de replicación.
+- Interrumpir la comunicación entre ambos nodos.
+- Verificar la disponibilidad de operaciones locales.
+- Identificar diferencias temporales entre los registros.
+- Medir la diferencia entre posiciones WAL.
+- Comprobar el rechazo de escrituras en la réplica.
+- Verificar la conservación de los roles PostgreSQL.
+- Restablecer la conectividad de forma controlada.
+- Analizar los resultados en relación con el teorema CAP.
+
+### Implementación realizada
+
+Se creó el laboratorio:
+
+`database/postgresql/particion_red_dat17/`
+
+Se utilizaron los siguientes recursos:
+
+| Recurso | Identificador |
+|---|---|
+| Proyecto Docker Compose | `cafeterias-uaa-dat17` |
+| Nodo primario | `cafeterias-dat17-n1` |
+| Nodo réplica | `cafeterias-dat17-n1r` |
+| Red Docker | `cafeterias-uaa-dat17_red_dat17` |
+| Volumen primario | `cafeterias-uaa-dat17_datos_n1` |
+| Volumen réplica | `cafeterias-uaa-dat17_datos_n1r` |
+| Base de datos | `dat17_lab` |
+| Usuario de replicación | `dat17_replica` |
+| Tabla sintética | `prueba_particion_dat17` |
+
+Se configuró la replicación física asíncrona mediante:
+
+- Usuario dedicado de replicación.
+- Autenticación `scram-sha-256`.
+- Configuración de `pg_hba.conf`.
+- Copia base mediante `pg_basebackup`.
+- Archivo `standby.signal`.
+- Archivo privado `.pgpass` con permisos `600`.
+
+La interrupción de conectividad se realizó mediante:
+
+`docker network disconnect cafeterias-uaa-dat17_red_dat17 cafeterias-dat17-n1r`
+
+Posteriormente, la conectividad se restableció mediante:
+
+`docker network connect --alias n1r cafeterias-uaa-dat17_red_dat17 cafeterias-dat17-n1r`
+
+### Verificaciones y resultados
+
+Las pruebas se realizaron en PostgreSQL 18.7, utilizando datos exclusivamente sintéticos.
+
+| Verificación | Resultado observado |
+|---|---|
+| Copia base de la réplica | 31 690 kB, 100 % |
+| Ambos nodos inicialmente activos | Correcto |
+| Streaming WAL inicial | `streaming` |
+| Modalidad de replicación | `async` |
+| Registros iniciales en ambos nodos | 2 |
+| Interrupción de conectividad | Correcta |
+| Ambos contenedores activos durante la partición | Correcto |
+| Conexiones de replicación durante la partición | 0 |
+| Receptores WAL durante la partición | 0 |
+| Escritura en el primario | `INSERT 0 1` |
+| Registros en N1 durante la partición | 3 |
+| Registros en N1-R durante la partición | 2 |
+| Escritura directa en N1-R | Rechazada |
+| Código de salida de la prueba negativa | 1 |
+| N1 conserva su rol de primario | Correcto |
+| N1-R conserva su rol de réplica | Correcto |
+| Doble primario durante la prueba | No observado |
+| Diferencia WAL durante la partición | 776 bytes |
+| Verificaciones automatizadas aprobadas | 15 |
+| Verificaciones automatizadas fallidas | 0 |
+| Código de salida de la verificación | 0 |
+| Restablecimiento de conectividad | Correcto |
+| Streaming WAL posterior | `streaming` |
+| Registros finales en ambos nodos | 3 |
+| Diferencia WAL final observada | 0 bytes |
+
+La verificación automatizada concluyó con el siguiente resultado:
+
+`PRUEBA APROBADA: particion de red DAT-17 verificada.`
+
+### Comparación de posiciones WAL
+
+| Etapa | WAL del primario | WAL aplicado en réplica | Diferencia |
+|---|---|---|---:|
+| Antes de la partición | `0/3036428` | `0/3036428` | 0 bytes |
+| Durante la partición | `0/3036870` | `0/3036568` | 776 bytes |
+| Después de la partición | `0/3036870` | `0/3036870` | 0 bytes |
+
+La diferencia fue calculada mediante `pg_wal_lsn_diff()`.
+
+Los 776 bytes representan la distancia entre las posiciones WAL consultadas, no el tamaño exacto del registro pendiente ni una pérdida definitiva de información.
+
+### Relación con el teorema CAP
+
+Durante la partición de red se observó que el primario conservó la capacidad de realizar operaciones de lectura y escritura.
+
+La réplica continuó permitiendo consultas locales sobre los datos recibidos previamente, pero no pudo mostrar el registro insertado durante la interrupción.
+
+Esto demuestra que, bajo la configuración de replicación asíncrona utilizada, la disponibilidad de las operaciones locales puede mantenerse a costa de que las lecturas de la réplica no reflejen inmediatamente los cambios del primario.
+
+No obstante, la prueba no permite clasificar automáticamente todo el sistema Cafeterías UAA como AP.
+
+Las operaciones críticas que requieran información actualizada, como pedidos, cargos pendientes, pagos simulados y cambios de disponibilidad, deberán considerar controles adicionales de consistencia y enrutamiento hacia el nodo autorizado.
+
+La tolerancia a particiones se analizó exclusivamente dentro del escenario experimental implementado.
+
+### Seguridad y configuración
+
+- Se utilizó un laboratorio Docker independiente.
+- Los datos empleados fueron sintéticos.
+- Se configuró un usuario de replicación sin privilegios de superusuario.
+- Se utilizó autenticación `scram-sha-256`.
+- El archivo `.env` se mantuvo excluido de Git.
+- El archivo `.pgpass` permaneció en un volumen privado con permisos `600`.
+- No se publicaron puertos PostgreSQL adicionales en el equipo anfitrión.
+- No se promovió la réplica durante la partición.
+- Se conservaron los roles originales de ambos nodos.
+- Se revisaron las evidencias seleccionadas para evitar la publicación de credenciales visibles.
+
+### Consecuencias y riesgos
+
+- La replicación asíncrona puede presentar retrasos durante interrupciones de comunicación.
+- Las consultas realizadas en una réplica pueden devolver información desactualizada.
+- Una partición prolongada puede provocar que los segmentos WAL necesarios dejen de estar disponibles.
+- La recuperación observada no garantiza la resincronización en todos los escenarios posibles.
+- No se implementaron mecanismos automáticos de elección de primario ni quorum.
+- La ausencia de doble primario se comprobó únicamente durante la prueba controlada.
+- No se implementó redirección automática de clientes.
+- No se verificó el comportamiento de la API Python durante la partición.
+- Ambos contenedores se ejecutaron en una sola computadora.
+- La prueba no demuestra alta disponibilidad entre servidores físicos independientes.
+- La reincorporación del primario anterior después de un failover continúa pendiente.
+
+### Seguimiento
+
+**Documento técnico:** `docs/ingenieria/particion_red_dat17.md`
+
+**Bitácora de ejecución:** `docs/ingenieria/bitacora_particion_dat17.md`
+
+**Configuración y pruebas:** `database/postgresql/particion_red_dat17/`
+
+**Evidencias:** `docs/ingenieria/evidencias_ingenieria/issue_66/` — 32 capturas.
+
+**Issue relacionado:** #66 — DAT-17.
+
+**Commit de implementación:** `dbbb4a6`.
+
+**Pull Request:** pendiente.
+
+**Partición de red PostgreSQL:** implementada y verificada en el laboratorio experimental.
+
+**Resincronización detallada, recuperación posterior a failover e integración con la aplicación:** pendientes de actividades posteriores.
