@@ -925,3 +925,164 @@ La tolerancia a particiones se analizó exclusivamente dentro del escenario expe
 **Partición de red PostgreSQL:** implementada y verificada en el laboratorio experimental.
 
 **Resincronización detallada, recuperación posterior a failover e integración con la aplicación:** pendientes de actividades posteriores.
+
+## DEC-021 — Monitoreo configurable de nodos PostgreSQL mediante PowerShell
+
+**Fecha:** 26/11/2026  
+**Estado:** Aplicada y verificada en el entorno experimental de DAT-19; pendiente de integración con el sistema completo.  
+**Responsable:** Vanessa Carolina Torres Rojas  
+**Materia:** Ingeniería de Datos I  
+**Entrega:** Segunda  
+**Issue relacionado:** #72 — DAT-19
+
+### Contexto
+
+La rúbrica DAT-19 solicita registrar el estado primario/réplica, los procesos y la conectividad de los nodos de la arquitectura distribuida.
+
+Las implementaciones anteriores de fragmentación, replicación, failover y partición de red utilizaron consultas independientes para comprobar el funcionamiento de PostgreSQL.
+
+Se requiere consolidar estas verificaciones mediante un mecanismo reutilizable que permita conocer las condiciones operativas de los nodos y detectar problemas de conectividad o replicación.
+
+### Alternativas consideradas
+
+1. **Ejecutar consultas manuales:** permite obtener información directamente desde Docker y PostgreSQL, pero requiere repetir comandos y organizar los resultados manualmente.
+
+2. **Implementar un monitor mediante PowerShell y consultas nativas:** permite automatizar las verificaciones, clasificar los nodos y generar reportes reproducibles sin incorporar infraestructura adicional.
+
+3. **Utilizar herramientas especializadas como Prometheus y Grafana:** permite implementar monitoreo continuo, métricas históricas y paneles visuales, pero introduce servicios y configuraciones adicionales que exceden el alcance de DAT-19.
+
+### Decisión
+
+Se seleccionó la alternativa 2: implementar un mecanismo de monitoreo configurable mediante PowerShell, Docker y consultas nativas de PostgreSQL.
+
+Se reutilizaron los siguientes recursos experimentales:
+
+| Nodo | Contenedor | Función |
+|---|---|---|
+| DAT17-N1 | cafeterias-dat17-n1 | Primario |
+| DAT17-N1R | cafeterias-dat17-n1r | Réplica física asíncrona |
+| DAT16-N1 | cafeterias-dat16-n1 | Nodo previamente detenido |
+
+Los nodos se definen mediante un archivo JSON de configuración, evitando modificar el código del monitor cuando se requiera consultar otros contenedores.
+
+Se establecieron cuatro estados de diagnóstico:
+
+- SALUDABLE.
+- DEGRADADO.
+- NO DISPONIBLE.
+- NO CONFIGURADO.
+
+Las consultas SQL se ejecutan mediante sesiones de solo lectura.
+
+Se estableció un tiempo de espera experimental de cinco segundos y un umbral configurable de retraso WAL de 1 048 576 bytes.
+
+### Justificación
+
+La solución permite cumplir el requisito DAT-19 utilizando las herramientas disponibles en los laboratorios PostgreSQL existentes.
+
+Se evita crear nuevos contenedores, redes o volúmenes exclusivamente para el monitoreo.
+
+El uso combinado de Docker y PostgreSQL permite distinguir entre:
+
+- Contenedores detenidos.
+- Servicios disponibles localmente.
+- Problemas de conectividad entre nodos.
+- Interrupciones de replicación.
+- Diferencias entre los roles esperados y observados.
+
+Durante las pruebas se comprobó que Docker podía reportar ambos contenedores como saludables incluso cuando la comunicación entre primario y réplica estaba interrumpida.
+
+Por ello, el Healthcheck de Docker no se utiliza como único indicador del estado operativo de la arquitectura distribuida.
+
+### Implementación realizada
+
+Se creó el directorio:
+
+`database/postgresql/monitoreo_dat19/`
+
+Con los siguientes archivos:
+
+- `configuracion/nodos.example.json`.
+- `scripts/monitorear_nodos.ps1`.
+- `pruebas/verificar_monitoreo.ps1`.
+- `README.md`.
+
+El monitor utiliza:
+
+- `docker inspect`.
+- `docker top`.
+- `pg_isready`.
+- `pg_is_in_recovery()`.
+- `pg_postmaster_start_time()`.
+- `pg_stat_activity`.
+- `pg_stat_replication`.
+- `pg_stat_wal_receiver`.
+- `pg_wal_lsn_diff()`.
+
+Los resultados pueden exportarse en formato CSV y JSON, incluyendo fecha y hora de ejecución.
+
+### Verificaciones y resultados
+
+| Escenario | Aprobadas | Fallidas | Código de salida |
+|---|---:|---:|---:|
+| Normal inicial | 33 | 0 | 0 |
+| Interrupción de red | 29 | 0 | 0 |
+| Recuperación de conectividad | 33 | 0 | 0 |
+| Réplica detenida | 22 | 0 | 0 |
+| Recuperación de réplica | 33 | 0 | 0 |
+| Verificación final | 33 | 0 | 0 |
+
+También se comprobó manualmente la detección de un contenedor inexistente mediante una configuración temporal.
+
+Durante las pruebas se conservaron los roles originales del primario y la réplica.
+
+Los tres registros originales de la tabla `prueba_particion_dat17` permanecieron iguales en ambos nodos.
+
+La huella de comparación inicial y final fue:
+
+`e543395ab38b9b9dba7602c3bfbe0836`
+
+Al finalizar, ambos nodos DAT-17 se encontraban saludables, con replicación física asíncrona en streaming y retraso total observado desde el primario de cero bytes.
+
+### Seguridad y configuración
+
+- Se utilizaron exclusivamente datos sintéticos.
+- Las sesiones SQL del monitor se ejecutaron en modo de solo lectura.
+- El archivo JSON de configuración no contiene contraseñas.
+- No se promovieron réplicas durante las pruebas.
+- No se eliminaron contenedores, redes ni volúmenes.
+- Las simulaciones de fallas se limitaron al laboratorio DAT-17.
+- Se conservaron los recursos de DAT-16 y DAT-18.
+- La separación de cuentas administrativas y de monitoreo mediante mínimos privilegios corresponde a actividades posteriores.
+
+### Consecuencias y riesgos
+
+- El monitoreo representa mediciones puntuales, no vigilancia continua.
+- Los resultados dependen de la disponibilidad de Docker y de las cuentas PostgreSQL utilizadas.
+- El verificador automatizado está diseñado para los tres nodos experimentales configurados.
+- No se implementó monitoreo de todos los fragmentos del sistema definitivo.
+- No se implementaron alertas, recuperación automática ni promoción automática.
+- La replicación asíncrona no garantiza retraso permanentemente igual a cero.
+- Después del reinicio de la réplica se observó una diferencia local WAL de -227 688 bytes. Este resultado se conserva como observación técnica y no debe interpretarse como un retraso real de aplicación.
+- La métrica local de WAL pendiente de aplicación requiere refinamiento para manejar diferencias negativas.
+- Las pruebas no demuestran alta disponibilidad entre servidores físicos independientes.
+
+### Seguimiento
+
+**Documento técnico:** `docs/ingenieria/monitoreo_salud_nodos_dat19.md`
+
+**Bitácora de ejecución:** `docs/ingenieria/bitacora_monitoreo_dat19.md`
+
+**Implementación y pruebas:** `database/postgresql/monitoreo_dat19/`
+
+**Evidencias:** `docs/ingenieria/evidencias_ingenieria/issue_72/`
+
+**Issue relacionado:** #72 — DAT-19.
+
+**Commit de implementación:** pendiente.
+
+**Pull Request:** pendiente.
+
+**Monitoreo de estado, procesos y conectividad:** implementado y verificado en el laboratorio experimental.
+
+**Monitoreo del sistema integrado:** pendiente de actividades posteriores.
