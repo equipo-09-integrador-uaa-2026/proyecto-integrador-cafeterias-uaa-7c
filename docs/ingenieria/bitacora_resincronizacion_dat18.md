@@ -7,7 +7,7 @@
 
 ## 1. Registro de ejecución
 
-La secuencia se reconstruyó a partir de los resultados de terminal y capturas compartidas. Las horas indicadas corresponden a registros o capturas disponibles, no a mediciones de duración; el resto queda sin hora exacta hasta revisar las evidencias.
+La secuencia se reconstruyó a partir de los resultados de terminal y capturas compartidas. Las horas indicadas corresponden a registros o capturas disponibles, no a mediciones de duración. Las actividades sin una hora comprobable se mantienen sin hora exacta.
 
 | Momento local | Actividad | Resultado |
 |---|---|---|
@@ -37,25 +37,44 @@ La secuencia se reconstruyó a partir de los resultados de terminal y capturas c
 | `no rewind required` | Resultado válido, no error; no se requirió reversión física. Se configuró la réplica inversa. |
 | Respaldo inicialmente con permisos 644 | Se restringió a 600 y el directorio a 700. |
 | INSERT en réplica rechazado | Resultado esperado, código 1; ID 5 ausente en ambos nodos. |
-| Límite de carga de imágenes y carpeta Drive no accesible durante la revisión | Se conservaron las capturas por separado y se validaron las últimas pruebas mediante texto de terminal. Inventario gráfico pendiente. |
+| Límite de carga de imágenes y carpeta Drive no accesible durante la revisión inicial | Se conservaron las capturas por separado y se validaron las últimas pruebas mediante texto de terminal. El 26/11/2026 se completó la revisión y organización de las evidencias mediante un archivo ZIP, seleccionando 36 de las 80 capturas originales. |
 
 ## 3. Inventario de evidencias
 
-Ruta prevista: `docs/ingenieria/evidencias_ingenieria/issue_69/`.
+Ruta definitiva: `docs/ingenieria/evidencias_ingenieria/issue_69/`.
 
-| Grupo de evidencias | Estado |
-|---|---|
-| Entorno, Compose y protección de credenciales | Pendiente de inventario |
-| Primario, roles, HBA y copia base | Pendiente de inventario |
-| Datos iniciales y permisos de recuperación | Pendiente de inventario |
-| Failover, cambio de timeline e ID 3 | Pendiente de inventario |
-| Inspección, error de autenticación y dry-run | Pendiente de inventario |
-| Respaldo, rewind y configuración de réplica | Pendiente de inventario |
-| Inicio de N1, streaming inverso y registros | Pendiente de inventario |
-| ID 4, rechazo ID 5, revocaciones y WAL final | Resultados textuales verificados; capturas pendientes de revisión |
-| Scripts y resultado 20/20 | Resultados textuales verificados; capturas pendientes de revisión |
+El 26/11/2026 se completó la organización de las evidencias gráficas correspondientes a DAT-18.
 
-No se especifica número total ni nombres definitivos de imágenes hasta recibir y revisar el ZIP. Antes de versionar, comprobar que no aparezcan contraseñas ni contenido de `.pgpass` o `.env`.
+De las 80 capturas originales se seleccionaron 36 imágenes PNG, conservando las necesarias para demostrar la implementación, las pruebas y los resultados finales.
+
+| Grupo de evidencias | Numeración | Cantidad | Estado |
+|---|---|---:|---|
+| Entorno, configuración inicial y protección de credenciales | 01–07 | 7 | Completo |
+| Estado inicial, replicación y permisos de recuperación | 08–14 | 7 | Completo |
+| Failover, cambio de timeline e ID 3 | 15–18 | 4 | Completo |
+| Inspección, dry-run, respaldo y ejecución de pg_rewind | 19–22 | 4 | Completo |
+| Reconfiguración del antiguo primario como réplica | 23–25 | 3 | Completo |
+| Inicio de N1, streaming inverso y recuperación de registros | 26–30 | 5 | Completo |
+| Rechazo de ID 5, revocación de permisos y WAL final | 31–35 | 5 | Completo |
+| Verificación automatizada final 20/20 | 36 | 1 | Completo |
+| **Total** | **01–36** | **36** | **Completo** |
+
+### Convención de nombres
+
+Todas las capturas utilizan la siguiente estructura:
+
+`issue69_NN_descripcion.png`
+
+### Resumen
+
+- Capturas originales: 80.
+- Capturas seleccionadas: 36.
+- Capturas descartadas: 44.
+- Formato: PNG.
+- Prefijo: `issue69_`.
+- Inventario gráfico: completo.
+
+Las capturas documentan el escenario experimental ejecutado, incluyendo el resultado `no rewind required` de pg_rewind y la recuperación efectiva mediante reconfiguración del antiguo primario y reproducción de WAL.
 
 ## 4. Resultado final
 
@@ -73,8 +92,24 @@ No se especifica número total ni nombres definitivos de imágenes hasta recibir
 | Implementación y pruebas manuales | Completadas |
 | Scripts de verificación | Completados y ejecutados |
 | Documentación técnica | Borrador preparado |
-| Inventario y selección de capturas | Pendiente |
-| Actualizar bitácora IA, registro de decisiones y Excel | Pendiente |
+| Inventario y selección de capturas | Completado: 36 imágenes PNG |
+| Actualizar bitácora IA y registro de decisiones | Actualizado |
+| Actualizar Excel | Pendiente de integración a main |
 | Commit, push, PR, integración y cierre del issue | Pendiente |
 
 Documentos asociados: [informe técnico](resincronizacion_postgresql_dat18.md) y [README del laboratorio](../../database/postgresql/resincronizacion_dat18/README.md).
+
+## Trazabilidad en GitHub
+
+- Issue: #69 — DAT-18.
+- Rama: `feature/dat18-resincronizacion-postgresql`.
+- Decisión relacionada: DEC-020.
+- Commit de implementación: `a196bb1`.
+- Commit de corrección de trazabilidad: `73a517e`.
+- Commit de plantilla de variables de entorno: `f7526af`.
+- Commit de actualización de la rama con main: `f0e2417`.
+- Evidencias: `docs/ingenieria/evidencias_ingenieria/issue_69/`.
+- Cantidad de evidencias: 36 capturas PNG.
+- Commit de incorporación de evidencias: pendiente.
+- Pull Request: pendiente.
+- Integración a main: pendiente.

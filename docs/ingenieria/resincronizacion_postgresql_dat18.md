@@ -102,7 +102,26 @@ La replicación asíncrona permite que el primario confirme operaciones sin espe
 
 ## 8. Evidencias
 
-Ruta prevista: `docs/ingenieria/evidencias_ingenieria/issue_69/`. Las salidas de terminal y capturas compartidas durante la ejecución respaldan los resultados registrados. El inventario definitivo, nombres y enlaces de imágenes quedan pendientes de revisión del ZIP; no se asignan nombres ficticios.
+Las evidencias correspondientes a la implementación y las pruebas de DAT-18 se encuentran en:
+
+`docs/ingenieria/evidencias_ingenieria/issue_69/`
+
+Se revisaron 80 capturas originales y se seleccionaron 36 imágenes PNG representativas, eliminando capturas redundantes.
+
+| Numeración | Evidencias |
+|---|---|
+| 01–07 | Configuración inicial, seguridad y preparación de la réplica. |
+| 08–14 | Estado inicial, streaming, registros y permisos temporales. |
+| 15–18 | Detención del primario, promoción, cambio de timeline y nueva escritura. |
+| 19–22 | Inspección del antiguo primario, simulación de pg_rewind, respaldo y ejecución. |
+| 23–25 | Reconfiguración del antiguo primario como réplica. |
+| 26–30 | Resincronización, inversión de roles y recuperación de registros. |
+| 31–35 | Escritura rechazada, revocación de permisos y sincronización WAL. |
+| 36 | Verificación automatizada final: 20 aprobadas, 0 fallidas y código de salida 0. |
+
+Todas las imágenes utilizan el prefijo `issue69_`.
+
+Las evidencias respaldan los resultados registrados en este documento y en la bitácora de ejecución.
 
 ## 9. Limitaciones y trabajo posterior
 
@@ -111,7 +130,7 @@ Ruta prevista: `docs/ingenieria/evidencias_ingenieria/issue_69/`. Las salidas de
 - El respaldo está en el mismo volumen; no sustituye una copia externa.
 - No se midieron RTO/RPO ni se garantiza retraso WAL cero permanente.
 - No se automatizó el failover ni se probó un entorno de producción.
-- El cierre del issue, la integración a main y el inventario gráfico permanecen pendientes.
+- El inventario gráfico se encuentra completo. La integración a main y el cierre del Issue #69 permanecen pendientes.
 
 ## 10. Conclusión
 

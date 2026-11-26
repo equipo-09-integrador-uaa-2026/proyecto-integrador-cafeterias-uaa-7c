@@ -299,4 +299,6 @@ N1-R quedó como primario y N1 como réplica, ambos saludables. LSN final observ
 - [Bitácora](../../../docs/ingenieria/bitacora_resincronizacion_dat18.md)
 - Documentación de referencia: [pg_rewind](https://www.postgresql.org/docs/18/app-pgrewind.html), [pg_basebackup](https://www.postgresql.org/docs/18/app-pgbasebackup.html), [replicación física](https://www.postgresql.org/docs/18/warm-standby.html).
 
-Evidencias gráficas pendientes de organización en `docs/ingenieria/evidencias_ingenieria/issue_69/`.
+Las evidencias gráficas de la implementación y las pruebas se encuentran en `docs/ingenieria/evidencias_ingenieria/issue_69/`.
+
+Se seleccionaron 36 capturas PNG, organizadas cronológicamente y numeradas con el prefijo `issue69_`.
