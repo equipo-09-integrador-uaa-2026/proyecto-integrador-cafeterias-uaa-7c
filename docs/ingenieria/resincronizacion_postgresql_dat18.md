@@ -130,7 +130,7 @@ Las evidencias respaldan los resultados registrados en este documento y en la bi
 - El respaldo está en el mismo volumen; no sustituye una copia externa.
 - No se midieron RTO/RPO ni se garantiza retraso WAL cero permanente.
 - No se automatizó el failover ni se probó un entorno de producción.
-- El inventario gráfico se encuentra completo. La integración a main y el cierre del Issue #69 permanecen pendientes.
+- El inventario gráfico está completo y la integración a main se realizó mediante el PR #77, con el commit `70630f9`. El cierre del Issue #69 permanece pendiente.
 
 ## 10. Conclusión
 
