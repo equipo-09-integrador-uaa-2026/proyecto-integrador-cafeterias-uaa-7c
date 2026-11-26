@@ -91,11 +91,12 @@ Las capturas documentan el escenario experimental ejecutado, incluyendo el resul
 |---|---|
 | Implementación y pruebas manuales | Completadas |
 | Scripts de verificación | Completados y ejecutados |
-| Documentación técnica | Borrador preparado |
+| Documentación técnica | Completada |
 | Inventario y selección de capturas | Completado: 36 imágenes PNG |
 | Actualizar bitácora IA y registro de decisiones | Actualizado |
-| Actualizar Excel | Pendiente de integración a main |
-| Commit, push, PR, integración y cierre del issue | Pendiente |
+| Actualizar Excel | Completado |
+| Commit, push, PR e integración a main | Completados |
+| Cierre del Issue #69 | Pendiente |
 
 Documentos asociados: [informe técnico](resincronizacion_postgresql_dat18.md) y [README del laboratorio](../../database/postgresql/resincronizacion_dat18/README.md).
 
@@ -108,8 +109,10 @@ Documentos asociados: [informe técnico](resincronizacion_postgresql_dat18.md) y
 - Commit de corrección de trazabilidad: `73a517e`.
 - Commit de plantilla de variables de entorno: `f7526af`.
 - Commit de actualización de la rama con main: `f0e2417`.
+- Commit de incorporación de evidencias: `938d534`.
 - Evidencias: `docs/ingenieria/evidencias_ingenieria/issue_69/`.
 - Cantidad de evidencias: 36 capturas PNG.
-- Commit de incorporación de evidencias: pendiente.
-- Pull Request: pendiente.
-- Integración a main: pendiente.
+- Pull Request: #77, fusionado a main.
+- Commit de integración: `70630f9`.
+- Archivos integrados: 46.
+- Integración a main: completada.

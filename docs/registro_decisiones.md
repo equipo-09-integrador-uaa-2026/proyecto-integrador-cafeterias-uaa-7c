@@ -932,6 +932,7 @@ La tolerancia a particiones se analizó exclusivamente dentro del escenario expe
 ## DEC-020 — Recuperación y resincronización del antiguo primario PostgreSQL
 
 **Fecha:** 25/11/2026  
+**Estado:** Aplicada y verificada en el entorno experimental de DAT-18; evidencias incorporadas e integración a main completada.
 **Evidencias:** `docs/ingenieria/evidencias_ingenieria/issue_69/` — 36 capturas PNG organizadas y numeradas con el prefijo `issue69_`.
 **Responsable:** Vanessa Carolina Torres Rojas  
 **Materia:** Ingeniería de Datos I  
@@ -1126,7 +1127,11 @@ El script de verificación automatizada finalizó con:
 
 **Commit de actualización de la rama con main:** `f0e2417`.
 
-**Pull Request:** pendiente.
+**Commit de incorporación de evidencias:** `938d534`.
+
+**Pull Request:** #77, fusionado a `main`.
+
+**Commit de integración:** `70630f9`.
 
 **Recuperación y resincronización manual:** implementada y verificada en el entorno experimental.
 
