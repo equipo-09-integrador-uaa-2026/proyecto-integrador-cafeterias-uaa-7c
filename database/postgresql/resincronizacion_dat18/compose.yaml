@@ -1,0 +1,63 @@
+# =====================================================
+# DAT-18: Laboratorio de recuperacion y resincronizacion
+# Ingenieria de Datos I
+# Segunda entrega
+# Issue #69
+# =====================================================
+
+name: cafeterias-uaa-dat18
+
+services:
+  n1:
+    image: postgres:18
+    container_name: cafeterias-dat18-n1
+
+    environment:
+      POSTGRES_USER: dat18
+      POSTGRES_PASSWORD: ${DAT18_PASSWORD:?Definir DAT18_PASSWORD en .env local}
+      POSTGRES_DB: dat18_lab
+      POSTGRES_INITDB_ARGS: "--data-checksums"
+
+    volumes:
+      - datos_n1:/var/lib/postgresql
+
+    networks:
+      - red_dat18
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U dat18 -d dat18_lab
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+    restart: "no"
+
+  n1r:
+    image: postgres:18
+    container_name: cafeterias-dat18-n1r
+
+    volumes:
+      - datos_n1r:/var/lib/postgresql
+
+    networks:
+      - red_dat18
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U dat18 -d dat18_lab
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+    restart: "no"
+
+volumes:
+  datos_n1:
+  datos_n1r:
+
+networks:
+  red_dat18:
+    driver: bridge

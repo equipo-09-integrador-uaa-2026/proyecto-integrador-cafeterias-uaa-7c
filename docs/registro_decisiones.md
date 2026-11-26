@@ -920,11 +920,217 @@ La tolerancia a particiones se analizó exclusivamente dentro del escenario expe
 
 **Commit de implementación:** `dbbb4a6`.
 
-**Pull Request:** pendiente.
+**Pull Request de implementación:** #68, fusionado a `main`.
+
+**Commit de integración:** `7a4325a`.
 
 **Partición de red PostgreSQL:** implementada y verificada en el laboratorio experimental.
 
 **Resincronización detallada, recuperación posterior a failover e integración con la aplicación:** pendientes de actividades posteriores.
+
+
+## DEC-020 — Recuperación y resincronización del antiguo primario PostgreSQL
+
+**Fecha:** 25/11/2026  
+**Evidencias:** `docs/ingenieria/evidencias_ingenieria/issue_69/` — 36 capturas PNG organizadas y numeradas con el prefijo `issue69_`.
+**Responsable:** Vanessa Carolina Torres Rojas  
+**Materia:** Ingeniería de Datos I  
+**Entrega:** Segunda  
+**Issue relacionado:** #69 — DAT-18
+
+### Contexto
+
+En DAT-13 se diseñó la arquitectura distribuida PostgreSQL del sistema Cafeterías UAA, considerando fragmentación, replicación y el teorema CAP.
+
+En DAT-32 se implementó la fragmentación horizontal de pedidos por campus mediante Docker Compose.
+
+Posteriormente, en DAT-15 se configuró la replicación física asíncrona mediante streaming WAL.
+
+En DAT-16 se comprobó la pérdida controlada del nodo primario y la promoción manual de una réplica, recuperando la capacidad de escritura.
+
+En DAT-17 se evaluó el comportamiento de PostgreSQL ante una partición temporal de red, manteniendo ambos nodos activos y conservando sus roles.
+
+Sin embargo, permanecía pendiente comprobar la recuperación del antiguo primario después de promover la réplica.
+
+Por ello, DAT-18 establece un procedimiento controlado para reincorporar el antiguo primario como réplica del nuevo primario, evitando que ambos nodos acepten escrituras simultáneamente.
+
+### Alternativas consideradas
+
+1. **Reiniciar el antiguo primario sin modificar su configuración:** presenta riesgo de split-brain y posibles inconsistencias entre los nodos.
+
+2. **Reconstruir completamente el antiguo primario mediante pg_basebackup:** permite obtener una nueva copia base, pero requiere transferir nuevamente los datos del clúster.
+
+3. **Utilizar pg_rewind y reconfigurar el antiguo primario como réplica:** permite evaluar la divergencia entre las líneas de tiempo y recuperar el nodo sin reconstruir necesariamente todo el clúster.
+
+4. **Implementar herramientas externas de alta disponibilidad:** permitiría automatizar parte del proceso, pero requiere mecanismos adicionales de coordinación y supervisión.
+
+### Decisión
+
+Se seleccionó la alternativa 3 como procedimiento principal de recuperación.
+
+Se estableció pg_basebackup como alternativa cuando pg_rewind no pueda realizar la recuperación o no se encuentren disponibles los segmentos WAL necesarios.
+
+Se decidió utilizar un laboratorio independiente de las actividades anteriores, mediante PostgreSQL 18 y Docker Compose.
+
+Antes de realizar la promoción de N1-R, se estableció como condición detener completamente N1.
+
+Antes de reincorporar N1, se establecieron las siguientes condiciones:
+
+- Verificar que el antiguo primario permanezca detenido.
+- Comprobar el identificador del clúster.
+- Verificar las líneas de tiempo.
+- Ejecutar una simulación mediante pg_rewind --dry-run.
+- Respaldar los archivos del antiguo primario.
+- Ejecutar pg_rewind y comprobar su resultado.
+- Configurar N1 como réplica de N1-R.
+- Crear standby.signal antes de iniciar N1.
+- Verificar que únicamente N1-R permita escrituras.
+
+### Justificación
+
+La recuperación del antiguo primario permite restablecer la replicación después de un failover y recuperar la redundancia de los datos dentro del laboratorio.
+
+El uso de pg_rewind permite evaluar si existe divergencia que requiera modificar los archivos del antiguo primario.
+
+En la prueba realizada, PostgreSQL determinó que no era necesario efectuar un rewind físico, debido al escenario de apagado controlado utilizado.
+
+La recuperación se completó mediante la configuración del antiguo primario como réplica y la reproducción de WAL desde el nuevo primario.
+
+### Implementación realizada
+
+Se creó el laboratorio:
+
+`database/postgresql/resincronizacion_dat18/`
+
+Se utilizaron los siguientes recursos:
+
+| Recurso | Identificador |
+|---|---|
+| Proyecto Docker Compose | `cafeterias-uaa-dat18` |
+| Nodo N1 | `cafeterias-dat18-n1` |
+| Nodo N1-R | `cafeterias-dat18-n1r` |
+| Red Docker | `cafeterias-uaa-dat18_red_dat18` |
+| Volumen N1 | `cafeterias-uaa-dat18_datos_n1` |
+| Volumen N1-R | `cafeterias-uaa-dat18_datos_n1r` |
+| Base de datos | `dat18_lab` |
+| Usuario de replicación | `dat18_replica` |
+| Usuario temporal de recuperación | `dat18_rewind` |
+| Tabla sintética | `prueba_resincronizacion_dat18` |
+
+Se configuró la replicación física asíncrona mediante streaming WAL, autenticación SCRAM-SHA-256, copia base con pg_basebackup y archivos privados de autenticación.
+
+Se habilitaron los checksums de datos y se verificaron los parámetros necesarios para utilizar pg_rewind.
+
+La promoción manual de N1-R se realizó mediante:
+
+`SELECT pg_promote(true, 60);`
+
+Después de la promoción se confirmó el cambio de timeline 1 a timeline 2.
+
+Se ejecutó pg_rewind primero en modalidad de simulación y posteriormente sin dicha modalidad.
+
+En ambas ejecuciones se obtuvo:
+
+`pg_rewind: no rewind required`
+
+El antiguo primario se configuró posteriormente como réplica de N1-R y se restableció la recepción de streaming WAL en la dirección inversa.
+
+### Verificaciones y resultados
+
+Las pruebas se realizaron en PostgreSQL 18.7 con datos exclusivamente sintéticos.
+
+| Verificación | Resultado observado |
+|---|---|
+| Ambos nodos inicialmente activos | Correcto |
+| Replicación inicial | N1 → N1-R |
+| Modalidad | Asíncrona |
+| Registros iniciales | 2 |
+| Detención ordenada de N1 | Exited (0) |
+| Promoción de N1-R | Correcta |
+| Cambio de timeline | 1 → 2 |
+| Identificador del clúster | `7712328640088903722` |
+| Punto de divergencia WAL | `0/3040C00` |
+| Simulación de pg_rewind | no rewind required |
+| Ejecución de pg_rewind | no rewind required |
+| Código de salida de pg_rewind | 0 |
+| Reincorporación de N1 | Correcta |
+| Replicación inversa | N1-R → N1 |
+| Estado final de replicación | streaming |
+| Registros finales en ambos nodos | 4 |
+| Coincidencia de registros y fechas | Correcta |
+| Escritura directa en N1 recuperado | Rechazada |
+| Registro no autorizado | Ausente en ambos nodos |
+| Permisos especiales revocados | 4 de 4 |
+| Usuario de recuperación | NOLOGIN |
+| Posición WAL final observada | `0/304FC78` |
+| Diferencia WAL final observada | 0 bytes |
+| Verificaciones automatizadas aprobadas | 20 |
+| Verificaciones automatizadas fallidas | 0 |
+| Código de salida final | 0 |
+
+El script de verificación automatizada finalizó con:
+
+`PRUEBA APROBADA: resincronizacion DAT-18 verificada.`
+
+### Seguridad y configuración
+
+- Se utilizó un laboratorio Docker independiente.
+- Los registros empleados fueron exclusivamente sintéticos.
+- No se publicaron puertos PostgreSQL en el equipo anfitrión.
+- Las credenciales se mantuvieron fuera del control de versiones.
+- El archivo `.env` se excluyó de Git.
+- Los archivos `.pgpass` se conservaron con permisos 600.
+- Se utilizaron usuarios independientes para replicación y recuperación.
+- El usuario dat18_rewind no recibió privilegios de superusuario.
+- Se otorgaron temporalmente cuatro permisos de ejecución necesarios para pg_rewind.
+- Después de la recuperación, los cuatro permisos fueron revocados.
+- Se deshabilitó el inicio de sesión del usuario dat18_rewind.
+- Se verificó la reproducción de los cambios de seguridad en ambos nodos.
+- Se mantuvo detenido el antiguo primario hasta completar su configuración como réplica.
+- El respaldo local del antiguo primario se protegió mediante permisos restrictivos.
+
+### Consecuencias y limitaciones
+
+- La recuperación requiere intervención manual.
+- No se implementó failover automático ni elección de primario mediante quorum.
+- La prevención de split-brain depende del procedimiento manual establecido.
+- La prueba no incluyó escrituras independientes en el antiguo primario después de la divergencia.
+- pg_rewind no modificó físicamente los archivos debido al resultado no rewind required.
+- La recuperación efectiva se completó mediante reconfiguración y reproducción de WAL.
+- No fue necesario ejecutar pg_basebackup como mecanismo alternativo de recuperación.
+- La replicación asíncrona no garantiza pérdida de datos cero en escenarios de falla real.
+- Los 0 bytes de diferencia WAL corresponden a una medición puntual.
+- El respaldo se conserva dentro del mismo volumen Docker y no sustituye un respaldo externo.
+- Ambos nodos dependen de un mismo equipo físico.
+- No se implementó redirección automática de clientes.
+- No se integró el mecanismo de recuperación con FastAPI ni Flutter.
+- El procedimiento requiere validaciones adicionales antes de utilizarse en producción.
+
+### Seguimiento
+
+**Documento técnico:** `docs/ingenieria/resincronizacion_postgresql_dat18.md`
+
+**Bitácora de ejecución:** `docs/ingenieria/bitacora_resincronizacion_dat18.md`
+
+**Configuración y pruebas:** `database/postgresql/resincronizacion_dat18/`
+
+**Evidencias:** `docs/ingenieria/evidencias_ingenieria/issue_69/` — pendientes de organización e incorporación.
+
+**Issue relacionado:** #69 — DAT-18.
+
+**Commit de implementación:** `a196bb1`.
+
+**Commit de corrección de trazabilidad:** `73a517e`.
+
+**Commit de plantilla de variables de entorno:** `f7526af`.
+
+**Commit de actualización de la rama con main:** `f0e2417`.
+
+**Pull Request:** pendiente.
+
+**Recuperación y resincronización manual:** implementada y verificada en el entorno experimental.
+
+**Automatización, recuperación ante divergencia con escrituras independientes e integración con la aplicación:** pendientes.
 
 ## DEC-021 — Monitoreo configurable de nodos PostgreSQL mediante PowerShell
 
