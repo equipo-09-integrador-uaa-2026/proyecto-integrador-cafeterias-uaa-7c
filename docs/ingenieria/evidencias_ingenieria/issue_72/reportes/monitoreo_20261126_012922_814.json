@@ -1,0 +1,297 @@
+﻿[
+    {
+        "fecha":  "2026-11-26T01:29:19.4225012-06:00",
+        "id":  "DAT17-N1",
+        "laboratorio":  "DAT-17",
+        "contenedor":  "cafeterias-dat17-n1",
+        "estado":  "SALUDABLE",
+        "docker_estado":  "running",
+        "healthcheck":  "healthy",
+        "pg_isready":  0,
+        "sql":  true,
+        "rol_esperado":  "primario",
+        "rol":  "primario",
+        "solo_lectura_por_recuperacion":  false,
+        "sesion_monitoreo_solo_lectura":  "on",
+        "inicio_postgresql":  "2026-11-26T00:26:19.71467+00:00",
+        "tiempo_activo":  "07:03:00.743009",
+        "procesos_docker":  "UID                 PID                 PPID                C                   STIME               TTY                 TIME                CMD\n999                 3187                3165                0                   01:31               ?                   00:00:06            postgres\n999                 3295                3187                0                   01:31               ?                   00:00:00            postgres: io worker 0\n999                 3296                3187                0                   01:31               ?                   00:00:00            postgres: io worker 1\n999                 3297                3187                0                   01:31               ?                   00:00:00            postgres: io worker 2\n999                 3298                3187                0                   01:31               ?                   00:00:00            postgres: checkpointer\n999                 3299                3187                0                   01:31               ?                   00:00:00            postgres: background writer\n999                 3301                3187                0                   01:31               ?                   00:00:00            postgres: walwriter\n999                 3302                3187                0                   01:31               ?                   00:00:00            postgres: autovacuum launcher\n999                 3303                3187                0                   01:31               ?                   00:00:00            postgres: logical replication launcher\n999                 72203               3187                0                   03:17               ?                   00:00:00            postgres: walsender dat17_replica 172.20.0.3(42042) streaming 0/3036870",
+        "procesos":  [
+                         {
+                             "pid":  77,
+                             "backend_type":  "autovacuum launcher",
+                             "state":  null,
+                             "wait_event_type":  "Activity",
+                             "wait_event":  "AutovacuumMain"
+                         },
+                         {
+                             "pid":  74,
+                             "backend_type":  "background writer",
+                             "state":  null,
+                             "wait_event_type":  "Activity",
+                             "wait_event":  "BgwriterHibernate"
+                         },
+                         {
+                             "pid":  73,
+                             "backend_type":  "checkpointer",
+                             "state":  null,
+                             "wait_event_type":  "Activity",
+                             "wait_event":  "CheckpointerMain"
+                         },
+                         {
+                             "pid":  70,
+                             "backend_type":  "io worker",
+                             "state":  null,
+                             "wait_event_type":  "Activity",
+                             "wait_event":  "IoWorkerMain"
+                         },
+                         {
+                             "pid":  71,
+                             "backend_type":  "io worker",
+                             "state":  null,
+                             "wait_event_type":  "Activity",
+                             "wait_event":  "IoWorkerMain"
+                         },
+                         {
+                             "pid":  72,
+                             "backend_type":  "io worker",
+                             "state":  null,
+                             "wait_event_type":  "Activity",
+                             "wait_event":  "IoWorkerMain"
+                         },
+                         {
+                             "pid":  78,
+                             "backend_type":  "logical replication launcher",
+                             "state":  null,
+                             "wait_event_type":  "Activity",
+                             "wait_event":  "LogicalLauncherMain"
+                         },
+                         {
+                             "pid":  10677,
+                             "backend_type":  "walsender",
+                             "state":  "active",
+                             "wait_event_type":  "Activity",
+                             "wait_event":  "WalSenderMain"
+                         },
+                         {
+                             "pid":  76,
+                             "backend_type":  "walwriter",
+                             "state":  null,
+                             "wait_event_type":  "Activity",
+                             "wait_event":  "WalWriterMain"
+                         }
+                     ],
+        "procesos_resumen":  [
+                                 {
+                                     "backend_type":  "autovacuum launcher",
+                                     "cantidad":  1
+                                 },
+                                 {
+                                     "backend_type":  "background writer",
+                                     "cantidad":  1
+                                 },
+                                 {
+                                     "backend_type":  "checkpointer",
+                                     "cantidad":  1
+                                 },
+                                 {
+                                     "backend_type":  "io worker",
+                                     "cantidad":  3
+                                 },
+                                 {
+                                     "backend_type":  "logical replication launcher",
+                                     "cantidad":  1
+                                 },
+                                 {
+                                     "backend_type":  "walsender",
+                                     "cantidad":  1
+                                 },
+                                 {
+                                     "backend_type":  "walwriter",
+                                     "cantidad":  1
+                                 }
+                             ],
+        "remoto":  "n1r",
+        "remoto_codigo":  0,
+        "emisores":  [
+                         {
+                             "pid":  10677,
+                             "application_name":  "walreceiver",
+                             "client_addr":  "172.20.0.3/32",
+                             "state":  "streaming",
+                             "sync_state":  "async",
+                             "sent_lsn":  "0/3036870",
+                             "write_lsn":  "0/3036870",
+                             "flush_lsn":  "0/3036870",
+                             "replay_lsn":  "0/3036870",
+                             "pendiente_envio_bytes":  0,
+                             "pendiente_aplicacion_bytes":  0,
+                             "retraso_total_bytes":  0
+                         }
+                     ],
+        "receptores":  [
+
+                       ],
+        "wal":  {
+                    "actual":  "0/3036870"
+                },
+        "retraso_total_bytes":  0,
+        "advertencias":  [
+
+                         ]
+    },
+    {
+        "fecha":  "2026-11-26T01:29:21.1391831-06:00",
+        "id":  "DAT17-N1R",
+        "laboratorio":  "DAT-17",
+        "contenedor":  "cafeterias-dat17-n1r",
+        "estado":  "SALUDABLE",
+        "docker_estado":  "running",
+        "healthcheck":  "healthy",
+        "pg_isready":  0,
+        "sql":  true,
+        "rol_esperado":  "replica",
+        "rol":  "replica",
+        "solo_lectura_por_recuperacion":  true,
+        "sesion_monitoreo_solo_lectura":  "on",
+        "inicio_postgresql":  "2026-11-26T01:26:54.378121+00:00",
+        "tiempo_activo":  "06:02:27.674079",
+        "procesos_docker":  "UID                 PID                 PPID                C                   STIME               TTY                 TIME                CMD\n999                 23440               23418               0                   02:12               ?                   00:00:04            postgres\n999                 23485               23440               0                   02:12               ?                   00:00:00            postgres: io worker 0\n999                 23486               23440               0                   02:12               ?                   00:00:00            postgres: io worker 1\n999                 23487               23440               0                   02:12               ?                   00:00:00            postgres: io worker 2\n999                 23488               23440               0                   02:12               ?                   00:00:00            postgres: checkpointer\n999                 23489               23440               0                   02:12               ?                   00:00:00            postgres: background writer\n999                 23490               23440               0                   02:12               ?                   00:00:00            postgres: startup recovering 000000010000000000000003\n999                 72202               23440               0                   03:17               ?                   00:00:00            postgres: walreceiver",
+        "procesos":  [
+                         {
+                             "pid":  31,
+                             "backend_type":  "background writer",
+                             "state":  null,
+                             "wait_event_type":  "Activity",
+                             "wait_event":  "BgwriterHibernate"
+                         },
+                         {
+                             "pid":  30,
+                             "backend_type":  "checkpointer",
+                             "state":  null,
+                             "wait_event_type":  "Activity",
+                             "wait_event":  "CheckpointerMain"
+                         },
+                         {
+                             "pid":  27,
+                             "backend_type":  "io worker",
+                             "state":  null,
+                             "wait_event_type":  "Activity",
+                             "wait_event":  "IoWorkerMain"
+                         },
+                         {
+                             "pid":  28,
+                             "backend_type":  "io worker",
+                             "state":  null,
+                             "wait_event_type":  "Activity",
+                             "wait_event":  "IoWorkerMain"
+                         },
+                         {
+                             "pid":  29,
+                             "backend_type":  "io worker",
+                             "state":  null,
+                             "wait_event_type":  "Activity",
+                             "wait_event":  "IoWorkerMain"
+                         },
+                         {
+                             "pid":  32,
+                             "backend_type":  "startup",
+                             "state":  null,
+                             "wait_event_type":  "Activity",
+                             "wait_event":  "RecoveryWalStream"
+                         },
+                         {
+                             "pid":  6652,
+                             "backend_type":  "walreceiver",
+                             "state":  null,
+                             "wait_event_type":  "Activity",
+                             "wait_event":  "WalReceiverMain"
+                         }
+                     ],
+        "procesos_resumen":  [
+                                 {
+                                     "backend_type":  "background writer",
+                                     "cantidad":  1
+                                 },
+                                 {
+                                     "backend_type":  "checkpointer",
+                                     "cantidad":  1
+                                 },
+                                 {
+                                     "backend_type":  "io worker",
+                                     "cantidad":  3
+                                 },
+                                 {
+                                     "backend_type":  "startup",
+                                     "cantidad":  1
+                                 },
+                                 {
+                                     "backend_type":  "walreceiver",
+                                     "cantidad":  1
+                                 }
+                             ],
+        "remoto":  "n1",
+        "remoto_codigo":  0,
+        "emisores":  [
+
+                     ],
+        "receptores":  [
+                           {
+                               "pid":  6652,
+                               "status":  "streaming",
+                               "sender_host":  "n1",
+                               "sender_port":  5432,
+                               "received_tli":  1,
+                               "written_lsn":  "0/3036870",
+                               "flushed_lsn":  "0/3036870",
+                               "last_msg_receipt_time":  "2026-11-26T07:28:56.908627+00:00"
+                           }
+                       ],
+        "wal":  {
+                    "recibido":  "0/3036870",
+                    "aplicado":  "0/3036870",
+                    "pendiente_aplicacion_bytes":  0
+                },
+        "retraso_total_bytes":  null,
+        "advertencias":  [
+
+                         ]
+    },
+    {
+        "fecha":  "2026-11-26T01:29:22.6781671-06:00",
+        "id":  "DAT16-N1",
+        "laboratorio":  "DAT-16",
+        "contenedor":  "cafeterias-dat16-n1",
+        "estado":  "NO DISPONIBLE",
+        "docker_estado":  "exited",
+        "healthcheck":  "unhealthy",
+        "pg_isready":  null,
+        "sql":  false,
+        "rol_esperado":  "primario",
+        "rol":  null,
+        "solo_lectura_por_recuperacion":  null,
+        "sesion_monitoreo_solo_lectura":  null,
+        "inicio_postgresql":  null,
+        "tiempo_activo":  null,
+        "procesos_docker":  null,
+        "procesos":  [
+
+                     ],
+        "procesos_resumen":  [
+
+                             ],
+        "remoto":  null,
+        "remoto_codigo":  null,
+        "emisores":  [
+
+                     ],
+        "receptores":  [
+
+                       ],
+        "wal":  null,
+        "retraso_total_bytes":  null,
+        "advertencias":  [
+                             "Contenedor no esta en ejecucion."
+                         ]
+    }
+]

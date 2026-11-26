@@ -3,6 +3,8 @@
 
 from pymongo import ASCENDING, MongoClient, UpdateOne
 
+from cafeterias_api.schemas.eventos import EventoConsultaDocumento
+
 
 class RepositorioEventosMongo:
     """Acceso desacoplado a la coleccion de eventos."""
@@ -49,15 +51,22 @@ class RepositorioEventosMongo:
         """Liberar los recursos del cliente."""
         self._cliente.close()
 
-
     def guardar_lote(
         self,
         documentos: list[dict],
     ) -> tuple[int, int]:
-        """Insertar o actualizar eventos por identificador."""
+        """Validar documentos y guardarlos sin duplicar eventos."""
 
         if not documentos:
             return 0, 0
+
+        # Validar TODO el lote antes de ejecutar escrituras.
+        documentos_validados = [
+            EventoConsultaDocumento.model_validate(
+                documento
+            ).model_dump()
+            for documento in documentos
+        ]
 
         operaciones = [
             UpdateOne(
@@ -65,7 +74,7 @@ class RepositorioEventosMongo:
                 {"$set": documento},
                 upsert=True,
             )
-            for documento in documentos
+            for documento in documentos_validados
         ]
 
         resultado = self._coleccion.bulk_write(
@@ -137,4 +146,3 @@ class RepositorioEventosMongo:
         ]
 
         return list(self._coleccion.aggregate(pipeline))
-
