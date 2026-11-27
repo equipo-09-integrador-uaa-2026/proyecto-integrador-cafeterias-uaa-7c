@@ -7,6 +7,7 @@ from cafeterias_api.routers import (
     categorias,
     health,
     organizacion,
+    pedidos,
     productos,
 )
 from cafeterias_api.security.cors import configurar_cors
@@ -25,3 +26,4 @@ app.include_router(productos.router)
 app.include_router(autenticacion.router)
 app.include_router(administracion.router)
 app.include_router(categorias.router)
+app.include_router(pedidos.router)
