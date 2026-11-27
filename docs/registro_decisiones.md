@@ -1358,7 +1358,7 @@ Se evitó duplicar laboratorios y crear cuentas permanentes adicionales. Los ind
 **Materia:** Ingeniería de Datos I  
 **Rúbrica:** DAT-22  
 **Issue:** #82  
-**Estado:** Definida y validada documentalmente.
+**Estado:** Definida, validada documentalmente y publicada mediante el PR #83.
 
 ### Contexto
 
@@ -1449,7 +1449,6 @@ La estrategia 3-2-1 y los valores RPO y RTO constituyen objetivos que deberán c
 - Documento técnico: `docs/ingenieria/politica_respaldos_dat22.md`.
 - Bitácora IA: `docs/bitacora_ia.md`.
 
-**Commit de implementación y documentación:** pendiente.
+**Commit de documentación:** `bce0a74`.
 
-**Pull Request:** pendiente.
-
+**Pull Request:** #83.

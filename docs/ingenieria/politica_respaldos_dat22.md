@@ -436,5 +436,8 @@ La implementación y validación experimental de los procedimientos permitirán 
 - Issue: #82 — DAT-22.
 - Rama: `docs/dat22-politica-respaldos`.
 - Decisión relacionada: DEC-023.
-- Commit: pendiente.
-- Pull Request: pendiente.
+- Commit de documentación: `bce0a74`.
+- Pull Request: #83.
+- Validaciones documentales: 3 de 3 satisfactorias.
+- Bitácora IA: `docs/bitacora_ia.md`.
+- Registro de decisiones: `docs/registro_decisiones.md`.
