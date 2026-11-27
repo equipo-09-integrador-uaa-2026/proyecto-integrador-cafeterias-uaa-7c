@@ -1,164 +1,72 @@
 # Normalización del modelo relacional — Cafeterías UAA
 
-**Proyecto:** Sistema multiplataforma de cafeterías universitarias de la UAA  
-**Materia:** Ingeniería de Datos I  
-**Responsable:** Vanessa Carolina Torres Rojas  
-**Fecha:** 2026-11-17  
-**Issue relacionado:** #16  
-**Rúbrica:** DAT-03  
+**Proyecto:** Sistema multiplataforma de cafeterías universitarias de la UAA\
+**Materia:** Ingeniería de Datos I\
+**Responsable:** Vanessa Carolina Torres Rojas\
+**Actualización:** 2026-11-27\
+**Issues relacionados:** #16 (antecedente), #80 (tercera entrega)\
+**Rúbrica:** DAT-03\
 **Motor:** PostgreSQL 18
 
 ## 1. Objetivo
-
-Analizar la normalización del esquema relacional del sistema Cafeterías UAA, compuesto por 18 tablas, identificando sus claves, dependencias funcionales, relaciones y posibles redundancias.
-
-El propósito es justificar la separación de las entidades y detectar condiciones que todavía requieren validaciones adicionales.
+Actualizar el análisis de las 18 tablas del Issue #16 a las 20 del Issue #80, sin declarar que las redundancias controladas equivalen a 3FN.
 
 ## 2. Conceptos de normalización
+1FN: valores indivisibles dentro del modelo adoptado y sin grupos repetitivos. 2FN: atributos no clave dependientes de la clave completa. 3FN: ausencia de dependencias transitivas indebidas entre atributos no clave.
 
-### Primera forma normal (1FN)
-
-Una tabla cumple 1FN cuando sus columnas contienen valores indivisibles dentro del modelo adoptado y no almacena grupos repetitivos de datos.
-
-### Segunda forma normal (2FN)
-
-Una tabla cumple 2FN cuando satisface 1FN y sus atributos no clave dependen de la clave completa, no solamente de una parte de una clave compuesta.
-
-### Tercera forma normal (3FN)
-
-Una tabla cumple 3FN cuando satisface 2FN y no presenta dependencias transitivas indebidas entre atributos no clave.
-
-La normalización busca reducir redundancias y anomalías de inserción, actualización y eliminación.
-
-## 3. Análisis de las 18 tablas
-
-| Tabla | Clave primaria | Análisis del diseño |
+## 3. Análisis de las 20 tablas
+| Tabla | Propósito y dependencia | PK |
 |---|---|---|
-| `campus` | `id_campus` | El nombre depende del identificador del campus. |
-| `cafeteria` | `id_cafeteria` | El campus se referencia mediante una FK, evitando repetir sus datos descriptivos. |
-| `establecimiento` | `id_establecimiento` | Cada establecimiento referencia su cafetería, sin duplicar los datos completos de esta. |
-| `usuario` | `id_usuario` | Los atributos de la cuenta dependen del usuario; el campus de origen es una referencia opcional. |
-| `rol` | `id_rol` | Mantiene un catálogo independiente de roles. |
-| `usuario_rol` | (`id_usuario`, `id_rol`) | Representa asignaciones sin duplicar datos completos del usuario ni del rol. |
-| `usuario_establecimiento` | (`id_usuario`, `id_establecimiento`) | Representa la relación entre usuarios y establecimientos administrados. |
-| `historial_roles` | `id_historial` | Conserva eventos históricos independientes de la asignación vigente. |
-| `categoria` | `id_categoria` | Centraliza los nombres de las categorías. |
-| `producto` | `id_producto` | Referencia la categoría sin repetir su descripción. |
-| `menu` | (`id_establecimiento`, `id_producto`) | Precio y disponibilidad corresponden a una combinación específica de establecimiento y producto. |
-| `pedido` | `id_pedido` | Identifica la operación, el usuario, el establecimiento y sus datos registrados. Requiere revisar la redundancia de `id_campus`. |
-| `detalle_pedido` | (`id_pedido`, `id_producto`) | Cantidad y precio unitario corresponden a la línea del pedido; el precio se conserva como dato histórico. |
-| `historial_pedido` | `id_historial` | Registra los cambios de estado asociados a un pedido. |
-| `cargo_pendiente` | `id_cargo` | Registra el cargo y referencia el pedido; debe comprobarse la coherencia de `id_usuario`. |
-| `pago` | `id_pago` | Registra una operación simulada vinculada a un pedido o cargo, con una restricción que impide asignar ambos destinos simultáneamente. |
-| `movimiento_cargo` | `id_movimiento` | Registra movimientos asociados a un cargo pendiente. |
-| `faq` | `id_faq` | Almacena preguntas y respuestas, con una referencia opcional a la cafetería. |
+| `campus` | Campus universitarios | `id_campus` |
+| `cafeteria` | Cafeterías por campus | `id_cafeteria` |
+| `establecimiento` | Establecimientos por cafetería; activo | `id_establecimiento` |
+| `usuario` | Cuentas globales; hash de contraseña | `id_usuario` |
+| `rol` | Catálogo de roles | `id_rol` |
+| `usuario_rol` | Asignaciones de roles | `id_usuario`, `id_rol` |
+| `usuario_establecimiento` | Administradores vinculados a establecimientos | `id_usuario`, `id_establecimiento` |
+| `historial_roles` | Historial de asignaciones y revocaciones | `id_historial` |
+| `categoria` | Categorías | `id_categoria` |
+| `producto` | Fichas de productos | `id_producto` |
+| `menu` | Precio y disponibilidad por establecimiento y producto | `id_establecimiento`, `id_producto` |
+| `pedido` | Pedido de un usuario a un establecimiento | `id_pedido` |
+| `detalle_pedido` | Cantidad, precio histórico y comentario opcional | `id_pedido`, `id_producto` |
+| `historial_pedido` | Historial de estados | `id_historial` |
+| `cargo_pendiente` | Cargo ficticio por pedido | `id_cargo` |
+| `pago` | Pago simulado con destino exclusivo | `id_pago` |
+| `movimiento_cargo` | Movimientos del cargo | `id_movimiento` |
+| `foro` | Foro general o particular | `id_foro` |
+| `pregunta` | Preguntas de usuarios | `id_pregunta` |
+| `respuesta` | Respuestas a preguntas | `id_respuesta` |
 
-## 4. Justificación de la primera forma normal
+## 4. Primera forma normal
+Las colecciones de productos, roles, preguntas y respuestas se representan mediante filas relacionadas. Ingredientes y alérgenos permanecen TEXT: si contienen listas consultables individualmente, su 1FN estricta requiere revisión. El comentario TEXT opcional es un valor de la línea, no una colección de personalizaciones por unidad.
 
-El esquema utiliza tablas separadas para representar relaciones y colecciones de datos.
+## 5. Segunda forma normal
+Las claves compuestas de usuario_rol, usuario_establecimiento, menu y detalle_pedido identifican asignaciones u ofertas/líneas completas. Precio y disponibilidad dependen de establecimiento y producto; cantidad, precio histórico y comentario dependen de pedido y producto. No se duplican fichas descriptivas en estas tablas.
 
-Por ejemplo, los productos de un pedido no se almacenan en columnas repetidas dentro de `pedido`; se representan mediante registros de `detalle_pedido`.
-
-Del mismo modo, los roles se relacionan con usuarios mediante `usuario_rol`, y los productos ofrecidos por establecimientos mediante `menu`.
-
-Sin embargo, `producto.ingredientes` y `producto.alergenos` se almacenan actualmente como texto. Si contienen listas de varios elementos que deban consultarse individualmente, sería necesario evaluar su separación en entidades relacionadas.
-
-Por lo tanto, el cumplimiento estricto de 1FN para esos atributos depende del tratamiento funcional que se les dará.
-
-## 5. Justificación de la segunda forma normal
-
-Las tablas con claves primarias compuestas son:
-
-- `usuario_rol`
-- `usuario_establecimiento`
-- `menu`
-- `detalle_pedido`
-
-En `menu`, el precio y la disponibilidad se asocian con la combinación de establecimiento y producto. Un mismo producto puede tener condiciones distintas según el establecimiento.
-
-En `detalle_pedido`, la cantidad y el precio unitario corresponden a un producto dentro de un pedido específico.
-
-Las tablas de asignación almacenan información de la relación, como la fecha correspondiente, en lugar de repetir atributos descriptivos de las entidades relacionadas.
-
-Este diseño favorece el cumplimiento de 2FN, sujeto a que las dependencias funcionales reales coincidan con las reglas de negocio establecidas.
-
-## 6. Análisis de la tercera forma normal
-
-La separación entre `campus`, `cafeteria` y `establecimiento` evita almacenar repetidamente el nombre y otros atributos de las entidades superiores.
-
-De manera similar, `producto` referencia `categoria`, mientras que `menu` contiene los atributos que dependen de la oferta específica.
-
-No obstante, se identifican posibles redundancias que requieren revisión.
-
-### 6.1. Campus registrado en pedido
-
-La tabla `pedido` incluye tanto `id_establecimiento` como `id_campus`.
-
-El campus puede determinarse mediante la relación:
-
-`pedido → establecimiento → cafeteria → campus`
-
-Por lo tanto, almacenar ambos identificadores puede introducir redundancia. Se conserva `id_campus` por su utilidad prevista como clave de distribución lógica, pero debe implementarse una validación que garantice que coincida con el campus real del establecimiento.
-
-Esta es una decisión de diseño que requiere justificación, no una prueba de cumplimiento automático de 3FN.
-
-### 6.2. Usuario registrado en cargo pendiente
-
-La tabla `cargo_pendiente` contiene `id_pedido` e `id_usuario`.
-
-El usuario asociado a un pedido ya está registrado en `pedido`. Esto puede producir una inconsistencia si el cargo se registra a nombre de un usuario diferente.
-
-Debe verificarse si se mantiene esa redundancia por razones operativas o si corresponde obtener el usuario mediante la relación con `pedido`.
-
+## 6. Tercera forma normal y redundancias
+### 6.1. Campus del pedido
+id_establecimiento determina indirectamente id_campus. Se conserva este último para enrutamiento lógico. El trigger valida el campus y otros triggers impiden cambios de origen y ubicación. P02, P07 (propietario) y P10 aportan evidencia local; no acreditan distribución física.
+### 6.2. Usuario del cargo
+id_pedido determina id_usuario; se conserva para consultas operativas y se valida con trigger. P06 verifica aceptación del propietario y rechazo de otro usuario; P07 impide cambiar propietario.
 ### 6.3. Total del pedido
-
-La columna `pedido.total` puede derivarse de las cantidades y precios de `detalle_pedido`.
-
-Su almacenamiento permite conservar un importe registrado y facilita consultas, pero requiere mecanismos para mantener la coherencia con los detalles.
-
+El total almacenado deriva de SUM(cantidad * precio_unitario). DAT-07 calcula, DAT-06 actualiza, DAT-08 ejecuta el procedimiento tras cambios de detalle. P05 comprueba 50, 75 y 0. No se acredita protección frente a toda escritura directa o concurrencia.
 ### 6.4. Ingredientes y alérgenos
-
-Actualmente son atributos de tipo `TEXT` en `producto`.
-
-Si el sistema requiere filtrar productos por ingredientes o alérgenos individuales, puede ser conveniente modelarlos mediante tablas independientes y relaciones de muchos a muchos.
+Se mantienen TEXT por compatibilidad con el catálogo; separar entidades requiere acordar necesidades de consulta.
+### 6.5. Foros
+foro separa el ámbito de la pregunta y respuesta. No duplica el nombre del establecimiento. En foro particular el campus deriva de ubicación; pregunta.id_campus solo clasifica el foro general. Las respuestas se relacionan con la pregunta sin duplicar su contenido ni autor.
 
 ## 7. Anomalías que se busca evitar
-
-**Inserción:** mediante las FK se impide registrar determinadas relaciones con entidades inexistentes.
-
-**Actualización:** los datos descriptivos del campus o de una categoría se conservan en sus respectivas tablas, evitando modificar numerosas filas relacionadas.
-
-**Eliminación:** las relaciones mediante claves foráneas permiten controlar eliminaciones que podrían dejar referencias inválidas.
-
-Las redundancias identificadas en pedidos y cargos requieren mecanismos adicionales para evitar inconsistencias.
+Inserción: FK y reglas de negocio impiden vínculos inválidos. Actualización: se conservan precios históricos y origen; el total se recalcula al cambiar detalles. Eliminación: las FK y protección de foros impiden referencias huérfanas; los detalles históricos no dependen de la permanencia del producto en el menú actual.
 
 ## 8. Resultados del análisis
-
-El esquema presenta una separación relacional que favorece la normalización mediante entidades independientes, claves primarias, claves foráneas y tablas intermedias.
-
-Las estructuras de relaciones muchos a muchos y las dependencias de atributos de `menu` y `detalle_pedido` cuentan con una justificación funcional.
-
-Sin embargo, no se declara un cumplimiento absoluto de tercera forma normal en las 18 tablas. Se identificaron aspectos que deben analizarse y, en su caso, ajustar o justificar formalmente.
+Los controles locales mitigan anomalías identificadas en #16, sin eliminar todas las redundancias. Las diez pruebas del #80 se aprobaron en dos bases PostgreSQL 18. No se declara cumplimiento absoluto de 3FN.
 
 ## 9. Actividades pendientes
-
-- Definir la representación definitiva de ingredientes y alérgenos según las necesidades de consulta del sistema.
-- Justificar y controlar la coherencia de `pedido.id_campus`.
-- Revisar la redundancia de `cargo_pendiente.id_usuario`.
-- Establecer la validación del total del pedido.
-- Documentar los ajustes de diseño que se implementen y comprobar su funcionamiento.
+Acordar representación de ingredientes/alérgenos, id_campus_origen frente a DEC-002, restricciones de cambios de ubicación y pruebas concurrentes/distribuidas. Revisar escrituras directas al total y políticas de autorización.
 
 ## 10. Conclusión
-
-La normalización del modelo permite separar las entidades principales del sistema y representar sus relaciones mediante claves y tablas intermedias.
-
-El análisis identifica decisiones que favorecen la integridad y la reducción de redundancias, así como aspectos específicos que requieren controles adicionales.
-
-El esquema constituye una base relacional inicial para continuar con las reglas de negocio y la futura distribución de datos. Su cumplimiento definitivo de las formas normales debe validarse considerando las dependencias funcionales y decisiones del equipo.
+La separación de entidades y las dependencias identificadas justifican el modelo consolidado y sus redundancias operativas controladas.
 
 ## 11. Referencias
-
-- `database/postgresql/crear_bd.sql`.
-- `docs/ingenieria/modelo_relacional.md`.
-- `docs/registro_decisiones.md` — DEC-014.
-- Issue #16.
+`database/postgresql/crear_bd.sql`, `pruebas_esquema_actualizado.sql`, `modelo_relacional.md`, DEC-014, Issues #16 y #80.
