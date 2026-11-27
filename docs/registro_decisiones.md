@@ -1305,7 +1305,7 @@ Al finalizar, ambos nodos DAT-17 se encontraban saludables, con replicación fí
 ## DEC-022 — Comprobación de usuarios y sesiones durante cargas controladas
 
 **Fecha:** 27/11/2026  
-**Estado:** Aplicada y verificada mediante pruebas manuales; pendiente de integración a main.  
+**Estado:** Aplicada y verificada mediante pruebas manuales; documentación y evidencias publicadas mediante el PR #81, pendiente de integración a main.
 **Responsable:** Vanessa Carolina Torres Rojas  
 **Materia:** Ingeniería de Datos I  
 **Entrega:** Segunda  
@@ -1349,6 +1349,6 @@ Se evitó duplicar laboratorios y crear cuentas permanentes adicionales. Los ind
 
 **Evidencias:** `docs/ingenieria/evidencias_ingenieria/issue_79/` — 18 capturas PNG.
 
-**Commit de implementación y documentación:** pendiente.
+**Commit de implementación y documentación:** `dbe1225`.
 
-**Pull Request:** pendiente.
+**Pull Request:** #81 — pendiente de integración a `main`.

@@ -78,14 +78,24 @@ Resultados respaldados por texto de terminal, sin captura identificada en el ZIP
 | Script de consulta MongoDB | Ejecutado, código 0 |
 | Script de carga MongoDB | Consolidado, sin ejecución independiente |
 | Evidencias | 18 imágenes organizadas |
-| Documentación técnica y README | Preparados |
-| Bitácora IA y DEC-022 | Pendientes de incorporación |
-| Commit, push, PR, integración, Excel y cierre | Pendientes |
+| Documentación técnica y README | Completados |
+| Bitácora IA y DEC-022 | Actualizadas |
+| Commit y push | Completados |
+| Pull Request #81 | Creado |
+| Integración a main | Pendiente |
+| Actualización de Excel y cierre del Issue #79 | Pendientes |
 
 ## 5. Trazabilidad
 
-- Rama: `feature/dat20-usuarios-sesiones-carga`.
 - Issue: #79 — DAT-20.
-- Decisión propuesta: DEC-022 (verificar disponibilidad antes de incorporar).
+- Rama: `feature/dat20-usuarios-sesiones-carga`.
+- Decisión relacionada: DEC-022.
 - Informe: [usuarios_sesiones_dat20.md](usuarios_sesiones_dat20.md).
-- Commit y PR: pendientes.
+- Commit de implementación, documentación y evidencias: `dbe1225`.
+- Pull Request: #81.
+- Evidencias: `docs/ingenieria/evidencias_ingenieria/issue_79/`.
+- Cantidad de evidencias: 18 capturas PNG.
+- Archivos publicados: 28.
+- Casos manuales aprobados: 8 de 8.
+- Integración a main: pendiente.
+
