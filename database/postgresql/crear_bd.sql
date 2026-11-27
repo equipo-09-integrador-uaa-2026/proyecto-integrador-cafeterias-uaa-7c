@@ -1,19 +1,19 @@
 -- ============================================================================
 -- PROYECTO INTEGRADOR | CAFETERÍAS UAA
--- Ingeniería de Datos I - Segunda entrega
+-- Ingeniería de Datos I - Tercera entrega
 -- Archivo: crear_bd.sql
 -- Motor: PostgreSQL 18
 -- Base de datos de desarrollo: cafeterias_uaa_dev
--- Descripción: creación del esquema relacional (18 tablas), datos iniciales,
---              índices y consultas básicas de verificación.
+-- Descripción: creación del esquema relacional (20 tablas), datos iniciales,
+--              índices, funciones y triggers de foros, y verificaciones.
 --
 -- IMPORTANTE:
 --   1. Ejecutar sobre una base de datos NUEVA y vacía.
 --   2. Este script NO crea la base de datos ni modifica su conexión.
 --   3. Las instrucciones CREATE TABLE/CREATE INDEX no están diseñadas para
 --      ejecutarse nuevamente sobre objetos que ya existen.
---   4. No incluye todavía funciones, procedimientos, triggers, fragmentación
---      física, replicación ni pruebas de recuperación.
+--   4. Incluye funciones y triggers de foros. No incluye los scripts
+--      independientes de fragmentación, replicación ni recuperación.
 -- ============================================================================
 
 
@@ -60,6 +60,7 @@ CREATE TABLE cafeteria (
 
 -- 01.3. Establecimientos que operan dentro de una cafetería.
 -- 'activo' solo se utiliza en esta entidad.
+-- Su foro se vincula desde la tabla foro (apartado 06); no requiere otra FK.
 CREATE TABLE establecimiento (
     id_establecimiento UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     id_cafeteria       UUID NOT NULL REFERENCES cafeteria(id_cafeteria),
@@ -281,16 +282,144 @@ CREATE TABLE movimiento_cargo (
 
 
 -- ============================================================================
--- 06. PREGUNTAS FRECUENTES
+-- 06. FOROS, PREGUNTAS Y RESPUESTAS
 -- ============================================================================
 
--- Si id_cafeteria es NULL, la pregunta se considera general del sistema.
-CREATE TABLE faq (
-    id_faq       UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    id_cafeteria UUID REFERENCES cafeteria(id_cafeteria),
-    pregunta     TEXT NOT NULL,
-    respuesta    TEXT NOT NULL
+-- 06.1. Un foro general (NULL) y un foro por establecimiento.
+-- El nombre del foro particular se obtiene de establecimiento.nombre.
+-- La FK se almacena aquí, no en establecimiento, para evitar un ciclo.
+CREATE TABLE foro (
+    id_foro            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    id_establecimiento UUID REFERENCES establecimiento(id_establecimiento),
+    fecha_creacion     TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT uq_foro_establecimiento
+        UNIQUE NULLS NOT DISTINCT (id_establecimiento)
 );
+
+-- 06.2. Preguntas de usuarios registrados.
+-- id_campus clasifica preguntas del foro general; NULL indica una duda general.
+-- En un foro particular se obtiene el campus a través del establecimiento.
+CREATE TABLE pregunta (
+    id_pregunta    UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    id_foro        UUID NOT NULL REFERENCES foro(id_foro),
+    id_usuario     UUID NOT NULL REFERENCES usuario(id_usuario),
+    id_campus      SMALLINT REFERENCES campus(id_campus),
+    contenido      TEXT NOT NULL CHECK (contenido ~ '[^[:space:]]'),
+    fecha_creacion TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    fecha_edicion  TIMESTAMPTZ,
+
+    CONSTRAINT chk_pregunta_fecha_edicion
+        CHECK (fecha_edicion >= fecha_creacion)
+);
+
+-- 06.3. Respuestas de los usuarios autorizados por la API.
+-- La FK identifica al autor, pero no sustituye la autorización por rol.
+CREATE TABLE respuesta (
+    id_respuesta   UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    id_pregunta    UUID NOT NULL REFERENCES pregunta(id_pregunta),
+    id_usuario     UUID NOT NULL REFERENCES usuario(id_usuario),
+    contenido      TEXT NOT NULL CHECK (contenido ~ '[^[:space:]]'),
+    fecha_creacion TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    fecha_edicion  TIMESTAMPTZ,
+
+    CONSTRAINT chk_respuesta_fecha_edicion
+        CHECK (fecha_edicion >= fecha_creacion)
+);
+
+-- 06.4. Crear el foro general y los foros de establecimientos existentes.
+INSERT INTO foro (id_establecimiento)
+VALUES (NULL)
+ON CONFLICT (id_establecimiento) DO NOTHING;
+
+INSERT INTO foro (id_establecimiento)
+SELECT id_establecimiento
+FROM establecimiento
+ON CONFLICT (id_establecimiento) DO NOTHING;
+
+-- 06.5. Crear automáticamente el foro de un nuevo establecimiento.
+CREATE OR REPLACE FUNCTION fn_crear_foro_establecimiento()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    INSERT INTO public.foro (id_establecimiento)
+    VALUES (NEW.id_establecimiento)
+    ON CONFLICT (id_establecimiento) DO NOTHING;
+
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER trg_crear_foro_establecimiento
+AFTER INSERT ON establecimiento
+FOR EACH ROW
+EXECUTE FUNCTION fn_crear_foro_establecimiento();
+
+-- 06.6. Impedir que un foro cambie de ámbito o de establecimiento.
+CREATE OR REPLACE FUNCTION fn_validar_ambito_foro()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    IF NEW.id_establecimiento IS DISTINCT FROM OLD.id_establecimiento THEN
+        RAISE EXCEPTION 'No se puede cambiar el ámbito de un foro';
+    END IF;
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER trg_validar_ambito_foro
+BEFORE UPDATE OF id_establecimiento ON foro
+FOR EACH ROW
+EXECUTE FUNCTION fn_validar_ambito_foro();
+
+-- 06.7. Solo el foro general admite clasificación directa por campus.
+CREATE OR REPLACE FUNCTION fn_validar_campus_pregunta()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    IF NEW.id_campus IS NOT NULL AND EXISTS (
+        SELECT 1 FROM public.foro
+        WHERE id_foro = NEW.id_foro
+          AND id_establecimiento IS NOT NULL
+    ) THEN
+        RAISE EXCEPTION 'Solo las preguntas del foro general admiten un campus';
+    END IF;
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER trg_validar_campus_pregunta
+BEFORE INSERT OR UPDATE ON pregunta
+FOR EACH ROW
+EXECUTE FUNCTION fn_validar_campus_pregunta();
+
+-- 06.8. Proteger la existencia de los foros obligatorios.
+-- Un establecimiento se desactiva mediante activo; su foro se conserva.
+CREATE OR REPLACE FUNCTION fn_proteger_foro()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    RAISE EXCEPTION 'No se permite eliminar ni truncar los foros obligatorios';
+END;
+$$;
+
+CREATE TRIGGER trg_proteger_foro_eliminacion
+BEFORE DELETE ON foro
+FOR EACH ROW
+EXECUTE FUNCTION fn_proteger_foro();
+
+CREATE TRIGGER trg_proteger_foro_truncado
+BEFORE TRUNCATE ON foro
+FOR EACH STATEMENT
+EXECUTE FUNCTION fn_proteger_foro();
+
+
+-- en la API usando usuario_rol y usuario_establecimiento. No se autoriza
+-- acceso SQL directo a los usuarios finales. No se usa borrado en cascada.
 
 
 -- ============================================================================
@@ -303,6 +432,21 @@ FROM information_schema.tables
 WHERE table_schema = 'public'
   AND table_type = 'BASE TABLE'
 ORDER BY table_name;
+
+-- Se esperan 20 tablas en una instalación limpia.
+SELECT COUNT(*) AS total_tablas
+FROM information_schema.tables
+WHERE table_schema = 'public'
+  AND table_type = 'BASE TABLE';
+
+-- Se espera un foro general y cero establecimientos sin foro.
+SELECT COUNT(*) AS total_foros_generales
+FROM foro WHERE id_establecimiento IS NULL;
+
+SELECT e.id_establecimiento, e.nombre
+FROM establecimiento e
+LEFT JOIN foro f ON f.id_establecimiento = e.id_establecimiento
+WHERE f.id_foro IS NULL;
 
 
 -- ============================================================================
@@ -342,6 +486,27 @@ CREATE INDEX idx_pedido_establecimiento
     ON pedido (id_establecimiento, estado);
 
 
+-- 08.9. Consultar preguntas por foro y fecha.
+CREATE INDEX idx_pregunta_foro_fecha
+    ON pregunta (id_foro, fecha_creacion DESC);
+
+-- 08.10. Filtrar preguntas del foro general por campus.
+CREATE INDEX idx_pregunta_foro_campus_fecha
+    ON pregunta (id_foro, id_campus, fecha_creacion DESC);
+
+-- 08.11. Consultar preguntas de un usuario.
+CREATE INDEX idx_pregunta_usuario
+    ON pregunta (id_usuario);
+
+-- 08.12. Consultar respuestas de una pregunta.
+CREATE INDEX idx_respuesta_pregunta_fecha
+    ON respuesta (id_pregunta, fecha_creacion);
+
+-- 08.13. Consultar respuestas de un usuario.
+CREATE INDEX idx_respuesta_usuario
+    ON respuesta (id_usuario);
+
+
 -- ============================================================================
 -- 09. VERIFICACIÓN DE ÍNDICES
 -- ============================================================================
@@ -354,7 +519,7 @@ FROM pg_indexes
 WHERE schemaname = 'public'
 ORDER BY tablename, indexname;
 
--- Comprobar que existen los ocho índices adicionales definidos arriba.
+-- Comprobar que existen los trece índices adicionales definidos arriba.
 SELECT COUNT(*) AS total_indices
 FROM pg_indexes
 WHERE schemaname = 'public'
@@ -366,7 +531,12 @@ WHERE schemaname = 'public'
       'idx_menu_producto',
       'idx_pedido_campus_fecha',
       'idx_pedido_usuario_fecha',
-      'idx_pedido_establecimiento'
+      'idx_pedido_establecimiento',
+      'idx_pregunta_foro_fecha',
+      'idx_pregunta_foro_campus_fecha',
+      'idx_pregunta_usuario',
+      'idx_respuesta_pregunta_fecha',
+      'idx_respuesta_usuario'
   );
 
 
@@ -382,3 +552,14 @@ CHECK (
     correo ~* '^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$'
 );
 
+-- ============================================================================
+-- 11. VERIFICACIÓN DE RESTRICCIONES (criterios del Issue #16)
+-- ============================================================================
+SELECT contype AS tipo, COUNT(*) AS total,
+       COUNT(*) FILTER (WHERE convalidated) AS validadas,
+       COUNT(*) FILTER (WHERE NOT convalidated) AS no_validadas
+FROM pg_constraint
+WHERE connamespace = 'public'::regnamespace
+  AND contype IN ('c', 'f', 'p', 'u')
+GROUP BY contype
+ORDER BY contype;
