@@ -19,6 +19,7 @@ Future<void> tocar(WidgetTester tester, Finder elemento) async {
 void main() {
   testWidgets('El panel muestra sus secciones', (tester) async {
     await tester.pumpWidget(crearApp());
+    await tester.pumpAndSettle();
     await tocar(tester, find.byTooltip('Panel del responsable'));
 
     expect(find.text('Antojitos'), findsOneWidget);
@@ -32,6 +33,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(crearApp());
+    await tester.pumpAndSettle();
     await tocar(tester, find.byTooltip('Panel del responsable'));
     await tocar(tester, find.text('Productos'));
 

@@ -4,17 +4,17 @@ import 'package:app_flutter/estado/carrito.dart';
 import 'package:app_flutter/modelos/producto.dart';
 
 const molletes = Producto(
-  idProducto: 1,
-  idEstablecimiento: 10,
-  idCampus: 1,
+  idProducto: '1',
+  idEstablecimiento: '10',
+  idCampus: 1, // Sin comillas
   nombre: 'Molletes',
   precioCentavos: 3500,
   disponible: true,
 );
 
 const enchiladas = Producto(
-  idProducto: 2,
-  idEstablecimiento: 10,
+  idProducto: '2',
+  idEstablecimiento: '10',
   idCampus: 1,
   nombre: 'Enchiladas verdes',
   precioCentavos: 5500,
@@ -22,8 +22,8 @@ const enchiladas = Producto(
 );
 
 const quesadilla = Producto(
-  idProducto: 3,
-  idEstablecimiento: 10,
+  idProducto: '3',
+  idEstablecimiento: '10',
   idCampus: 1,
   nombre: 'Quesadilla',
   precioCentavos: 2500,
@@ -31,8 +31,8 @@ const quesadilla = Producto(
 );
 
 const cafe = Producto(
-  idProducto: 1,
-  idEstablecimiento: 11,
+  idProducto: '1',
+  idEstablecimiento: '11',
   idCampus: 1,
   nombre: 'Café americano',
   precioCentavos: 2000,
