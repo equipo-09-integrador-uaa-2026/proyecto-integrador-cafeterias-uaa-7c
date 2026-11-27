@@ -1301,3 +1301,54 @@ Al finalizar, ambos nodos DAT-17 se encontraban saludables, con replicación fí
 **Monitoreo de estado, procesos y conectividad:** implementado y verificado en el laboratorio experimental.
 
 **Monitoreo del sistema integrado:** pendiente de actividades posteriores.
+
+## DEC-022 — Comprobación de usuarios y sesiones durante cargas controladas
+
+**Fecha:** 27/11/2026  
+**Estado:** Aplicada y verificada mediante pruebas manuales; pendiente de integración a main.  
+**Responsable:** Vanessa Carolina Torres Rojas  
+**Materia:** Ingeniería de Datos I  
+**Entrega:** Segunda  
+**Issue relacionado:** #79 — DAT-20
+
+### Contexto
+
+DAT-19 registró roles, conectividad y procesos internos PostgreSQL. DAT-20 requiere comprobar usuarios y sesiones durante cargas. El proyecto dispone de nodos PostgreSQL de DAT-17 y configuración Docker Compose para MongoDB analítico en `backend/mongodb/`.
+
+### Alternativas consideradas
+
+1. Crear laboratorios nuevos para ambos motores: mayor aislamiento, pero duplicación de recursos.
+2. Reutilizar la infraestructura existente y generar concurrencia controlada mediante herramientas nativas: menor costo y pruebas reproducibles.
+3. Aplicar herramientas de estrés y monitoreo continuo: mayor complejidad y alcance superior al requisito.
+
+### Decisión
+
+Se seleccionó la alternativa 2. Se reutilizaron N1 y N1-R de DAT-17 y se inició la instancia MongoDB mediante el Compose de Python, sin modificar su configuración versionada. Se utilizaron cuatro conexiones PostgreSQL y dos clientes MongoDB, con espera controlada de 90 segundos. Se conservaron los mecanismos de autenticación existentes y se observaron usuarios y estados mediante catálogos y comandos nativos.
+
+### Justificación
+
+La concurrencia acotada permite observar conexiones identificables sin generar datos de negocio ni afectar los recursos de actividades anteriores mediante operaciones destructivas. Se distingue el análisis de conexiones y sesiones de las pruebas de rendimiento y almacenamiento de DAT-21, y de la separación de privilegios de DAT-24.
+
+### Implementación y resultados
+
+- PostgreSQL: `pg_roles`, `pg_stat_activity`, nombres de aplicación DAT20 y exclusión del monitor. Dos sesiones activas por nodo durante carga, cero al finalizar. El intento por loopback fue aceptado por trust; el intento entre contenedores fue rechazado mediante SCRAM, código 2. No se modificó HBA.
+- MongoDB: `connectionStatus`, `getUsers`, `serverStatus().connections` y `$currentOp`. Conexiones globales 6/16/6; seis conexiones del usuario de aplicación durante la carga y ninguna observada en el filtro final. Los dos clientes finalizaron correctamente. Autenticación inválida rechazada, código 1.
+- Se verificaron ocho casos manuales; el script independiente de consulta MongoDB terminó con código 0. Su script de carga se consolidó a partir de comandos manuales exitosos, sin ejecución independiente.
+
+### Consecuencias y limitaciones
+
+Se evitó duplicar laboratorios y crear cuentas permanentes adicionales. Los indicadores son puntuales, las cargas representan concurrencia y no estrés; no se inventariaron sesiones lógicas MongoDB. Las cuentas administrativas y trust local son limitaciones del laboratorio. No se realizó una comparación independiente de integridad de registros ni se pretende demostrar seguridad de producción.
+
+### Trazabilidad
+
+**Rama:** `feature/dat20-usuarios-sesiones-carga`.
+
+**Implementación:** `database/postgresql/sesiones_dat20/` y `database/mongodb/sesiones_dat20/`.
+
+**Documentación:** `docs/ingenieria/usuarios_sesiones_dat20.md` y `docs/ingenieria/bitacora_usuarios_sesiones_dat20.md`.
+
+**Evidencias:** `docs/ingenieria/evidencias_ingenieria/issue_79/` — 18 capturas PNG.
+
+**Commit de implementación y documentación:** pendiente.
+
+**Pull Request:** pendiente.
