@@ -5,15 +5,19 @@
 -- Motor: PostgreSQL 18
 -- Base de datos de desarrollo: cafeterias_uaa_dev
 -- Descripción: creación del esquema relacional (20 tablas), datos iniciales,
---              índices, funciones y triggers de foros, y verificaciones.
+--              índices, controles de integridad, foros y verificaciones (Issue #80).
 --
 -- IMPORTANTE:
 --   1. Ejecutar sobre una base de datos NUEVA y vacía.
 --   2. Este script NO crea la base de datos ni modifica su conexión.
 --   3. Las instrucciones CREATE TABLE/CREATE INDEX no están diseñadas para
 --      ejecutarse nuevamente sobre objetos que ya existen.
---   4. Incluye funciones y triggers de foros. No incluye los scripts
---      independientes de fragmentación, replicación ni recuperación.
+--   4. Después de este archivo, instalar en este orden los scripts existentes:
+--      funciones/calcular_total_pedido.sql (DAT-07)
+--      procedimientos/actualizar_total_pedido.sql (DAT-06)
+--      triggers/actualizar_total_pedido_trigger.sql (DAT-08)
+--   5. No incluye fragmentación, replicación ni recuperación.
+--   6. Para bases existentes utilizar una migración revisada, no este archivo.
 -- ============================================================================
 
 
@@ -27,6 +31,9 @@ SELECT
     current_user       AS usuario,
     version()          AS version_postgresql;
 
+
+BEGIN;
+SET LOCAL search_path TO public, pg_catalog;
 
 -- ============================================================================
 -- 01. CAMPUS, CAFETERÍAS Y ESTABLECIMIENTOS
@@ -72,6 +79,47 @@ CREATE TABLE establecimiento (
 );
 
 
+-- 01.4. Proteger la identidad geográfica de las entidades.
+-- Decisión de consolidación: un traslado entre cafeterías/campus se modela
+-- mediante una nueva entidad, no reescribiendo la ubicación de la existente.
+-- Esto preserva el origen histórico de pedidos y la ruta de fragmentación.
+CREATE OR REPLACE FUNCTION fn_proteger_campus_cafeteria()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    IF NEW.id_campus IS DISTINCT FROM OLD.id_campus THEN
+        RAISE EXCEPTION 'No se permite cambiar el campus de una cafetería'
+            USING ERRCODE = '23514';
+    END IF;
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER trg_proteger_campus_cafeteria
+BEFORE UPDATE OF id_campus ON cafeteria
+FOR EACH ROW
+EXECUTE FUNCTION fn_proteger_campus_cafeteria();
+
+CREATE OR REPLACE FUNCTION fn_proteger_cafeteria_establecimiento()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    IF NEW.id_cafeteria IS DISTINCT FROM OLD.id_cafeteria THEN
+        RAISE EXCEPTION 'No se permite cambiar la cafetería de un establecimiento'
+            USING ERRCODE = '23514';
+    END IF;
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER trg_proteger_cafeteria_establecimiento
+BEFORE UPDATE OF id_cafeteria ON establecimiento
+FOR EACH ROW
+EXECUTE FUNCTION fn_proteger_cafeteria_establecimiento();
+
+
 -- ============================================================================
 -- 02. USUARIOS, ROLES Y PERMISOS
 -- ============================================================================
@@ -106,6 +154,8 @@ FROM rol
 ORDER BY id_rol;
 
 -- 02.3. Asignación de roles a usuarios.
+-- La API debe comprobar que solo ADMIN_GENERAL asigne o revoque roles
+-- administrativos; asignado_por por sí solo no acredita la identidad del actor.
 CREATE TABLE usuario_rol (
     id_usuario       UUID NOT NULL REFERENCES usuario(id_usuario),
     id_rol           SMALLINT NOT NULL REFERENCES rol(id_rol),
@@ -116,7 +166,9 @@ CREATE TABLE usuario_rol (
 );
 
 -- 02.4. Establecimientos administrados por cada usuario.
--- El límite de 3 administradores por establecimiento se implementará después.
+-- Se permite un máximo de tres administradores por establecimiento.
+-- El límite de asignaciones se controla mediante un trigger.
+-- La API debe comprobar que el usuario tenga el rol administrativo requerido.
 CREATE TABLE usuario_establecimiento (
     id_usuario       UUID NOT NULL REFERENCES usuario(id_usuario),
     id_establecimiento UUID NOT NULL REFERENCES establecimiento(id_establecimiento),
@@ -124,6 +176,57 @@ CREATE TABLE usuario_establecimiento (
 
     PRIMARY KEY (id_usuario, id_establecimiento)
 );
+
+-- 02.4.1. Validar el máximo de administradores por establecimiento.
+CREATE OR REPLACE FUNCTION fn_validar_limite_administradores()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    v_total INTEGER;
+BEGIN
+    -- Si el establecimiento no cambia, no aumenta el total.
+    IF TG_OP = 'UPDATE' THEN
+        IF NEW.id_establecimiento = OLD.id_establecimiento THEN
+            RETURN NEW;
+        END IF;
+    END IF;
+
+    -- Serializar altas y traslados mediante una nueva versión de la fila padre.
+    -- En READ COMMITTED se vuelve a contar después de esperar; en aislamientos
+    -- con snapshot fijo puede producirse un conflicto de serialización (40001).
+    -- La conexión que asigna administradores requiere permiso para este UPDATE.
+    UPDATE public.establecimiento
+    SET activo = activo
+    WHERE id_establecimiento = NEW.id_establecimiento;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'El establecimiento indicado no existe'
+            USING ERRCODE = '23503';
+    END IF;
+
+    -- Contar las asignaciones existentes.
+    SELECT COUNT(*)
+    INTO v_total
+    FROM public.usuario_establecimiento
+    WHERE id_establecimiento = NEW.id_establecimiento;
+
+    -- Impedir una cuarta asignación.
+    IF v_total >= 3 THEN
+        RAISE EXCEPTION
+            'El establecimiento ya tiene el máximo de 3 administradores'
+            USING ERRCODE = '23514';
+    END IF;
+
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER trg_validar_limite_administradores
+BEFORE INSERT OR UPDATE OF id_establecimiento
+ON usuario_establecimiento
+FOR EACH ROW
+EXECUTE FUNCTION fn_validar_limite_administradores();
 
 -- 02.5. Histórico de asignaciones y revocaciones de roles.
 CREATE TABLE historial_roles (
@@ -204,15 +307,132 @@ CREATE TABLE pedido (
     fecha_limite_recogida TIMESTAMPTZ
 );
 
--- 04.2. Productos y cantidades incluidos en cada pedido.
+-- 04.1.1. Validar la coherencia del campus del pedido.
+CREATE OR REPLACE FUNCTION fn_validar_campus_pedido()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    v_id_campus SMALLINT;
+BEGIN
+    -- Obtener el campus al que pertenece el establecimiento.
+    SELECT c.id_campus
+    INTO v_id_campus
+    FROM public.establecimiento e
+    INNER JOIN public.cafeteria c
+        ON c.id_cafeteria = e.id_cafeteria
+    WHERE e.id_establecimiento = NEW.id_establecimiento;
+
+    -- Comprobar que el establecimiento exista.
+    IF NOT FOUND THEN
+        RAISE EXCEPTION
+            'El establecimiento indicado no existe'
+            USING ERRCODE = '23503';
+    END IF;
+
+    -- Comprobar que ambos campus coincidan.
+    IF NEW.id_campus IS DISTINCT FROM v_id_campus THEN
+        RAISE EXCEPTION
+            'El campus del pedido no coincide con el campus del establecimiento'
+            USING ERRCODE = '23514';
+    END IF;
+
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER trg_validar_campus_pedido
+BEFORE INSERT OR UPDATE OF id_campus, id_establecimiento
+ON pedido
+FOR EACH ROW
+EXECUTE FUNCTION fn_validar_campus_pedido();
+
+-- 04.1.2. Proteger los datos de origen del pedido.
+-- El usuario, establecimiento y campus no pueden
+-- modificarse después de registrar el pedido.
+CREATE OR REPLACE FUNCTION fn_proteger_origen_pedido()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    IF NEW.id_usuario IS DISTINCT FROM OLD.id_usuario
+       OR NEW.id_establecimiento IS DISTINCT FROM OLD.id_establecimiento
+       OR NEW.id_campus IS DISTINCT FROM OLD.id_campus
+    THEN
+        RAISE EXCEPTION
+            'No se permite modificar el usuario, establecimiento o campus del pedido'
+            USING ERRCODE = '23514';
+    END IF;
+
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER trg_proteger_origen_pedido
+BEFORE UPDATE OF id_usuario, id_establecimiento, id_campus
+ON pedido
+FOR EACH ROW
+EXECUTE FUNCTION fn_proteger_origen_pedido();
+
+-- 04.2. Productos, cantidades y comentarios incluidos en cada pedido.
+-- El precio unitario conserva el importe registrado al realizar el pedido.
+-- El comentario es opcional y aplica a toda la línea del producto.
 CREATE TABLE detalle_pedido (
-    id_pedido      UUID NOT NULL REFERENCES pedido(id_pedido),
-    id_producto    UUID NOT NULL REFERENCES producto(id_producto),
-    cantidad       INTEGER NOT NULL CHECK (cantidad > 0),
+    id_pedido       UUID NOT NULL REFERENCES pedido(id_pedido),
+    id_producto     UUID NOT NULL REFERENCES producto(id_producto),
+    cantidad        INTEGER NOT NULL CHECK (cantidad > 0),
     precio_unitario NUMERIC(10, 2) NOT NULL CHECK (precio_unitario >= 0),
+    comentario      TEXT,
 
     PRIMARY KEY (id_pedido, id_producto)
 );
+
+-- 04.2.1. Validar que el producto pertenezca al menú
+-- del establecimiento asociado al pedido.
+-- La pertenencia se valida al insertar o cambiar el producto/pedido;
+-- la disponibilidad y el precio vigente se validan al confirmar por la API.
+-- El detalle histórico no depende de que el menú se conserve sin cambios.
+CREATE OR REPLACE FUNCTION fn_validar_producto_pedido()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    v_id_establecimiento UUID;
+BEGIN
+    -- Obtener el establecimiento asociado al pedido.
+    SELECT id_establecimiento
+    INTO v_id_establecimiento
+    FROM public.pedido
+    WHERE id_pedido = NEW.id_pedido;
+
+    -- Comprobar que el pedido exista.
+    IF NOT FOUND THEN
+        RAISE EXCEPTION
+            'El pedido indicado no existe'
+            USING ERRCODE = '23503';
+    END IF;
+
+    -- Comprobar que el producto pertenezca al menú.
+    IF NOT EXISTS (
+        SELECT 1
+        FROM public.menu
+        WHERE id_establecimiento = v_id_establecimiento
+          AND id_producto = NEW.id_producto
+    ) THEN
+        RAISE EXCEPTION
+            'El producto no pertenece al menú del establecimiento'
+            USING ERRCODE = '23514';
+    END IF;
+
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER trg_validar_producto_pedido
+BEFORE INSERT OR UPDATE OF id_pedido, id_producto
+ON detalle_pedido
+FOR EACH ROW
+EXECUTE FUNCTION fn_validar_producto_pedido();
 
 -- 04.3. Registro histórico de estados de cada pedido.
 CREATE TABLE historial_pedido (
@@ -238,6 +458,8 @@ CREATE TABLE historial_pedido (
 -- ============================================================================
 
 -- 05.1. Cargos ficticios derivados de pedidos no recogidos.
+-- La generación y liquidación automática, transiciones de estado e importes
+-- de negocio quedan sujetos a las reglas acordadas y a la transacción de la API.
 CREATE TABLE cargo_pendiente (
     id_cargo       UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     id_pedido      UUID NOT NULL UNIQUE REFERENCES pedido(id_pedido),
@@ -247,6 +469,45 @@ CREATE TABLE cargo_pendiente (
                    CHECK (estado IN ('PENDIENTE', 'LIQUIDADO', 'ANULADO')),
     fecha_creacion TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+-- 05.1.1. Validar que el usuario del cargo pendiente
+-- coincida con el usuario que realizó el pedido.
+CREATE OR REPLACE FUNCTION fn_validar_usuario_cargo()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    v_id_usuario UUID;
+BEGIN
+    -- Obtener el usuario propietario del pedido.
+    SELECT id_usuario
+    INTO v_id_usuario
+    FROM public.pedido
+    WHERE id_pedido = NEW.id_pedido;
+
+    -- Comprobar que el pedido exista.
+    IF NOT FOUND THEN
+        RAISE EXCEPTION
+            'El pedido asociado al cargo no existe'
+            USING ERRCODE = '23503';
+    END IF;
+
+    -- Comprobar que el usuario del cargo sea el propietario.
+    IF NEW.id_usuario IS DISTINCT FROM v_id_usuario THEN
+        RAISE EXCEPTION
+            'El usuario del cargo no coincide con el usuario del pedido'
+            USING ERRCODE = '23514';
+    END IF;
+
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER trg_validar_usuario_cargo
+BEFORE INSERT OR UPDATE OF id_pedido, id_usuario
+ON cargo_pendiente
+FOR EACH ROW
+EXECUTE FUNCTION fn_validar_usuario_cargo();
 
 -- 05.2. Pagos exclusivamente simulados (sin transacciones bancarias).
 -- Un pago pertenece a un pedido O a un cargo pendiente, no a ambos.
@@ -418,6 +679,7 @@ FOR EACH STATEMENT
 EXECUTE FUNCTION fn_proteger_foro();
 
 
+-- La autorización de publicación, respuesta y moderación se valida
 -- en la API usando usuario_rol y usuario_establecimiento. No se autoriza
 -- acceso SQL directo a los usuarios finales. No se usa borrado en cascada.
 
@@ -563,3 +825,27 @@ WHERE connamespace = 'public'::regnamespace
   AND contype IN ('c', 'f', 'p', 'u')
 GROUP BY contype
 ORDER BY contype;
+
+
+-- ============================================================================
+-- 12. VERIFICACIÓN DE FUNCIONES Y TRIGGERS DEL ESQUEMA BASE (Issue #80)
+-- ============================================================================
+SELECT p.proname AS nombre, p.prokind AS tipo
+FROM pg_proc p
+JOIN pg_namespace n ON n.oid = p.pronamespace
+WHERE n.nspname = 'public'
+  AND p.proname LIKE 'fn_%'
+ORDER BY nombre;
+
+SELECT t.tgrelid::regclass AS tabla, t.tgname AS trigger,
+       t.tgenabled AS habilitado
+FROM pg_trigger t
+JOIN pg_class c ON c.oid = t.tgrelid
+JOIN pg_namespace n ON n.oid = c.relnamespace
+WHERE n.nspname = 'public' AND NOT t.tgisinternal
+ORDER BY tabla, trigger;
+
+-- El esquema base contiene 20 tablas, 13 índices personalizados,
+-- 11 funciones de trigger y 12 triggers definidos en este archivo.
+-- Los objetos DAT-06/07/08 se instalan por separado en el orden del encabezado.
+COMMIT;
