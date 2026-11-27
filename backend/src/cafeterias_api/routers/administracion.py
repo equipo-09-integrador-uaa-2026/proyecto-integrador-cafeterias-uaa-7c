@@ -13,10 +13,15 @@ from psycopg.errors import (
     UniqueViolation,
 )
 
-from cafeterias_api.dependencies import crear_servicio_administracion
+from cafeterias_api.dependencies import (
+    crear_servicio_administracion,
+    crear_servicio_estados_pedido,
+)
 from cafeterias_api.domain.excepciones import (
+    PedidoNoEncontrado,
     PermisoDenegado,
     ProductoNoEncontrado,
+    TransicionPedidoInvalida,
 )
 from cafeterias_api.schemas.administracion import (
     MenuActualizarSolicitud,
@@ -24,9 +29,16 @@ from cafeterias_api.schemas.administracion import (
     ProductoCrearSolicitud,
     ProductoEditarSolicitud,
 )
+from cafeterias_api.schemas.pedidos import (
+    EstadoPedidoRespuesta,
+    EstadoPedidoSolicitud,
+)
 from cafeterias_api.security.tokens import obtener_usuario_autenticado
 from cafeterias_api.services.administracion import (
     ServicioAdministracionCatalogo,
+)
+from cafeterias_api.services.estados_pedido import (
+    ServicioEstadosPedido,
 )
 
 router = APIRouter(
@@ -51,6 +63,12 @@ UsuarioDep = Annotated[
     UUID,
     Depends(obtener_usuario_autenticado),
 ]
+
+ServicioEstadosDep = Annotated[
+    ServicioEstadosPedido,
+    Depends(crear_servicio_estados_pedido),
+]
+
 
 T = TypeVar("T")
 
@@ -164,4 +182,51 @@ def actualizar_menu(
 
     return Response(
         status_code=status.HTTP_204_NO_CONTENT
+    )
+
+@router.patch(
+    "/pedidos/{id_pedido}/estado",
+    response_model=EstadoPedidoRespuesta,
+)
+def actualizar_estado_pedido(
+    id_pedido: UUID,
+    solicitud: EstadoPedidoSolicitud,
+    servicio: ServicioEstadosDep,
+    id_usuario: UsuarioDep,
+) -> EstadoPedidoRespuesta:
+    try:
+        pedido = servicio.cambiar_estado(
+            id_usuario=id_usuario,
+            id_pedido=id_pedido,
+            nuevo_estado=solicitud.estado,
+        )
+
+    except PedidoNoEncontrado as error:
+        raise HTTPException(
+            status_code=404,
+            detail="Pedido no encontrado",
+        ) from error
+
+    except PermisoDenegado as error:
+        raise HTTPException(
+            status_code=403,
+            detail="No tiene permiso para gestionar este pedido",
+        ) from error
+
+    except TransicionPedidoInvalida as error:
+        raise HTTPException(
+            status_code=409,
+            detail="Transicion de estado no permitida",
+        ) from error
+
+    except (SerializationFailure, DeadlockDetected) as error:
+        raise HTTPException(
+            status_code=503,
+            detail="Conflicto transaccional temporal",
+            headers={"Retry-After": "1"},
+        ) from error
+
+    return EstadoPedidoRespuesta(
+        id_pedido=pedido.id_pedido,
+        estado=pedido.estado,
     )

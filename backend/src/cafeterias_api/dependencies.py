@@ -16,7 +16,13 @@ from cafeterias_api.repositories.categorias import (
     RepositorioCategoriasPostgres,
 )
 from cafeterias_api.repositories.credenciales import RepositorioCredencialesPostgres
+from cafeterias_api.repositories.estados_pedido import (
+    RepositorioEstadosPedidoPostgres,
+)
 from cafeterias_api.repositories.organizacion import RepositorioOrganizacionEnMemoria
+from cafeterias_api.repositories.pedidos import (
+    RepositorioPedidosPostgres,
+)
 from cafeterias_api.repositories.permisos import (
     RepositorioPermisosPostgres,
 )
@@ -31,7 +37,11 @@ from cafeterias_api.services.administracion import (
 from cafeterias_api.services.autenticacion import ServicioAutenticacion
 from cafeterias_api.services.catalogo import ServicioCatalogo
 from cafeterias_api.services.categorias import ServicioCategorias
+from cafeterias_api.services.estados_pedido import (
+    ServicioEstadosPedido,
+)
 from cafeterias_api.services.organizacion import ServicioOrganizacion
+from cafeterias_api.services.pedidos import ServicioPedidos
 
 
 def _origen_datos() -> tuple[str, str | None]:
@@ -151,4 +161,33 @@ def crear_servicio_categorias() -> ServicioCategorias:
         RepositorioCategoriasEnMemoria(
             categorias_demo
         )
+    )
+
+
+def crear_servicio_pedidos() -> ServicioPedidos:
+    """Construir el servicio transaccional de pedidos."""
+
+    dsn = os.getenv("DATABASE_URL_PEDIDOS")
+
+    if not dsn:
+        raise RuntimeError(
+            "DATABASE_URL_PEDIDOS es obligatoria para registrar pedidos"
+        )
+
+    return ServicioPedidos(
+        RepositorioPedidosPostgres(dsn)
+    )
+
+def crear_servicio_estados_pedido() -> ServicioEstadosPedido:
+    """Utilizar la conexion de escritura administrativa."""
+
+    dsn = os.getenv("DATABASE_URL_WRITE")
+
+    if not dsn:
+        raise RuntimeError(
+            "DATABASE_URL_WRITE es obligatoria para cambiar estados"
+        )
+
+    return ServicioEstadosPedido(
+        RepositorioEstadosPedidoPostgres(dsn)
     )
