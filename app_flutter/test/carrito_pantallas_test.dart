@@ -23,6 +23,7 @@ Future<void> tocar(WidgetTester tester, Finder elemento) async {
 
 Future<void> irAEdificio47(WidgetTester tester) async {
   await tester.pumpWidget(crearApp());
+  await tester.pumpAndSettle();
   await tocar(tester, find.text('Campus Central'));
   await tocar(tester, find.text('Edificio 47'));
 }

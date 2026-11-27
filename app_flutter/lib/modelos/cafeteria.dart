@@ -1,5 +1,5 @@
 class Cafeteria {
-  final int idCafeteria;
+  final String idCafeteria;
   final int idCampus;
   final String nombre;
 
@@ -8,4 +8,12 @@ class Cafeteria {
     required this.idCampus,
     required this.nombre,
   });
+
+  factory Cafeteria.desdeJson(Map<String, dynamic> json) {
+    return Cafeteria(
+      idCafeteria: json['id_cafeteria'].toString(),
+      idCampus: json['id_campus'] as int,
+      nombre: json['nombre'] as String,
+    );
+  }
 }

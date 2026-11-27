@@ -69,8 +69,9 @@ class PantallaPanelResponsable extends StatelessWidget {
                   descripcion:
                       'Preguntas de los clientes de este '
                       'establecimiento.',
-                  preguntas: repositorio.obtenerPreguntasDeEstablecimiento(
-                    establecimiento.idEstablecimiento,
+                  cargarPreguntas: () =>
+                    repositorio.obtenerPreguntasDeEstablecimiento(
+                      establecimiento.idEstablecimiento,
                   ),
                 ),
               ),
