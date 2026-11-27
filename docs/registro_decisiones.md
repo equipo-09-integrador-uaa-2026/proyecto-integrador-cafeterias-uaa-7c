@@ -168,8 +168,6 @@ de nodos, controles de seguridad) se justifica con datos del propio sistema.
 - **Consecuencias / riesgos:** El contrato deberá acordarse con Flutter. La futura conexión PostgreSQL debe conservar integridad y evitar diferencias entre campus, establecimientos y productos. La versión actual es de consulta y no incluye autenticación ni escrituras.
 - **Issue / PR relacionado:** #3; PR pendiente.
 
----
-
 ## Información que todavía requiere acuerdo del equipo
 
 - Mapa real de campus a grupos/nodos; versión final de PostgreSQL y política de replicación/quórum.
@@ -1352,3 +1350,106 @@ Se evitó duplicar laboratorios y crear cuentas permanentes adicionales. Los ind
 **Commit de implementación y documentación:** `dbe1225`.
 
 **Pull Request:** #81 — pendiente de integración a `main`.
+
+## DEC-023 — Política de copia, ubicación y conservación de respaldos
+
+**Fecha:** 27/11/2026  
+**Responsable:** Vanessa Carolina Torres Rojas (@carii-tr)  
+**Materia:** Ingeniería de Datos I  
+**Rúbrica:** DAT-22  
+**Issue:** #82  
+**Estado:** Definida y validada documentalmente.
+
+### Contexto
+
+El proyecto Cafeterías UAA utiliza PostgreSQL como motor relacional y MongoDB como motor complementario para información analítica.
+
+La arquitectura contempla fragmentación horizontal por campus, replicación física asíncrona PostgreSQL y almacenamiento persistente mediante volúmenes Docker.
+
+Sin embargo, la replicación y la persistencia no sustituyen los respaldos independientes, debido a que las modificaciones y eliminaciones accidentales pueden propagarse entre los nodos.
+
+### Alternativas consideradas
+
+1. Respaldos completos.
+2. Respaldos incrementales.
+3. Respaldos diferenciales.
+4. Respaldos lógicos.
+5. Respaldos físicos.
+
+### Decisión
+
+Se seleccionan respaldos lógicos completos para PostgreSQL y MongoDB.
+
+| Característica | Política seleccionada |
+|---|---|
+| PostgreSQL | pg_dump en formato personalizado y pg_dumpall --globals-only |
+| MongoDB | mongodump mediante archivos comprimidos |
+| Frecuencia | Diaria y antes de cambios importantes |
+| Ubicación principal | Directorio dedicado fuera del repositorio Git y de los volúmenes originales |
+| Ubicación secundaria | Almacenamiento externo protegido |
+| Estrategia | 3-2-1 como objetivo |
+| Conservación diaria | 7 días |
+| Conservación semanal | 4 semanas |
+| Conservación mensual | 3 meses |
+| Integridad | SHA-256 y verificación del resultado de generación |
+| Seguridad | Cifrado y acceso restringido |
+| RPO objetivo | 24 horas |
+| RTO objetivo | 2 horas |
+
+### Justificación
+
+Los respaldos lógicos completos representan una alternativa adecuada para el alcance universitario y el volumen actual de información.
+
+Esta estrategia permite reducir la complejidad de administración y recuperación frente a mecanismos incrementales o físicos.
+
+La conservación por categorías permite disponer de copias recientes e históricas sin almacenar indefinidamente todos los respaldos diarios.
+
+La separación de las copias respecto de los datos originales reduce el riesgo de pérdida simultánea.
+
+### Consideraciones de arquitectura
+
+- Se considerarán los fragmentos correspondientes a los tres campus y los datos de referencia del nodo central.
+- Se seleccionará una fuente de respaldo válida por conjunto de datos.
+- No será necesario respaldar redundantemente todas las réplicas.
+- Se deberán coordinar las escrituras cuando sea necesario para obtener copias consistentes.
+- Se protegerán los roles, metadatos y configuraciones requeridas para la recuperación.
+- La replicación y los respaldos se consideran mecanismos complementarios.
+
+### Consecuencias
+
+- Se deberá disponer de almacenamiento independiente para las copias.
+- Se deberán proteger los respaldos contra accesos no autorizados.
+- Se deberá establecer un procedimiento de eliminación de copias vencidas.
+- Se deberán verificar la integridad y disponibilidad de los respaldos.
+- Se deberán realizar pruebas posteriores de restauración.
+- La política podrá ajustarse conforme aumente el volumen de información.
+
+### Validación
+
+Se realizaron tres validaciones documentales:
+
+- V01: cobertura de PostgreSQL, MongoDB y arquitectura distribuida.
+- V02: consistencia de frecuencia, ubicación, conservación y objetivos de recuperación.
+- V03: seguridad, protección de credenciales e integridad.
+
+Las tres validaciones cumplen documentalmente con el alcance definido.
+
+### Limitaciones
+
+La decisión corresponde al diseño de la política de respaldos.
+
+No se ejecutaron respaldos, restauraciones ni procesos automatizados durante DAT-22.
+
+La estrategia 3-2-1 y los valores RPO y RTO constituyen objetivos que deberán comprobarse durante la implementación posterior.
+
+### Trazabilidad
+
+- Issue: #82 — DAT-22.
+- Rama: `docs/dat22-politica-respaldos`.
+- Documento técnico: `docs/ingenieria/politica_respaldos_dat22.md`.
+- Bitácora IA: `docs/bitacora_ia.md`.
+
+**Commit de implementación y documentación:** pendiente.
+
+**Pull Request:** pendiente.
+
