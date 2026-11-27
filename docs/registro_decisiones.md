@@ -1452,3 +1452,139 @@ La estrategia 3-2-1 y los valores RPO y RTO constituyen objetivos que deberán c
 **Commit de documentación:** `bce0a74`.
 
 **Pull Request:** #83.
+
+## DEC-024 — Consolidación del esquema relacional PostgreSQL y reglas de integridad
+
+**Fecha:** 27/11/2026
+
+**Responsable:** Vanessa Carolina Torres Rojas (@carii-tr)
+
+**Materia:** Ingeniería de Datos I
+
+**Issue:** #80
+
+**Estado:** Implementada y validada localmente; pendiente de revisión e integración mediante el PR #90.
+
+### Contexto
+
+El esquema relacional inicial de PostgreSQL, desarrollado en el Issue #16, estaba compuesto por 18 tablas y ocho índices personalizados.
+
+Durante el desarrollo de Python y Flutter se identificaron necesidades adicionales relacionadas con los foros, comentarios de productos en pedidos, reglas de negocio y coherencia de los datos.
+
+También se identificaron validaciones pendientes que no podían garantizarse exclusivamente mediante claves primarias, claves foráneas y restricciones CHECK.
+
+### Alternativas consideradas
+
+1. Conservar el esquema inicial y realizar las validaciones exclusivamente desde la API.
+2. Reconstruir completamente la base de datos, eliminando los objetos existentes.
+3. Consolidar el esquema relacional mediante restricciones, funciones y triggers, proporcionando scripts independientes para instalaciones nuevas y migraciones.
+
+### Decisión
+
+Se seleccionó la alternativa 3.
+
+Se actualizó el esquema relacional de PostgreSQL conservando las entidades principales, sus identificadores y relaciones, e incorporando los cambios necesarios para las funcionalidades del proyecto.
+
+### Cambios implementados
+
+- Sustitución de la tabla faq por foro, pregunta y respuesta.
+- Consolidación de 20 tablas relacionales.
+- Incorporación de comentario opcional de tipo TEXT en detalle_pedido.
+- Límite de tres administradores por establecimiento.
+- Validación de coherencia entre el campus del pedido y el establecimiento.
+- Validación de pertenencia de los productos al menú correspondiente.
+- Validación de coherencia entre el usuario del cargo pendiente y el propietario del pedido.
+- Protección del usuario, campus y establecimiento originales del pedido.
+- Protección de cambios de ubicación de cafeterías y establecimientos.
+- Creación automática de un foro por establecimiento.
+- Conservación de un único foro general.
+- Validación del ámbito de las preguntas y protección de los foros.
+- Incorporación de cinco índices personalizados para preguntas y respuestas.
+- Conservación de los mecanismos de cálculo automático del total correspondientes a DAT-06, DAT-07 y DAT-08.
+
+### Justificación
+
+La incorporación de controles de integridad directamente en PostgreSQL permite rechazar determinadas operaciones inconsistentes, independientemente del cliente que origine la operación.
+
+Se conserva id_campus en pedido por su utilidad como referencia para la distribución lógica por campus, controlando su coherencia con el establecimiento.
+
+Se conserva id_usuario en cargo_pendiente para facilitar la identificación del usuario asociado al adeudo, verificando su correspondencia con el pedido.
+
+La columna comentario permite almacenar instrucciones opcionales asociadas a cada línea del pedido.
+
+La separación de los foros en tres entidades permite representar preguntas y respuestas de usuarios registrados sin utilizar la estructura anterior de preguntas frecuentes.
+
+### Estrategia de instalación
+
+Se definieron dos mecanismos:
+
+- crear_bd.sql: instalación del esquema en una base de datos nueva y vacía.
+- actualizar_esquema.sql: migración controlada del esquema anterior, conservando los registros existentes.
+
+Los objetos correspondientes a DAT-07, DAT-06 y DAT-08 se mantienen en archivos independientes y se instalan respetando sus dependencias.
+
+### Validación y resultados
+
+Las pruebas se realizaron en PostgreSQL 18 mediante pgAdmin.
+
+| Elemento | Resultado |
+|---|---:|
+| Tablas relacionales | 20 |
+| Índices personalizados | 13 |
+| Funciones | 13 |
+| Procedimientos | 1 |
+| Triggers | 13 |
+| Campus iniciales | 3 |
+| Roles iniciales | 3 |
+| Foro general inicial | 1 |
+| Pruebas en la base migrada | 10/10 |
+| Pruebas en la base reconstruida | 10/10 |
+
+Se comprobaron las dos modalidades de instalación mediante las bases cafeterias_uaa_dev y cafeterias_uaa_prueba_issue80.
+
+Las pruebas utilizaron datos ficticios y fueron revertidas mediante ROLLBACK.
+
+Se verificó adicionalmente que los 13 índices personalizados aparecen como válidos y disponibles en los catálogos de PostgreSQL.
+
+### Consecuencias y limitaciones
+
+- La API deberá respetar las restricciones implementadas y manejar las excepciones correspondientes.
+- Los pagos continúan siendo exclusivamente simulados.
+- La autorización de usuarios, administradores y respuestas de foros deberá aplicarse desde la API y mediante los permisos correspondientes.
+- Se conserva id_campus_origen como atributo opcional de usuario por compatibilidad con el esquema existente. Su discrepancia con DEC-002 queda pendiente de revisión.
+- Los controles sobre cambios de ubicación deberán revisarse con el equipo.
+- No se declara un cumplimiento absoluto de tercera forma normal.
+- No se automatiza todavía la generación de cargos pendientes ni todas las transiciones de estados de pedidos.
+- Las pruebas funcionales locales no sustituyen las pruebas de concurrencia.
+- Queda pendiente evaluar los planes de ejecución de los cinco índices nuevos mediante EXPLAIN ANALYZE.
+- La integración efectiva con Python, Flutter y los nodos distribuidos deberá comprobarse posteriormente.
+
+### Trazabilidad
+
+**Issue:** #80.
+
+**Rama:** feature/postgresql-foros.
+
+**Implementación:**
+
+- database/postgresql/crear_bd.sql
+- database/postgresql/actualizar_esquema.sql
+- database/postgresql/pruebas_esquema_actualizado.sql
+
+**Documentación:**
+
+- docs/ingenieria/modelo_relacional.md
+- docs/ingenieria/normalizacion.md
+- docs/ingenieria/integridad_postgresql.md
+- docs/ingenieria/indices_postgresql.md
+- docs/ingenieria/reconstruccion_postgresql.md
+- docs/ingenieria/compatibilidad_esquema_postgresql.md
+- docs/ingenieria/diagramas/modelo_relacional_cafeterias_uaa.svg
+
+**Evidencias:** docs/ingenieria/evidencias_ingenieria/issue_80/ — nueve capturas PNG publicadas.
+
+**Bitácora IA:** docs/bitacora_ia.md.
+
+**Commit de implementación y documentación:** c9b2c57.
+
+**Pull Request:** #90 — pendiente de integración a main.
