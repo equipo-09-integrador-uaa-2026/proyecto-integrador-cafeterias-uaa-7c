@@ -21,6 +21,8 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(crearFormulario());
+    
+    await tester.pumpAndSettle();
 
     await guardar(tester);
 
@@ -32,6 +34,8 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(crearFormulario());
+
+    await tester.pumpAndSettle();
 
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Nombre *'),
@@ -48,6 +52,8 @@ void main() {
 
   testWidgets('Acepta datos válidos', (tester) async {
     await tester.pumpWidget(crearFormulario());
+
+    await tester.pumpAndSettle();
 
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Nombre *'),

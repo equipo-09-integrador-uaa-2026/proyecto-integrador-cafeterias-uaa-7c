@@ -127,6 +127,12 @@ class _PantallaDetalleProductoState extends State<PantallaDetalleProducto> {
             Text(producto.descripcion),
             const SizedBox(height: 16),
           ],
+          if (producto.alergenos.isNotEmpty) ...[
+            Text('Alérgenos', style: textos.titleMedium),
+            const SizedBox(height: 4),
+            Text(producto.alergenos),
+            const SizedBox(height: 16),
+          ],
           Text('Ingredientes', style: textos.titleMedium),
           const SizedBox(height: 4),
           if (producto.ingredientes.isEmpty)

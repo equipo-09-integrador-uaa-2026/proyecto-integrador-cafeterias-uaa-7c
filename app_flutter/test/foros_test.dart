@@ -26,6 +26,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(crearApp());
+    await tester.pumpAndSettle();
     await tocar(tester, find.byTooltip('Foro general'));
 
     expect(find.text('¿Puedo pagar con tarjeta?'), findsOneWidget);
@@ -36,6 +37,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(crearApp());
+    await tester.pumpAndSettle();
     await tocar(tester, find.text('Campus Central'));
     await tocar(tester, find.text('Edificio 47'));
     await tocar(tester, find.text('Antojitos'));

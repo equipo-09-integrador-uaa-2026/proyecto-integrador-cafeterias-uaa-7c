@@ -5,15 +5,20 @@ import '../modelos/pregunta.dart';
 import '../modelos/producto.dart';
 
 abstract class CatalogoRepositorio {
-  List<Campus> obtenerCampus();
+  Future<List<Campus>> obtenerCampus();
 
-  List<Cafeteria> obtenerCafeterias(int idCampus);
+  Future<List<Cafeteria>> obtenerCafeterias(int idCampus);
 
-  List<Establecimiento> obtenerEstablecimientos(int idCafeteria);
+  Future<List<Establecimiento>> obtenerEstablecimientos(String idCafeteria);
 
-  List<Producto> obtenerProductos(int idEstablecimiento);
+  Future<List<Producto>> obtenerProductos({
+    required int idCampus,
+    required String idEstablecimiento,
+  });
 
-  List<Pregunta> obtenerPreguntasGlobales();
+  Future<List<Pregunta>> obtenerPreguntasGlobales();
 
-  List<Pregunta> obtenerPreguntasDeEstablecimiento(int idEstablecimiento);
+  Future<List<Pregunta>> obtenerPreguntasDeEstablecimiento(
+    String idEstablecimiento,
+  );
 }
