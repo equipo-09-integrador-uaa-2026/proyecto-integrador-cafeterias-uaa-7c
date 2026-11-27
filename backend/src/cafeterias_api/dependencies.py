@@ -5,11 +5,16 @@ from uuid import UUID
 
 from fastapi import Depends
 
+from cafeterias_api.domain.categorias import Categoria
 from cafeterias_api.domain.models import Alimento, Cafeteria, Campus, Establecimiento
 from cafeterias_api.repositories.administracion import (
     RepositorioAdministracionPostgres,
 )
 from cafeterias_api.repositories.alimentos import RepositorioAlimentosEnMemoria
+from cafeterias_api.repositories.categorias import (
+    RepositorioCategoriasEnMemoria,
+    RepositorioCategoriasPostgres,
+)
 from cafeterias_api.repositories.credenciales import RepositorioCredencialesPostgres
 from cafeterias_api.repositories.organizacion import RepositorioOrganizacionEnMemoria
 from cafeterias_api.repositories.permisos import (
@@ -25,6 +30,7 @@ from cafeterias_api.services.administracion import (
 )
 from cafeterias_api.services.autenticacion import ServicioAutenticacion
 from cafeterias_api.services.catalogo import ServicioCatalogo
+from cafeterias_api.services.categorias import ServicioCategorias
 from cafeterias_api.services.organizacion import ServicioOrganizacion
 
 
@@ -117,4 +123,32 @@ def crear_servicio_administracion(
     return ServicioAdministracionCatalogo(
         repositorio,
         permisos,
+    )
+
+
+def crear_servicio_categorias() -> ServicioCategorias:
+    """Seleccionar categorias demo o PostgreSQL."""
+
+    origen, dsn = _origen_datos()
+
+    if origen == "postgres":
+        assert dsn is not None
+
+        return ServicioCategorias(
+            RepositorioCategoriasPostgres(dsn)
+        )
+
+    categorias_demo = [
+        Categoria(
+            id_categoria=UUID(
+                "40000000-0000-4000-8000-000000000101"
+            ),
+            nombre="Categoria DEMO",
+        )
+    ]
+
+    return ServicioCategorias(
+        RepositorioCategoriasEnMemoria(
+            categorias_demo
+        )
     )
