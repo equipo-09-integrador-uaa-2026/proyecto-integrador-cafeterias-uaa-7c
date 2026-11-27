@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../modelos/cafeteria.dart';
 import '../modelos/campus.dart';
 import '../repositorios/catalogo_repositorio.dart';
+import '../widgets/carga_asincrona.dart';
 import '../widgets/tarjeta_opcion.dart';
 import 'pantalla_establecimientos.dart';
 
@@ -17,36 +19,37 @@ class PantallaCafeterias extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cafeterias = repositorio.obtenerCafeterias(campus.idCampus);
-
     return Scaffold(
       appBar: AppBar(title: Text('Campus ${campus.nombre}')),
-      body: cafeterias.isEmpty
-          ? const Center(child: Text('No hay cafeterías registradas.'))
-          : ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                Text(
-                  'Elige una cafetería',
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-                const SizedBox(height: 12),
-                for (final cafeteria in cafeterias)
-                  TarjetaOpcion(
-                    icono: Icons.local_cafe,
-                    titulo: cafeteria.nombre,
-                    alTocar: () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => PantallaEstablecimientos(
-                          repositorio: repositorio,
-                          campus: campus,
-                          cafeteria: cafeteria,
+      body: CargaAsincrona<List<Cafeteria>>(
+        cargar: () => repositorio.obtenerCafeterias(campus.idCampus),
+        construir: (context, cafeterias) => cafeterias.isEmpty
+            ? const Center(child: Text('No hay cafeterías registradas.'))
+            : ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  Text(
+                    'Elige una cafetería',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                  const SizedBox(height: 12),
+                  for (final cafeteria in cafeterias)
+                    TarjetaOpcion(
+                      icono: Icons.local_cafe,
+                      titulo: cafeteria.nombre,
+                      alTocar: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => PantallaEstablecimientos(
+                            repositorio: repositorio,
+                            campus: campus,
+                            cafeteria: cafeteria,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-              ],
-            ),
+                ],
+              ),
+      ),
     );
   }
 }

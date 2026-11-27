@@ -15,6 +15,7 @@ void main() {
     await tester.pumpWidget(
       envolver(const EtiquetaDisponibilidad(disponible: true)),
     );
+    await tester.pumpAndSettle();
 
     expect(find.text('Disponible'), findsOneWidget);
   });
@@ -23,6 +24,7 @@ void main() {
     await tester.pumpWidget(
       envolver(const EtiquetaDisponibilidad(disponible: false)),
     );
+    await tester.pumpAndSettle();
 
     expect(find.text('No disponible'), findsOneWidget);
   });
@@ -38,6 +40,7 @@ void main() {
         ),
       ),
     );
+    await tester.pumpAndSettle();
 
     expect(find.text('Molletes'), findsOneWidget);
     expect(find.text('\$35.00'), findsOneWidget);
@@ -59,6 +62,7 @@ void main() {
         ),
       ),
     );
+    await tester.pumpAndSettle();
 
     expect(find.text('Cafetería central'), findsOneWidget);
     expect(find.text('Edificio 1'), findsOneWidget);
@@ -80,6 +84,7 @@ void main() {
         ),
       ),
     );
+    await tester.pumpAndSettle();
 
     await tester.tap(find.byIcon(Icons.add));
     expect(nuevaCantidad, 2);
@@ -96,6 +101,7 @@ void main() {
         ),
       ),
     );
+    await tester.pumpAndSettle();
 
     await tester.tap(find.byIcon(Icons.remove));
     expect(nuevaCantidad, isNull);

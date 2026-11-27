@@ -18,6 +18,7 @@ Widget crearApp() {
 
 Future<void> irAlMenuDeAntojitos(WidgetTester tester) async {
   await tester.pumpWidget(crearApp());
+  await tester.pumpAndSettle();
   await tester.tap(find.text('Campus Central'));
   await tester.pumpAndSettle();
   await tester.tap(find.text('Edificio 47'));
@@ -29,16 +30,18 @@ Future<void> irAlMenuDeAntojitos(WidgetTester tester) async {
 void main() {
   testWidgets('La pantalla de inicio muestra los tres campus', (tester) async {
     await tester.pumpWidget(crearApp());
+    await tester.pumpAndSettle();
 
     expect(find.text('Campus Central'), findsOneWidget);
     expect(find.text('Campus Sur'), findsOneWidget);
-    expect(find.text('Campus Posta'), findsOneWidget);
+    expect(find.text('Campus Posta Zootécnica'), findsOneWidget);
   });
 
   testWidgets('Al elegir un campus se ven sus cafeterías y se puede regresar', (
     tester,
   ) async {
     await tester.pumpWidget(crearApp());
+    await tester.pumpAndSettle();
 
     await tester.tap(find.text('Campus Central'));
     await tester.pumpAndSettle();
@@ -56,6 +59,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(crearApp());
+    await tester.pumpAndSettle();
 
     await tester.tap(find.text('Campus Central'));
     await tester.pumpAndSettle();
@@ -88,6 +92,13 @@ void main() {
     await tester.tap(find.text('Molletes'));
     await tester.pumpAndSettle();
 
+        await tester.scrollUntilVisible(
+      find.text('• Pan bolillo'),
+      100,
+      scrollable: find.byType(Scrollable).last,
+    );
+
+    expect(find.text('Alérgenos'), findsOneWidget);
     expect(find.text('Ingredientes'), findsOneWidget);
     expect(find.text('• Pan bolillo'), findsOneWidget);
 

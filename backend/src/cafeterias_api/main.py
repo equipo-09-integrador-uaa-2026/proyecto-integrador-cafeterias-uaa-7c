@@ -4,10 +4,12 @@ from fastapi import FastAPI
 from cafeterias_api.routers import (
     administracion,
     autenticacion,
+    categorias,
     health,
     organizacion,
     productos,
 )
+from cafeterias_api.security.cors import configurar_cors
 
 app = FastAPI(
     title="API Cafeterías UAA",
@@ -15,8 +17,11 @@ app = FastAPI(
     version="0.1.0",
 )
 
+configurar_cors(app)
+
 app.include_router(health.router)
 app.include_router(organizacion.router)
 app.include_router(productos.router)
 app.include_router(autenticacion.router)
 app.include_router(administracion.router)
+app.include_router(categorias.router)

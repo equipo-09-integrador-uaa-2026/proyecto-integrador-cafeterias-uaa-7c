@@ -7,7 +7,7 @@ class Respuesta {
 
 class Pregunta {
   final int idPregunta;
-  final int? idEstablecimiento;
+  final String? idEstablecimiento;
   final String autor;
   final String texto;
   final List<Respuesta> respuestas;
