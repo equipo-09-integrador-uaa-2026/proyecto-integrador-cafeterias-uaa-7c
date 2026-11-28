@@ -141,7 +141,11 @@ class RepositorioPedidosPostgres:
         """
 
         consulta_detalles = """
-            SELECT id_producto, cantidad, precio_unitario
+            SELECT
+                id_producto,
+                cantidad,
+                precio_unitario,
+                comentario
             FROM detalle_pedido
             WHERE id_pedido = %s
             ORDER BY id_producto
@@ -189,6 +193,7 @@ class RepositorioPedidosPostgres:
                 id_producto=fila["id_producto"],
                 cantidad=fila["cantidad"],
                 precio_unitario=fila["precio_unitario"],
+                comentario=fila["comentario"],
             )
             for fila in filas_detalle
         )
@@ -319,18 +324,25 @@ class RepositorioPedidosPostgres:
                         id_pedido,
                         id_producto,
                         cantidad,
-                        precio_unitario
+                        precio_unitario,
+                        comentario
                     )
-                    SELECT %s, m.id_producto, %s, m.precio
+                    SELECT
+                        %s,
+                        m.id_producto,
+                        %s,
+                        m.precio,
+                        %s
                     FROM menu AS m
                     WHERE m.id_establecimiento = %s
-                      AND m.id_producto = %s
-                      AND m.disponible = TRUE
+                    AND m.id_producto = %s
+                    AND m.disponible = TRUE
                     RETURNING id_producto
                     """,
                     (
                         id_pedido,
                         producto.cantidad,
+                        producto.comentario,
                         id_establecimiento,
                         producto.id_producto,
                     ),

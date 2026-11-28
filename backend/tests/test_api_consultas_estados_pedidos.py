@@ -145,6 +145,7 @@ def test_consultar_detalle_propio(entorno) -> None:
     assert datos["productos"][0]["cantidad"] == 2
     assert datos["productos"][0]["subtotal_centavos"] == 7100
     assert datos["historial"][0]["estado"] == "PENDIENTE"
+    assert datos["productos"][0]["comentario"] is None
 
     repositorio.obtener_propio.assert_called_once_with(
         USUARIO,
@@ -272,3 +273,34 @@ def test_openapi_incluye_nuevas_rutas(entorno) -> None:
     assert "/api/v1/pedidos/mios" in rutas
     assert "/api/v1/pedidos/{id_pedido}" in rutas
     assert "/api/v1/admin/pedidos/{id_pedido}/estado" in rutas
+
+def test_detalle_devuelve_comentario(
+    entorno,
+) -> None:
+    cliente, repositorio, _ = entorno
+
+    pedido = repositorio.obtener_propio.return_value
+
+    repositorio.obtener_propio.return_value = PedidoCompleto(
+        resumen=pedido.resumen,
+        productos=(
+            DetalleProductoPedido(
+                id_producto=PRODUCTO,
+                cantidad=2,
+                precio_unitario=Decimal("35.50"),
+                comentario="Sin cebolla",
+            ),
+        ),
+        historial=pedido.historial,
+    )
+
+    respuesta = cliente.get(
+        f"/api/v1/pedidos/{PEDIDO}",
+        headers=cabeceras(),
+    )
+
+    assert respuesta.status_code == 200
+    assert (
+        respuesta.json()["productos"][0]["comentario"]
+        == "Sin cebolla"
+    )

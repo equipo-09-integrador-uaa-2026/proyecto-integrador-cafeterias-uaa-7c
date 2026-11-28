@@ -84,6 +84,7 @@ def convertir_pedido_completo(
                     * producto.cantidad
                     * 100
                 ),
+                comentario=producto.comentario,
             )
             for producto in pedido.productos
         ],
@@ -159,6 +160,7 @@ def registrar_pedido(
         LineaPedido(
             id_producto=item.id_producto,
             cantidad=item.cantidad,
+            comentario=item.comentario,
         )
         for item in solicitud.productos
     )

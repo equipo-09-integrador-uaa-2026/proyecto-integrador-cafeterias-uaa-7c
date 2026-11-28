@@ -11,7 +11,7 @@ from uuid import UUID
 class LineaPedido:
     id_producto: UUID
     cantidad: int
-
+    comentario: str | None = None
 
 @dataclass(frozen=True, slots=True)
 class PedidoRegistrado:
@@ -36,6 +36,7 @@ class DetalleProductoPedido:
     id_producto: UUID
     cantidad: int
     precio_unitario: Decimal
+    comentario: str | None = None
 
 
 @dataclass(frozen=True, slots=True)

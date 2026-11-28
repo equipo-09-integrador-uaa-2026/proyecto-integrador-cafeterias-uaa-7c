@@ -235,3 +235,64 @@ def test_ruta_documentada_en_openapi(entorno) -> None:
 
     assert respuesta.status_code == 200
     assert "/api/v1/pedidos" in respuesta.json()["paths"]
+
+@pytest.mark.parametrize(
+    ("comentario", "esperado"),
+    [
+        ("Sin cebolla", "Sin cebolla"),
+        ("  Sin cebolla  ", "Sin cebolla"),
+        ("   ", None),
+        (None, None),
+    ],
+)
+def test_registrar_comentario_opcional(
+    entorno,
+    comentario,
+    esperado,
+) -> None:
+    cliente, repositorio = entorno
+
+    datos = solicitud()
+    datos["productos"][0]["comentario"] = comentario
+
+    respuesta = cliente.post(
+        "/api/v1/pedidos",
+        json=datos,
+        headers=cabeceras(),
+    )
+
+    assert respuesta.status_code == 201
+
+    producto = (
+        repositorio.registrar.call_args
+        .kwargs["productos"][0]
+    )
+
+    assert producto.comentario == esperado
+
+
+@pytest.mark.parametrize(
+    "comentario",
+    [
+        "x" * 501,
+        123,
+        "\x00",
+    ],
+)
+def test_rechazar_comentario_invalido(
+    entorno,
+    comentario,
+) -> None:
+    cliente, repositorio = entorno
+
+    datos = solicitud()
+    datos["productos"][0]["comentario"] = comentario
+
+    respuesta = cliente.post(
+        "/api/v1/pedidos",
+        json=datos,
+        headers=cabeceras(),
+    )
+
+    assert respuesta.status_code == 422
+    repositorio.registrar.assert_not_called()
