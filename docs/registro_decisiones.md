@@ -1588,3 +1588,278 @@ Se verificó adicionalmente que los 13 índices personalizados aparecen como vá
 **Commit de implementación y documentación:** c9b2c57.
 
 **Pull Request:** #90 — pendiente de integración a main.
+
+## DEC-025 — Restauración independiente y verificación funcional de respaldos
+
+**Fecha:** 27/11/2026
+
+**Responsable:** Vanessa Carolina Torres Rojas (@carii-tr)
+
+**Materia:** Ingeniería de Datos I
+
+**Rúbrica:** DAT-23
+
+**Issue:** #92
+
+**Estado:** Implementada y validada localmente; PR #96 pendiente de integración.
+
+### Contexto
+
+En DAT-22, Issue #82 y DEC-023, se definió una política de respaldos lógicos completos para PostgreSQL y MongoDB.
+
+DAT-23 requiere recuperar información desde un respaldo y verificar su integridad funcional mediante pruebas reproducibles.
+
+### Alternativas consideradas
+
+1. Eliminar las bases originales y restaurarlas desde un respaldo.
+2. Restaurar los respaldos en bases independientes utilizando la infraestructura existente.
+3. Crear infraestructura adicional dedicada exclusivamente a recuperación.
+
+### Decisión
+
+Se seleccionó la alternativa 2.
+
+Se reutilizó PostgreSQL 18 local y el contenedor MongoDB existente del componente analítico de Python.
+
+Los respaldos se restauraron en bases independientes, evitando eliminar o sobrescribir los datos originales.
+
+### Implementación
+
+PostgreSQL:
+
+- Origen: cafeterias_uaa_dev.
+- Destino: cafeterias_uaa_recovery_dat23.
+- Respaldo en formato Custom mediante pgAdmin.
+- Restauración mediante pg_restore desde pgAdmin.
+- Comparación de objetos, registros y huellas de contenido.
+- Reutilización de las pruebas funcionales del Issue #80.
+
+MongoDB:
+
+- Origen: cafeterias_uaa_prueba_dat23.
+- Destino: cafeterias_uaa_recovery_dat23.
+- Generación de 100 documentos sintéticos.
+- Respaldo comprimido mediante mongodump.
+- Restauración mediante mongorestore y reasignación de namespace.
+- Comparación de documentos, índices, huellas y agregaciones.
+
+Los archivos de respaldo se conservaron fuera del repositorio Git.
+
+### Justificación
+
+La restauración independiente permite verificar la recuperación sin interrumpir las bases utilizadas por las aplicaciones ni provocar pérdidas de información.
+
+Se reutilizaron recursos y pruebas anteriores para reducir la duplicación de infraestructura y actividades.
+
+### Resultados PostgreSQL
+
+| Elemento | Resultado |
+|---|---:|
+| Tablas | 20 |
+| Restricciones | 162 |
+| Índices personalizados | 13 |
+| Funciones | 13 |
+| Procedimientos | 1 |
+| Triggers | 13 |
+| Registros recuperados | 7 |
+| Pruebas funcionales | 10/10 |
+
+Se calculó la huella SHA-256 del archivo de respaldo.
+
+Las huellas MD5 visibles coincidieron entre ambas bases, aunque no se corroboraron los 32 caracteres completos.
+
+### Resultados MongoDB
+
+| Elemento | Resultado |
+|---|---:|
+| Documentos restaurados | 100 |
+| Documentos fallidos | 0 |
+| Índices recuperados | 3 |
+| Tiempo de restauración | 1 segundo |
+| Código de salida | 0 |
+
+Se verificó la coincidencia de las huellas MD5 de los datos y SHA-256 del respaldo entre Windows y Docker.
+
+Las agregaciones por campus conservaron los mismos resultados, con 100 eventos y un importe acumulado de 4250.
+
+### Consecuencias y limitaciones
+
+- Se conservan las bases originales y las configuraciones de las aplicaciones.
+- No se implementaron respaldos programados.
+- No se simularon pérdidas destructivas de información.
+- No se verificó la recuperación integral de roles globales ni de todos los nodos distribuidos.
+- No se acredita el cumplimiento integral de los objetivos RPO y RTO en producción.
+- El tiempo exacto de restauración PostgreSQL no quedó registrado.
+- Los scripts consolidados reproducen comandos utilizados manualmente, pero no fueron ejecutados de manera independiente.
+
+### Trazabilidad
+
+**Issue:** #92 — DAT-23.
+
+**Antecedente:** Issue #82 — DAT-22, DEC-023.
+
+**Rama:** feature/dat23-pruebas-restauracion.
+
+**Implementación:**
+
+- database/postgresql/respaldos_dat23/
+- database/mongodb/respaldos_dat23/
+
+**Documentación:** docs/ingenieria/acta_restauracion_dat23.md.
+
+**Evidencias:** docs/ingenieria/evidencias_ingenieria/issue_92/ — 18 capturas PNG.
+
+**Bitácora IA:** docs/bitacora_ia.md.
+
+**Commit de implementación:** 3f0449f.
+
+**Pull Request:** #96.
+
+## DEC-026 — Separación de cuentas y aplicación del mínimo privilegio
+
+**Fecha:** 27/11/2026
+
+**Responsable:** Vanessa Carolina Torres Rojas (@carii-tr)
+
+**Materia:** Ingeniería de Datos I
+
+**Rúbrica:** DAT-24
+
+**Issue:** #97
+
+**Estado:** Implementada y validada localmente; PR #98 pendiente de integración.
+
+### Contexto
+
+El proyecto requiere separar las cuentas administrativas, las cuentas utilizadas por la API y las cuentas destinadas a lectura y analítica.
+
+El componente Python ya disponía de una definición de cuentas y scripts de permisos para PostgreSQL, además de una cuenta de servicio MongoDB.
+
+Durante el inventario inicial de PostgreSQL local se identificó únicamente la cuenta administrativa postgres entre los roles no predefinidos.
+
+En MongoDB se identificaron una cuenta administrativa y una cuenta de servicio con acceso de lectura y escritura.
+
+### Alternativas consideradas
+
+1. Utilizar una cuenta administrativa para todas las operaciones.
+2. Utilizar una única cuenta de servicio con permisos generales.
+3. Separar las cuentas por responsabilidad y otorgar únicamente los privilegios necesarios.
+
+### Decisión
+
+Se seleccionó la alternativa 3.
+
+Se conservaron los nombres y responsabilidades definidos por Python, reutilizando los scripts existentes y complementando los permisos de lectura y analítica.
+
+Se mantuvo la distinción entre los roles funcionales de la aplicación y los roles propios de los motores de base de datos.
+
+### Implementación PostgreSQL
+
+| Cuenta | Responsabilidad |
+|---|---|
+| postgres | Administración del motor |
+| cafeterias_api | Lectura del catálogo |
+| cafeterias_auth | Autenticación y consulta de perfiles |
+| cafeterias_pedidos | Registro y consulta de pedidos |
+| cafeterias_writer | Administración del catálogo y cambios de estado |
+| cafeterias_analitica | Consulta de vistas analíticas |
+
+Las cinco cuentas nuevas se crearon sin los atributos SUPERUSER, CREATEDB, CREATEROLE, REPLICATION y BYPASSRLS.
+
+Se aplicaron permisos específicos mediante GRANT y REVOKE, incluyendo restricciones por tabla y columna.
+
+Se reutilizaron los siguientes scripts existentes:
+
+- database/postgresql/seguridad/permisos_perfil_usuario.sql
+- database/postgresql/seguridad/permisos_pedidos.sql
+- database/postgresql/seguridad/permisos_estados_pedido.sql
+
+Se crearon las vistas:
+
+- analitica.resumen_pedidos_campus
+- analitica.resumen_catalogo
+
+Estas vistas permiten consultar estadísticas sin conceder acceso directo a los datos personales de los usuarios.
+
+Se revocaron privilegios públicos sobre tablas, secuencias y ejecución de rutinas existentes en el esquema public, además del permiso CREATE sobre dicho esquema.
+
+### Implementación MongoDB
+
+Se reutilizó el contenedor cafeterias-analitica-mongodb-1.
+
+| Cuenta | Rol | Alcance |
+|---|---|---|
+| mongo_root_local | root | Administración global |
+| cafeterias_analitica | readWrite | cafeterias_uaa_analitica |
+| cafeterias_mongo_lector | read | cafeterias_uaa_analitica |
+
+Se conservaron las cuentas existentes y se creó únicamente una cuenta lectora.
+
+La contraseña de la nueva cuenta se estableció mediante passwordPrompt(), evitando incorporarla al código fuente.
+
+### Justificación
+
+La separación de responsabilidades reduce la exposición de información sensible y limita las operaciones disponibles para cada componente.
+
+La reutilización de cuentas y scripts existentes evita duplicar configuraciones y facilita la futura integración con Python y Flutter.
+
+El acceso analítico mediante vistas y cuentas de solo lectura reduce el riesgo de modificaciones accidentales y accesos innecesarios.
+
+### Resultados PostgreSQL
+
+| Comprobación | Resultado |
+|---|---:|
+| Cuentas restringidas creadas | 5 |
+| Comprobaciones API | 11/11 |
+| Comprobaciones analíticas | 8/8 |
+| Comprobaciones de rutinas | 3/3 |
+| Total de comprobaciones | 22/22 |
+
+Se verificaron operaciones autorizadas mediante SET ROLE y se comprobaron rechazos de operaciones no autorizadas mediante el código SQLSTATE 42501.
+
+Las pruebas de modificación utilizaron condiciones que evitaron afectar registros existentes.
+
+### Resultados MongoDB
+
+- Autenticación de la cuenta lectora satisfactoria.
+- Consulta de colecciones autorizada.
+- Lectura autorizada sobre una colección vacía.
+- Escritura denegada.
+- Acceso a otra base de datos denegado.
+- Conservación de cuentas y privilegios existentes.
+
+### Consecuencias y limitaciones
+
+- Las cuentas API no necesitan privilegios administrativos del motor.
+- El acceso analítico se mantiene separado de las operaciones de escritura.
+- Los roles del motor no sustituyen las comprobaciones de autorización de la API.
+- No se comprobó la autenticación independiente de las cinco cuentas PostgreSQL.
+- No se verificó la integración completa con FastAPI.
+- No se probaron inserciones reales de pedidos con todos los triggers bajo los nuevos permisos.
+- No se realizó una auditoría exhaustiva de privilegios heredados ni de objetos futuros.
+- No se comprobaron los permisos en todos los nodos distribuidos.
+- Los scripts consolidados no fueron ejecutados independientemente.
+- No se acredita revisión independiente de otra integrante.
+- El cifrado y enmascaramiento se abordarán en las actividades correspondientes.
+
+### Trazabilidad
+
+**Issue:** #97 — DAT-24.
+
+**Rama:** feature/dat24-roles-privilegios.
+
+**Implementación:**
+
+- database/postgresql/seguridad/roles_privilegios_dat24.sql
+- database/postgresql/seguridad/pruebas_privilegios_dat24.sql
+- database/mongodb/seguridad/roles_privilegios_dat24.js
+
+**Documentación:** docs/ingenieria/roles_privilegios_dat24.md.
+
+**Evidencias:** docs/ingenieria/evidencias_ingenieria/issue_97/ — 35 capturas PNG.
+
+**Bitácora IA:** docs/bitacora_ia.md.
+
+**Commit de implementación MongoDB:** ccf4277.
+
+**Pull Request:** #98.
