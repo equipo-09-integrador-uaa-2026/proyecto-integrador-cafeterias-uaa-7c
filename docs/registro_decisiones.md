@@ -2035,3 +2035,268 @@ La conexión adicional mediante Python/Psycopg devolvió:
 **Commit de referencia:** db1e3da.
 
 **Pull Request:** #102.
+
+## DEC-028 — Cifrado de datos en reposo mediante LUKS2
+
+**Fecha:** 27/11/2026
+
+**Responsable:** Vanessa Carolina Torres Rojas (@carii-tr)
+
+**Materia:** Ingeniería de Datos I
+
+**Rúbrica:** DAT-26
+
+**Issue:** #103
+
+**Estado:** Implementada y validada localmente; PR #104 pendiente de integración.
+
+### Contexto
+
+El proyecto requiere establecer y probar mecanismos de cifrado de datos o volúmenes para proteger la información almacenada.
+
+DAT-25 permitió demostrar el cifrado de conexiones PostgreSQL mediante TLS. Sin embargo, este mecanismo no protege por sí mismo los archivos almacenados en disco.
+
+La infraestructura local utiliza PostgreSQL y MongoDB mediante Docker Desktop sobre Windows 11 Home Single Language y Ubuntu en WSL 2.
+
+Durante el diagnóstico no fue posible determinar el estado de BitLocker debido a la falta de permisos administrativos.
+
+### Alternativas consideradas
+
+1. Cifrado de almacenamiento mediante BitLocker.
+2. Cifrado de campos específicos mediante mecanismos de los motores de bases de datos.
+3. Cifrado de almacenamiento mediante LUKS2 y dm-crypt en Ubuntu.
+
+### Decisión
+
+Se seleccionó la alternativa 3.
+
+Se implementó un disco virtual independiente de 2 GiB mediante LUKS2, utilizando cryptsetup y el módulo dm-crypt de Linux.
+
+Sobre el almacenamiento cifrado se creó un sistema de archivos EXT4, utilizado mediante bind mounts por contenedores exclusivos de PostgreSQL y MongoDB.
+
+La implementación se realizó en un laboratorio independiente para evitar modificaciones sobre los datos y volúmenes existentes del proyecto.
+
+### Justificación
+
+LUKS2 permite proteger los archivos almacenados mediante cifrado a nivel de dispositivo, independientemente del motor de base de datos.
+
+La utilización de un almacenamiento compartido cifrado permite comprobar el mismo mecanismo de protección para PostgreSQL y MongoDB sin depender de funcionalidades exclusivas de ediciones comerciales.
+
+El disco virtual independiente facilita las pruebas de bloqueo, desbloqueo y recuperación sin modificar los discos físicos del equipo.
+
+### Infraestructura utilizada
+
+| Componente | Identificación |
+|---|---|
+| Sistema operativo | Windows 11 Home Single Language |
+| Distribución Linux | Ubuntu 24.04.2 LTS |
+| WSL | 2 |
+| Kernel | 6.6.87.1-microsoft-standard-WSL2 |
+| Docker | 28.1.1 |
+| Cryptsetup | 2.7.0 |
+| PostgreSQL | 18.7 |
+| MongoDB | 8.0.38 |
+| Disco virtual | dat26_disco.img |
+| Capacidad | 2 GiB |
+| Sistema de archivos | EXT4 |
+| Dispositivo cifrado | /dev/mapper/dat26_cifrado |
+| Montaje inicial | /mnt/dat26_cifrado |
+| Montaje de recuperación | /mnt/dat26_recuperado |
+
+### Configuración del cifrado
+
+| Característica | Valor |
+|---|---|
+| Formato | LUKS2 |
+| Algoritmo | AES-XTS |
+| Modo | aes-xts-plain64 |
+| Tamaño total de clave XTS | 512 bits |
+| Derivación de contraseña | Argon2id |
+| Tamaño de sector | 4096 bytes |
+
+El tamaño de clave XTS corresponde a dos claves AES de 256 bits.
+
+Se estableció una contraseña exclusiva para el almacenamiento cifrado, independiente de las credenciales de los motores de bases de datos.
+
+### Implementación
+
+Se verificó la disponibilidad del módulo dm-crypt en WSL 2.
+
+Se instaló cryptsetup mediante paquetes descargados desde Windows debido a problemas de conectividad de Ubuntu.
+
+Se creó el archivo dat26_disco.img fuera del repositorio Git.
+
+Se configuró LUKS2, se desbloqueó el dispositivo y se creó un sistema de archivos EXT4.
+
+Se verificó que Docker pudiera acceder directamente al almacenamiento cifrado.
+
+Se crearon los siguientes contenedores:
+
+- cafeterias-dat26-postgresql.
+- cafeterias-dat26-mongodb.
+
+Se configuraron sin acceso a redes externas y sin publicar puertos.
+
+Los directorios de almacenamiento utilizados fueron:
+
+| Motor | Directorio |
+|---|---|
+| PostgreSQL | /var/lib/postgresql |
+| MongoDB | /data/db |
+| MongoDB configuración | /data/configdb |
+
+Se comprobó mediante df -hT que los directorios utilizaban el dispositivo cifrado y el sistema de archivos EXT4.
+
+### Pruebas esenciales
+
+| ID | Prueba | Resultado |
+|---|---|---|
+| P01 | Diagnóstico de infraestructura | Satisfactoria |
+| P02 | Configuración LUKS2 | Satisfactoria |
+| P03 | Almacenamiento de datos | Satisfactoria |
+| P04 | Protección en reposo | Satisfactoria |
+| P05 | Recuperación autorizada | Satisfactoria tras corregir los montajes |
+| P06 | Verificación de integridad | Satisfactoria |
+
+Resultado general: 6/6 pruebas esenciales satisfactorias.
+
+### Datos de prueba
+
+Se generaron tres registros ficticios en PostgreSQL y tres documentos ficticios en MongoDB.
+
+Se calcularon hashes iniciales para comparar la información antes y después del bloqueo.
+
+Se detuvieron ambos motores, se desmontó el almacenamiento y se cerró el dispositivo LUKS.
+
+Se comprobó que el dispositivo permaneciera inactivo y que una contraseña incorrecta fuera rechazada.
+
+Posteriormente se desbloqueó el almacenamiento utilizando la contraseña correcta.
+
+### Incidentes y resolución
+
+#### Incidente 1 — Conectividad de Ubuntu
+
+Ubuntu presentó problemas de conexión con los repositorios de paquetes.
+
+Se comprobó que Windows podía acceder al repositorio.
+
+Los paquetes necesarios para cryptsetup se descargaron desde Windows y se instalaron localmente en Ubuntu.
+
+No se modificaron las configuraciones de DNS, firewall o red.
+
+#### Incidente 2 — Montajes persistentes de Docker Desktop
+
+Después de detener los contenedores y desmontar la ruta principal, el dispositivo cifrado permaneció ocupado.
+
+Mediante findmnt y dmsetup se identificaron cuatro montajes internos de Docker Desktop correspondientes exclusivamente a DAT-26.
+
+Se liberaron estos montajes sin reiniciar Docker Desktop ni WSL.
+
+Se comprobó que el contador de apertura llegara a cero y que el dispositivo LUKS quedara inactivo.
+
+#### Incidente 3 — Recuperación incorrecta de montajes
+
+Después de desbloquear nuevamente el almacenamiento, los contenedores originales utilizaron almacenamiento temporal TMPFS en lugar del dispositivo cifrado.
+
+PostgreSQL inicializó una base vacía y no encontró la tabla original.
+
+Se detuvieron los contenedores y se comprobó que los archivos originales permanecían dentro del almacenamiento cifrado.
+
+Se creó una ruta alternativa mediante bind mount:
+
+/mnt/dat26_recuperado
+
+Se crearon dos contenedores de recuperación:
+
+- cafeterias-dat26-postgresql-rec.
+- cafeterias-dat26-mongodb-rec.
+
+Se verificó que ambos utilizaran nuevamente el dispositivo cifrado LUKS2 y el sistema de archivos EXT4.
+
+Los datos originales se recuperaron sin volver a insertar registros.
+
+### Resultados de integridad
+
+| Comprobación | Inicial | Final | Resultado |
+|---|---|---|---|
+| Registros PostgreSQL | 3 | 3 | Coincidente |
+| Documentos MongoDB | 3 | 3 | Coincidente |
+| SHA-256 PostgreSQL | Calculado | Calculado | Coincidente |
+| Hash de colección MongoDB | Calculado | Calculado | Coincidente |
+| MD5 de dbHash | Calculado | Calculado | Coincidente |
+| UUID de colección MongoDB | Original | Recuperado | Coincidente |
+
+SHA-256 PostgreSQL inicial y final:
+
+3a712cfb55790db7dd4f5f8ad032c588698bf31f2d3f78220de6ae904c6982ae
+
+Hash de colección MongoDB inicial y final:
+
+f029c801c40cd1b58e0708d5b8e5081d
+
+MD5 de dbHash inicial y final:
+
+2b73a4c898f21d9684eeaf5688d5d406
+
+UUID original y recuperado de la colección MongoDB:
+
+83ef9967-12d6-4cb4-a0b2-2bc9070b5124
+
+Los hashes permitieron comprobar la coincidencia de los datos de prueba recuperados.
+
+No constituyen por sí mismos un mecanismo de cifrado ni una verificación de integridad criptográfica de todo el volumen.
+
+### Seguridad y conservación
+
+- No se publicaron contraseñas ni claves de cifrado.
+- No se publicó el archivo del disco virtual.
+- Se utilizaron exclusivamente datos ficticios.
+- No se formatearon discos físicos.
+- No se modificaron los volúmenes anteriores del proyecto.
+- No se publicaron puertos de los contenedores DAT-26.
+- No se reinició Docker Desktop ni WSL durante la resolución de los incidentes.
+- Se conservaron los datos originales sin reinserción.
+- Se ocultaron los valores salt y digest de la evidencia del encabezado LUKS.
+
+### Consecuencias y limitaciones
+
+- El cifrado protege el almacenamiento del laboratorio mientras se encuentra bloqueado.
+- Los datos pueden ser consultados por procesos autorizados mientras el almacenamiento está desbloqueado.
+- AES-XTS no proporciona autenticación criptográfica de todo el volumen.
+- No se migraron ni cifraron los volúmenes anteriores de PostgreSQL o MongoDB.
+- No se verificó el estado de BitLocker.
+- No se comprobó el cifrado de swap, respaldos externos ni metadatos de Docker.
+- No se verificó la persistencia después de un reinicio completo.
+- No se realizaron ciclos adicionales de bloqueo y recuperación.
+- Las credenciales iniciales permanecen en los metadatos locales de Docker.
+- No se conservaron capturas de la descarga, verificación de hashes de paquetes ni carga del módulo dm-crypt.
+- Los scripts consolidados no se ejecutaron independientemente.
+- Al finalizar las pruebas, el almacenamiento permaneció desbloqueado y los contenedores de recuperación activos.
+- No se acredita una revisión independiente de otra integrante.
+- No se acredita una configuración integral de producción.
+
+### Trazabilidad
+
+**Issue:** #103 — DAT-26.
+
+**Antecedente:** Issue #99 — DAT-25.
+
+**Rama:** feature/dat26-cifrado-reposo.
+
+**Implementación:**
+
+- database/seguridad/cifrado_reposo_dat26/README.md
+- database/seguridad/cifrado_reposo_dat26/datos_postgresql.sql
+- database/seguridad/cifrado_reposo_dat26/verificar_postgresql.sql
+- database/seguridad/cifrado_reposo_dat26/datos_mongodb.js
+- database/seguridad/cifrado_reposo_dat26/verificar_mongodb.js
+
+**Documentación:** docs/ingenieria/cifrado_reposo_dat26.md.
+
+**Evidencias:** docs/ingenieria/evidencias_ingenieria/issue_103/ — 46 capturas PNG.
+
+**Bitácora IA:** docs/bitacora_ia.md.
+
+**Commit de implementación:** 552be40.
+
+**Pull Request:** #104.
