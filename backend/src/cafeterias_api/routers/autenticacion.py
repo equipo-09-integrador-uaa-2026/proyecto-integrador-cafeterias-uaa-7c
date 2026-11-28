@@ -2,18 +2,25 @@
 """Endpoints de autenticacion."""
 
 from typing import Annotated
+from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Response
 
-from cafeterias_api.dependencies import crear_servicio_autenticacion
+from cafeterias_api.dependencies import crear_servicio_autenticacion, crear_servicio_perfil
 from cafeterias_api.schemas.autenticacion import (
     InicioSesionSolicitud,
+    PerfilUsuarioRespuesta,
     TokenRespuesta,
+)
+from cafeterias_api.security.tokens import (
+    error_autenticacion,
+    obtener_usuario_autenticado,
 )
 from cafeterias_api.services.autenticacion import (
     CredencialesInvalidas,
     ServicioAutenticacion,
 )
+from cafeterias_api.services.perfil import ServicioPerfil
 
 router = APIRouter(
     prefix="/api/v1/auth",
@@ -23,6 +30,16 @@ router = APIRouter(
 ServicioDep = Annotated[
     ServicioAutenticacion,
     Depends(crear_servicio_autenticacion),
+]
+
+PerfilDep = Annotated[
+    ServicioPerfil,
+    Depends(crear_servicio_perfil),
+]
+
+UsuarioDep = Annotated[
+    UUID,
+    Depends(obtener_usuario_autenticado),
 ]
 
 
@@ -56,3 +73,33 @@ def iniciar_sesion(
         ) from error
 
     return TokenRespuesta(access_token=token)
+
+
+@router.get(
+    "/me",
+    response_model=PerfilUsuarioRespuesta,
+    responses={
+        401: {
+            "description": "Autenticacion requerida"
+        }
+    },
+)
+def obtener_mi_perfil(
+    respuesta: Response,
+    id_usuario: UsuarioDep,
+    servicio: PerfilDep,
+) -> PerfilUsuarioRespuesta:
+    respuesta.headers["Cache-Control"] = "no-store"
+    respuesta.headers["Pragma"] = "no-cache"
+
+    perfil = servicio.obtener(id_usuario)
+
+    if perfil is None:
+        raise error_autenticacion()
+
+    return PerfilUsuarioRespuesta(
+        id_usuario=perfil.id_usuario,
+        nombre=perfil.nombre,
+        roles=list(perfil.roles),
+        establecimientos=list(perfil.establecimientos),
+    )

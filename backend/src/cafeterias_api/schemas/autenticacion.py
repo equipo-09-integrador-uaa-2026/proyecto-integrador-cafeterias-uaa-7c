@@ -1,6 +1,8 @@
 
 """Esquemas para el inicio de sesion."""
 
+from uuid import UUID
+
 from pydantic import (
     BaseModel,
     ConfigDict,
@@ -30,3 +32,11 @@ class TokenRespuesta(BaseModel):
     access_token: str
     token_type: str = "bearer"
     expires_in: int = 1800
+
+class PerfilUsuarioRespuesta(BaseModel):
+    """Informacion publica de la propia cuenta."""
+
+    id_usuario: UUID
+    nombre: str
+    roles: list[str]
+    establecimientos: list[UUID]
