@@ -20,7 +20,7 @@ class PantallaCafeterias extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Campus ${campus.nombre}')),
+      appBar: AppBar(title: Text(campus.nombre),),
       body: CargaAsincrona<List<Cafeteria>>(
         cargar: () => repositorio.obtenerCafeterias(campus.idCampus),
         construir: (context, cafeterias) => cafeterias.isEmpty
