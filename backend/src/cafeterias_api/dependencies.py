@@ -19,6 +19,9 @@ from cafeterias_api.repositories.credenciales import RepositorioCredencialesPost
 from cafeterias_api.repositories.estados_pedido import (
     RepositorioEstadosPedidoPostgres,
 )
+from cafeterias_api.repositories.foros import (
+    RepositorioForosPostgres,
+)
 from cafeterias_api.repositories.organizacion import RepositorioOrganizacionEnMemoria
 from cafeterias_api.repositories.pedidos import (
     RepositorioPedidosPostgres,
@@ -33,6 +36,9 @@ from cafeterias_api.repositories.postgresql import (
     RepositorioAlimentosPostgres,
     RepositorioOrganizacionPostgres,
 )
+from cafeterias_api.repositories.publicaciones_foro import (
+    RepositorioPublicacionesForoPostgres,
+)
 from cafeterias_api.security.tokens import obtener_usuario_autenticado
 from cafeterias_api.services.administracion import (
     ServicioAdministracionCatalogo,
@@ -43,9 +49,13 @@ from cafeterias_api.services.categorias import ServicioCategorias
 from cafeterias_api.services.estados_pedido import (
     ServicioEstadosPedido,
 )
+from cafeterias_api.services.foros import ServicioForos
 from cafeterias_api.services.organizacion import ServicioOrganizacion
 from cafeterias_api.services.pedidos import ServicioPedidos
 from cafeterias_api.services.perfil import ServicioPerfil
+from cafeterias_api.services.publicaciones_foro import (
+    ServicioPublicacionesForo,
+)
 
 
 def _origen_datos() -> tuple[str, str | None]:
@@ -208,4 +218,32 @@ def crear_servicio_perfil() -> ServicioPerfil:
 
     return ServicioPerfil(
         RepositorioPerfilPostgres(dsn)
+    )
+
+def crear_servicio_foros() -> ServicioForos:
+    """Construir el servicio de foros PostgreSQL."""
+
+    dsn = os.getenv("DATABASE_URL_FOROS")
+
+    if not dsn:
+        raise RuntimeError(
+            "DATABASE_URL_FOROS es obligatoria para consultar foros"
+        )
+
+    return ServicioForos(
+        RepositorioForosPostgres(dsn)
+    )
+
+def crear_servicio_publicaciones_foro() -> ServicioPublicacionesForo:
+    """Construir el servicio de escritura de foros."""
+
+    dsn = os.getenv("DATABASE_URL_FOROS_WRITE")
+
+    if not dsn:
+        raise RuntimeError(
+            "DATABASE_URL_FOROS_WRITE es obligatoria para publicar"
+        )
+
+    return ServicioPublicacionesForo(
+        RepositorioPublicacionesForoPostgres(dsn)
     )

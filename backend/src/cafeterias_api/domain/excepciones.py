@@ -35,3 +35,17 @@ class PedidoNoEncontrado(ErrorDominio):
 
 class TransicionPedidoInvalida(ErrorDominio):
     """El cambio solicitado no esta permitido desde el estado actual."""
+
+class ForoNoEncontrado(ErrorDominio):
+    """El foro solicitado no existe o no esta disponible."""
+
+
+class PreguntaNoEncontrada(ErrorDominio):
+    """La pregunta no existe o no esta disponible."""
+
+
+class ClasificacionCampusInvalida(ErrorDominio):
+    """El filtro de campus no corresponde al ambito del foro."""
+    
+class UsuarioForoNoEncontrado(ErrorDominio):
+    """El usuario del JWT ya no existe en PostgreSQL."""
