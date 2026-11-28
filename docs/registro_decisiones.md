@@ -1863,3 +1863,175 @@ Las pruebas de modificación utilizaron condiciones que evitaron afectar registr
 **Commit de implementación MongoDB:** ccf4277.
 
 **Pull Request:** #98.
+
+## DEC-027 — Cifrado TLS de conexiones y replicación PostgreSQL
+
+**Fecha:** 27/11/2026
+
+**Responsable:** Vanessa Carolina Torres Rojas (@carii-tr)
+
+**Materia:** Ingeniería de Datos I
+
+**Rúbrica:** DAT-25
+
+**Issue:** #99
+
+**Estado:** Implementada y validada localmente; PR #102 pendiente de integración.
+
+### Contexto
+
+El proyecto requiere proteger los datos relacionales durante su transmisión entre servicios y nodos de bases de datos.
+
+En DAT-17 se implementó un laboratorio PostgreSQL con replicación física asíncrona entre un primario y una réplica.
+
+La autenticación mediante SCRAM-SHA-256 permitía verificar las credenciales, pero no garantizaba el cifrado completo del tráfico.
+
+Durante el diagnóstico inicial se confirmó que SSL estaba deshabilitado y que la conexión de replicación no estaba cifrada.
+
+### Alternativas consideradas
+
+1. Mantener únicamente la autenticación SCRAM-SHA-256.
+2. Proteger las conexiones mediante túneles externos.
+3. Implementar TLS nativo de PostgreSQL con verificación de identidad y restricciones de conexiones sin cifrado.
+
+### Decisión
+
+Se seleccionó la alternativa 3.
+
+Se reutilizó la infraestructura existente de DAT-17, evitando reconstruir los nodos, eliminar volúmenes o modificar la base principal de desarrollo.
+
+Se habilitó TLS en el nodo primario y se configuraron las conexiones de cliente y replicación mediante sslmode=verify-full.
+
+### Infraestructura utilizada
+
+| Elemento | Identificación |
+|---|---|
+| Motor | PostgreSQL 18.7 |
+| Primario | cafeterias-dat17-n1 |
+| Réplica | cafeterias-dat17-n1r |
+| Base de datos | dat17_lab |
+| Red | cafeterias-uaa-dat17_red_dat17 |
+| Replicación | Física asíncrona |
+| Cliente adicional | Python 3.12 y Psycopg 3.3.9 |
+
+### Implementación
+
+Se respaldaron los archivos de configuración originales de ambos nodos.
+
+Se generó un certificado autofirmado exclusivo para el laboratorio con las siguientes características:
+
+| Característica | Valor |
+|---|---|
+| Algoritmo de llave | RSA |
+| Longitud de llave | 3072 bits |
+| Firma | SHA-256 |
+| Identidad | CN=n1 |
+| Nombre alternativo | DNS:n1 |
+| Vigencia | 365 días |
+| Permisos de llave privada | 600 |
+| Permisos de certificado | 644 |
+| Versión mínima TLS | TLS 1.2 |
+
+Se habilitó SSL en el primario mediante ALTER SYSTEM.
+
+Se distribuyó únicamente el certificado público a la réplica y al cliente temporal Python.
+
+La conexión de replicación se configuró mediante primary_conninfo, incorporando los parámetros sslmode=verify-full y sslrootcert, conservando los parámetros de conexión existentes.
+
+Se agregaron reglas hostnossl de rechazo al inicio de pg_hba.conf para impedir conexiones TCP sin TLS al primario.
+
+Se conservaron los mecanismos de autenticación existentes.
+
+### Justificación
+
+TLS permite proteger la confidencialidad e integridad de la información transmitida entre los servicios y los nodos PostgreSQL.
+
+El modo verify-full permite verificar tanto la confianza en el certificado como la identidad del servidor.
+
+La reutilización del laboratorio DAT-17 permite comprobar el cifrado de replicación sin duplicar infraestructura.
+
+### Resultados
+
+| Comprobación | Resultado |
+|---|---|
+| SSL inicial | Desactivado |
+| SSL final en primario | Activado |
+| Protocolo negociado | TLSv1.3 |
+| Algoritmo | TLS_AES_256_GCM_SHA384 |
+| Longitud de clave simétrica | 256 bits |
+| Verificación de identidad | verify-full |
+| Conexión TCP sin TLS | Denegada |
+| Estado de replicación | streaming |
+| Tipo de replicación | async |
+| Replicación cifrada | Satisfactoria |
+| Propagación de datos | Satisfactoria |
+| Conexión Python/Psycopg | Satisfactoria |
+
+### Pruebas esenciales
+
+| ID | Prueba | Resultado |
+|---|---|---|
+| P01 | Diagnóstico inicial | Satisfactoria |
+| P02 | Certificados y configuración TLS | Satisfactoria |
+| P03 | Conexión cifrada de cliente | Satisfactoria |
+| P04 | Rechazo de conexiones sin TLS | Satisfactoria |
+| P05 | Replicación cifrada | Satisfactoria |
+| P06 | Integridad funcional de la replicación | Satisfactoria |
+
+Se creó la tabla prueba_tls_dat25 y se insertó un registro de prueba en el primario.
+
+Se comprobó la aparición del mismo registro en la réplica, manteniendo los roles originales de ambos nodos.
+
+La conexión adicional mediante Python/Psycopg devolvió:
+
+(True, 'TLSv1.3', 'TLS_AES_256_GCM_SHA384', 256)
+
+### Seguridad y conservación
+
+- No se publicaron certificados, llaves privadas ni credenciales.
+- No se modificaron las contraseñas existentes.
+- No se eliminaron contenedores ni volúmenes.
+- No se reconstruyó la réplica.
+- No se modificó la base cafeterias_uaa_dev.
+- Se conservaron respaldos privados de las configuraciones originales.
+
+### Consecuencias y limitaciones
+
+- Se exige TLS en las conexiones TCP entrantes al primario del laboratorio.
+- La réplica se conecta al primario mediante TLS.
+- No se habilitó SSL para conexiones entrantes a la réplica.
+- Se conservaron las reglas de autenticación locales existentes.
+- No se comprobó el cifrado en todos los nodos distribuidos del proyecto.
+- No se verificó la integración completa con FastAPI.
+- No se realizaron pruebas negativas específicas de identidad del certificado ni de replicación sin TLS por separado.
+- No se comprobó la rotación, revocación ni persistencia de la configuración después de reinicios.
+- Se utilizó un certificado autofirmado de laboratorio.
+- Los scripts consolidados no fueron ejecutados independientemente.
+- No incluye TLS para MongoDB ni cifrado en reposo.
+- No se acredita una configuración integral de producción.
+
+### Trazabilidad
+
+**Issue:** #99 — DAT-25.
+
+**Antecedente:** Issue #66 — DAT-17.
+
+**Rama:** feature/dat25-cifrado-transito.
+
+**Implementación:**
+
+- database/postgresql/cifrado_transito_dat25/README.md
+- database/postgresql/cifrado_transito_dat25/configurar_primario.sql
+- database/postgresql/cifrado_transito_dat25/configurar_replica.sql
+- database/postgresql/cifrado_transito_dat25/verificar_tls.sql
+- database/postgresql/cifrado_transito_dat25/prueba_cliente_tls.py
+
+**Documentación:** docs/ingenieria/cifrado_transito_dat25.md.
+
+**Evidencias:** docs/ingenieria/evidencias_ingenieria/issue_99/ — 33 capturas PNG.
+
+**Bitácora IA:** docs/bitacora_ia.md.
+
+**Commit de referencia:** db1e3da.
+
+**Pull Request:** #102.
