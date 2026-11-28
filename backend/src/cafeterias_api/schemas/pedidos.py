@@ -5,7 +5,13 @@ from datetime import datetime
 from typing import Literal, Self
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    field_validator,
+    model_validator,
+)
 
 
 class ProductoPedidoSolicitud(BaseModel):
@@ -13,6 +19,27 @@ class ProductoPedidoSolicitud(BaseModel):
 
     id_producto: UUID
     cantidad: int = Field(strict=True, ge=1, le=20)
+    comentario: str | None = Field(
+        default=None,
+        max_length=500,
+    )
+
+    @field_validator("comentario")
+    @classmethod
+    def normalizar_comentario(
+        cls,
+        valor: str | None,
+    ) -> str | None:
+        if valor is None:
+            return None
+
+        if "\x00" in valor:
+            raise ValueError(
+                "El comentario contiene un caracter no permitido"
+            )
+
+        comentario = valor.strip()
+        return comentario or None
 
 
 class PedidoCrearSolicitud(BaseModel):
@@ -63,6 +90,7 @@ class DetalleProductoRespuesta(BaseModel):
     cantidad: int
     precio_unitario_centavos: int
     subtotal_centavos: int
+    comentario: str | None = None
 
 
 class MovimientoEstadoRespuesta(BaseModel):

@@ -90,6 +90,7 @@ def test_registro_utiliza_precio_y_trigger_postgresql(
     assert llamadas[3].args[1] == (
         PEDIDO,
         2,
+        None,
         ESTABLECIMIENTO,
         PRODUCTO,
     )
@@ -122,3 +123,39 @@ def test_error_en_detalle_provoca_rollback(
     salida = conexion.__exit__.call_args.args
 
     assert salida[0] is RuntimeError
+
+def test_registrar_pedido_con_comentario(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    repositorio, _, cursor = preparar_simulacion(
+        monkeypatch
+    )
+
+    datos = datos_pedido()
+    datos["productos"] = (
+        LineaPedido(
+            PRODUCTO,
+            2,
+            "Sin cebolla",
+        ),
+    )
+
+    resultado = repositorio.registrar(**datos)
+
+    assert resultado.total == Decimal("71.00")
+
+    consulta, parametros = (
+        cursor.execute.call_args_list[3].args
+    )
+
+    assert "comentario" in consulta
+    assert parametros == (
+        PEDIDO,
+        2,
+        "Sin cebolla",
+        ESTABLECIMIENTO,
+        PRODUCTO,
+    )
+
+    # El comentario es un parametro, no parte del SQL.
+    assert "Sin cebolla" not in consulta
