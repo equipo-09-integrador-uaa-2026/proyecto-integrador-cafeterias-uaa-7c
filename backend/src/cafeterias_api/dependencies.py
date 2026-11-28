@@ -23,6 +23,9 @@ from cafeterias_api.repositories.organizacion import RepositorioOrganizacionEnMe
 from cafeterias_api.repositories.pedidos import (
     RepositorioPedidosPostgres,
 )
+from cafeterias_api.repositories.perfil import (
+    RepositorioPerfilPostgres,
+)
 from cafeterias_api.repositories.permisos import (
     RepositorioPermisosPostgres,
 )
@@ -42,6 +45,7 @@ from cafeterias_api.services.estados_pedido import (
 )
 from cafeterias_api.services.organizacion import ServicioOrganizacion
 from cafeterias_api.services.pedidos import ServicioPedidos
+from cafeterias_api.services.perfil import ServicioPerfil
 
 
 def _origen_datos() -> tuple[str, str | None]:
@@ -190,4 +194,18 @@ def crear_servicio_estados_pedido() -> ServicioEstadosPedido:
 
     return ServicioEstadosPedido(
         RepositorioEstadosPedidoPostgres(dsn)
+    )
+
+def crear_servicio_perfil() -> ServicioPerfil:
+    """Consultar el perfil mediante la conexion de autenticacion."""
+
+    dsn = os.getenv("DATABASE_URL_AUTH")
+
+    if not dsn:
+        raise RuntimeError(
+            "DATABASE_URL_AUTH es obligatoria para consultar el perfil"
+        )
+
+    return ServicioPerfil(
+        RepositorioPerfilPostgres(dsn)
     )

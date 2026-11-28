@@ -1588,3 +1588,129 @@ Se verificó adicionalmente que los 13 índices personalizados aparecen como vá
 **Commit de implementación y documentación:** c9b2c57.
 
 **Pull Request:** #90 — pendiente de integración a main.
+
+## DEC-025 — Restauración independiente y verificación funcional de respaldos
+
+**Fecha:** 27/11/2026
+
+**Responsable:** Vanessa Carolina Torres Rojas (@carii-tr)
+
+**Materia:** Ingeniería de Datos I
+
+**Rúbrica:** DAT-23
+
+**Issue:** #92
+
+**Estado:** Implementada y validada localmente; PR #96 pendiente de integración.
+
+### Contexto
+
+En DAT-22, Issue #82 y DEC-023, se definió una política de respaldos lógicos completos para PostgreSQL y MongoDB.
+
+DAT-23 requiere recuperar información desde un respaldo y verificar su integridad funcional mediante pruebas reproducibles.
+
+### Alternativas consideradas
+
+1. Eliminar las bases originales y restaurarlas desde un respaldo.
+2. Restaurar los respaldos en bases independientes utilizando la infraestructura existente.
+3. Crear infraestructura adicional dedicada exclusivamente a recuperación.
+
+### Decisión
+
+Se seleccionó la alternativa 2.
+
+Se reutilizó PostgreSQL 18 local y el contenedor MongoDB existente del componente analítico de Python.
+
+Los respaldos se restauraron en bases independientes, evitando eliminar o sobrescribir los datos originales.
+
+### Implementación
+
+PostgreSQL:
+
+- Origen: cafeterias_uaa_dev.
+- Destino: cafeterias_uaa_recovery_dat23.
+- Respaldo en formato Custom mediante pgAdmin.
+- Restauración mediante pg_restore desde pgAdmin.
+- Comparación de objetos, registros y huellas de contenido.
+- Reutilización de las pruebas funcionales del Issue #80.
+
+MongoDB:
+
+- Origen: cafeterias_uaa_prueba_dat23.
+- Destino: cafeterias_uaa_recovery_dat23.
+- Generación de 100 documentos sintéticos.
+- Respaldo comprimido mediante mongodump.
+- Restauración mediante mongorestore y reasignación de namespace.
+- Comparación de documentos, índices, huellas y agregaciones.
+
+Los archivos de respaldo se conservaron fuera del repositorio Git.
+
+### Justificación
+
+La restauración independiente permite verificar la recuperación sin interrumpir las bases utilizadas por las aplicaciones ni provocar pérdidas de información.
+
+Se reutilizaron recursos y pruebas anteriores para reducir la duplicación de infraestructura y actividades.
+
+### Resultados PostgreSQL
+
+| Elemento | Resultado |
+|---|---:|
+| Tablas | 20 |
+| Restricciones | 162 |
+| Índices personalizados | 13 |
+| Funciones | 13 |
+| Procedimientos | 1 |
+| Triggers | 13 |
+| Registros recuperados | 7 |
+| Pruebas funcionales | 10/10 |
+
+Se calculó la huella SHA-256 del archivo de respaldo.
+
+Las huellas MD5 visibles coincidieron entre ambas bases, aunque no se corroboraron los 32 caracteres completos.
+
+### Resultados MongoDB
+
+| Elemento | Resultado |
+|---|---:|
+| Documentos restaurados | 100 |
+| Documentos fallidos | 0 |
+| Índices recuperados | 3 |
+| Tiempo de restauración | 1 segundo |
+| Código de salida | 0 |
+
+Se verificó la coincidencia de las huellas MD5 de los datos y SHA-256 del respaldo entre Windows y Docker.
+
+Las agregaciones por campus conservaron los mismos resultados, con 100 eventos y un importe acumulado de 4250.
+
+### Consecuencias y limitaciones
+
+- Se conservan las bases originales y las configuraciones de las aplicaciones.
+- No se implementaron respaldos programados.
+- No se simularon pérdidas destructivas de información.
+- No se verificó la recuperación integral de roles globales ni de todos los nodos distribuidos.
+- No se acredita el cumplimiento integral de los objetivos RPO y RTO en producción.
+- El tiempo exacto de restauración PostgreSQL no quedó registrado.
+- Los scripts consolidados reproducen comandos utilizados manualmente, pero no fueron ejecutados de manera independiente.
+
+### Trazabilidad
+
+**Issue:** #92 — DAT-23.
+
+**Antecedente:** Issue #82 — DAT-22, DEC-023.
+
+**Rama:** feature/dat23-pruebas-restauracion.
+
+**Implementación:**
+
+- database/postgresql/respaldos_dat23/
+- database/mongodb/respaldos_dat23/
+
+**Documentación:** docs/ingenieria/acta_restauracion_dat23.md.
+
+**Evidencias:** docs/ingenieria/evidencias_ingenieria/issue_92/ — 18 capturas PNG.
+
+**Bitácora IA:** docs/bitacora_ia.md.
+
+**Commit de implementación:** 3f0449f.
+
+**Pull Request:** #96.

@@ -111,6 +111,7 @@ def test_detalle_recupera_productos_e_historial(
             "id_producto": PRODUCTO,
             "cantidad": 2,
             "precio_unitario": Decimal("35.50"),
+            "comentario": "Sin cebolla",
         }],
         [{
             "estado": "PENDIENTE",
@@ -125,6 +126,9 @@ def test_detalle_recupera_productos_e_historial(
     assert resultado.productos[0].cantidad == 2
     assert resultado.historial[0].estado == "PENDIENTE"
     assert cursor.execute.call_count == 3
+    assert resultado.productos[0].comentario == "Sin cebolla"
+    consulta_detalles = cursor.execute.call_args_list[1].args[0]
+    assert "comentario" in consulta_detalles
 
 
 def test_transicion_autorizada_es_atomica(monkeypatch) -> None:
