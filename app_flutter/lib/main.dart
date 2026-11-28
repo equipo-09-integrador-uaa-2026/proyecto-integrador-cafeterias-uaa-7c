@@ -2,7 +2,12 @@ import 'package:flutter/material.dart';
 
 import 'estado/carrito.dart';
 import 'estado/proveedor_carrito.dart';
+import 'estado/proveedor_sesion.dart';
+import 'estado/sesion.dart';
 import 'pantallas/pantalla_inicio.dart';
+import 'repositorios/autenticacion_repositorio.dart';
+import 'repositorios/autenticacion_repositorio_api.dart';
+import 'repositorios/autenticacion_repositorio_prueba.dart';
 import 'repositorios/catalogo_repositorio.dart';
 import 'repositorios/catalogo_repositorio_api.dart';
 import 'repositorios/catalogo_repositorio_prueba.dart';
@@ -20,6 +25,13 @@ CatalogoRepositorio crearRepositorio() {
   return CatalogoRepositorioApi(urlBase: urlApi);
 }
 
+AutenticacionRepositorio crearRepositorioAutenticacion() {
+  if (urlApi.isEmpty) {
+    return AutenticacionRepositorioPrueba();
+  }
+  return AutenticacionRepositorioApi(urlBase: urlApi);
+}
+
 void main() {
   runApp(const CafeteriasApp());
 }
@@ -33,23 +45,28 @@ class CafeteriasApp extends StatefulWidget {
 
 class _CafeteriasAppState extends State<CafeteriasApp> {
   final Carrito _carrito = Carrito();
+  final Sesion _sesion = Sesion(crearRepositorioAutenticacion());
   final CatalogoRepositorio _repositorio = crearRepositorio();
 
   @override
   void dispose() {
     _carrito.dispose();
+    _sesion.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return ProveedorCarrito(
-      carrito: _carrito,
-      child: MaterialApp(
-        title: 'Cafeterías UAA',
-        debugShowCheckedModeBanner: false,
-        theme: TemaApp.claro,
-        home: PantallaInicio(repositorio: _repositorio),
+    return ProveedorSesion(
+      sesion: _sesion,
+      child: ProveedorCarrito(
+        carrito: _carrito,
+        child: MaterialApp(
+          title: 'Cafeterías UAA',
+          debugShowCheckedModeBanner: false,
+          theme: TemaApp.claro,
+          home: PantallaInicio(repositorio: _repositorio),
+        ),
       ),
     );
   }

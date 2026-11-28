@@ -4,15 +4,16 @@ import '../modelos/establecimiento.dart';
 import '../modelos/pregunta.dart';
 import '../modelos/producto.dart';
 import 'catalogo_repositorio.dart';
+import 'error_datos.dart';
 
 // Datos sintéticos. Los nombres de las cafeterías de Campus Central son reales;
 // los establecimientos, productos y precios son inventados para el prototipo.
 // Los ids de campus siguen el modelo de PostgreSQL: 1 Central, 2 Posta, 3 Sur.
 class CatalogoRepositorioPrueba implements CatalogoRepositorio {
-  static const List<Campus> _campus = [
-    Campus(idCampus: 1, nombre: 'Central'),
+    static const List<Campus> _campus = [
+    Campus(idCampus: 1, nombre: 'Campus Central'),
     Campus(idCampus: 2, nombre: 'Posta Zootécnica'),
-    Campus(idCampus: 3, nombre: 'Sur'),
+    Campus(idCampus: 3, nombre: 'Campus Sur'),
   ];
 
   static const List<Cafeteria> _cafeterias = [
@@ -282,6 +283,18 @@ class CatalogoRepositorioPrueba implements CatalogoRepositorio {
     String idCafeteria,
   ) async =>
       _establecimientos.where((e) => e.idCafeteria == idCafeteria).toList();
+
+  @override
+  Future<Establecimiento> obtenerEstablecimiento(
+    String idEstablecimiento,
+  ) async {
+    for (final establecimiento in _establecimientos) {
+      if (establecimiento.idEstablecimiento == idEstablecimiento) {
+        return establecimiento;
+      }
+    }
+    throw const ErrorDatos('No se encontró el establecimiento.');
+  }
 
   @override
   Future<List<Producto>> obtenerProductos({

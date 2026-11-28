@@ -85,7 +85,7 @@ class _PantallaDetalleProductoState extends State<PantallaDetalleProducto> {
         padding: const EdgeInsets.all(16),
         children: [
           Text(
-            'Campus ${widget.campus.nombre} › ${widget.cafeteria.nombre} › '
+            '${widget.campus.nombre} › ${widget.cafeteria.nombre} › '
             '${widget.establecimiento.nombre}',
             style: textos.bodyMedium,
           ),

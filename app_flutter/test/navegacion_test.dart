@@ -34,7 +34,7 @@ void main() {
 
     expect(find.text('Campus Central'), findsOneWidget);
     expect(find.text('Campus Sur'), findsOneWidget);
-    expect(find.text('Campus Posta Zootécnica'), findsOneWidget);
+    expect(find.text('Posta Zootécnica'), findsOneWidget);
   });
 
   testWidgets('Al elegir un campus se ven sus cafeterías y se puede regresar', (

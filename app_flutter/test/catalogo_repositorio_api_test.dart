@@ -79,7 +79,7 @@ void main() {
       if (intentos == 1) {
         throw http.ClientException('Sin conexión');
       }
-      return http.Response('[{"id_campus":1,"nombre":"Central"}]', 200);
+      return http.Response('[{"id_campus":1,"nombre":"Campus Central"}]', 200);
     });
     final repositorio = CatalogoRepositorioApi(
       urlBase: 'http://api.prueba',

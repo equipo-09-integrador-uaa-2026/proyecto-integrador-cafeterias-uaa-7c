@@ -11,6 +11,8 @@ abstract class CatalogoRepositorio {
 
   Future<List<Establecimiento>> obtenerEstablecimientos(String idCafeteria);
 
+  Future<Establecimiento> obtenerEstablecimiento(String idEstablecimiento);
+
   Future<List<Producto>> obtenerProductos({
     required int idCampus,
     required String idEstablecimiento,
