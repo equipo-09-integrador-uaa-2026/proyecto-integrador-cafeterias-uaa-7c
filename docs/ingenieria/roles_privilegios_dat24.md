@@ -40,23 +40,39 @@ Las cinco cuentas nuevas tienen LOGIN y carecen de SUPERUSER, CREATEDB, CREATERO
 Total: 22/22 comprobaciones de privilegios efectivos. Las pruebas con SET ROLE no implican autenticación independiente. El UPDATE y DELETE con WHERE FALSE no modifican filas. La captura del rechazo directo de SELECT password_hash no se localizó; la ausencia de ese privilegio está respaldada por la consulta de catálogo. La sesión volvió a postgres (27).
 
 ## Evidencias
-28 PNG originales en `docs/ingenieria/evidencias_ingenieria/issue_97/`, numeradas cronológicamente. No se alteró su contenido.
+
+Se publicaron 35 capturas PNG originales en:
+
+`docs/ingenieria/evidencias_ingenieria/issue_97/`
+
+- Evidencias 01–28: PostgreSQL.
+- Evidencias 29–35: MongoDB.
+
+Las capturas fueron renombradas y organizadas sin alterar su contenido.
 
 ## Reproducción
 - `database/postgresql/seguridad/roles_privilegios_dat24.sql`: consolidación de comandos manuales; exige que los cinco roles no existan para evitar modificar cuentas preexistentes. No ejecutar sobre la instalación ya configurada.
 - `database/postgresql/seguridad/pruebas_privilegios_dat24.sql`: consultas consolidadas y pruebas por bloques. Las pruebas negativas deben ejecutarse separadamente y finalizar con ROLLBACK.
 - Los archivos consolidados no se ejecutaron como unidad independiente.
+- `database/mongodb/seguridad/roles_privilegios_dat24.js`: consolidación del procedimiento de creación de la cuenta lectora y consulta de usuarios. No contiene contraseñas. No se ejecutó independientemente.
 
 ## Limitaciones y pendientes
 - No se probaron conexiones autenticadas con las cinco cuentas ni la integración completa FastAPI.
 - No se probaron inserciones reales de pedidos con todos los triggers; se verificaron permisos de rutinas y UPDATE sin filas. La revocación de EXECUTE público requiere revisar dependencias de rutinas en futuras pruebas de integración.
 - La autorización por usuario o establecimiento corresponde también a la API; los permisos de tabla no demuestran aislamiento por fila.
 - No se endurecieron CONNECT/TEMP heredados de PUBLIC ni privilegios por defecto de objetos futuros; no se afirma una auditoría exhaustiva de mínimo privilegio.
-- No se revisaron roles MongoDB ni nodos distribuidos. Cifrado y enmascaramiento se abordan en actividades posteriores.
+- No se comprobaron los permisos en todos los nodos distribuidos. El cifrado y enmascaramiento se abordan en actividades posteriores.
 - No se acredita revisión independiente de otra integrante.
 
 ## Conclusión
-Se estableció y comprobó una separación de privilegios PostgreSQL para administración, API y lectura analítica en el entorno local. Los resultados respaldan las operaciones verificadas, con las limitaciones anteriores.
+
+Se estableció y comprobó una separación de privilegios en PostgreSQL y MongoDB para administración, cuentas de servicio y lectura analítica.
+
+En PostgreSQL se obtuvieron 22 de 22 comprobaciones de privilegios satisfactorias y se verificaron operaciones autorizadas y denegadas.
+
+En MongoDB se conservó la cuenta de servicio existente y se creó una cuenta lectora, cuya autenticación, acceso de lectura y restricciones de escritura y acceso a otras bases fueron comprobados.
+
+Los resultados respaldan el cumplimiento funcional local de DAT-24, dentro del alcance y las limitaciones documentadas.
 
 ## Roles y privilegios MongoDB
 
