@@ -11,9 +11,9 @@ void main() {
     final campus = await repositorio.obtenerCampus();
 
     expect(campus.map((c) => c.nombre).toList(), [
-      'Central',
+      'Campus Central',
       'Posta Zootécnica',
-      'Sur',
+      'Campus Sur',
     ]);
     expect(campus.map((c) => c.idCampus).toList(), [1, 2, 3]);
   });

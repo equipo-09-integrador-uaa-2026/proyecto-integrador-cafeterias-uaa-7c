@@ -9,10 +9,10 @@ import 'catalogo_repositorio.dart';
 // los establecimientos, productos y precios son inventados para el prototipo.
 // Los ids de campus siguen el modelo de PostgreSQL: 1 Central, 2 Posta, 3 Sur.
 class CatalogoRepositorioPrueba implements CatalogoRepositorio {
-  static const List<Campus> _campus = [
-    Campus(idCampus: 1, nombre: 'Central'),
+    static const List<Campus> _campus = [
+    Campus(idCampus: 1, nombre: 'Campus Central'),
     Campus(idCampus: 2, nombre: 'Posta Zootécnica'),
-    Campus(idCampus: 3, nombre: 'Sur'),
+    Campus(idCampus: 3, nombre: 'Campus Sur'),
   ];
 
   static const List<Cafeteria> _cafeterias = [

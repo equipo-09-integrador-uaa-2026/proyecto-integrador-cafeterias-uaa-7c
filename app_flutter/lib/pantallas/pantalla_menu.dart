@@ -39,7 +39,7 @@ class PantallaMenu extends StatelessWidget {
                 builder: (_) => PantallaForo(
                   titulo: 'Preguntas: ${establecimiento.nombre}',
                   descripcion:
-                      'Campus ${campus.nombre} › '
+                      '${campus.nombre} › '
                       '${cafeteria.nombre} › ${establecimiento.nombre}',
                   cargarPreguntas: () =>
                       repositorio.obtenerPreguntasDeEstablecimiento(
@@ -65,7 +65,7 @@ class PantallaMenu extends StatelessWidget {
                 padding: const EdgeInsets.all(16),
                 children: [
                   Text(
-                    'Campus ${campus.nombre} › ${cafeteria.nombre} › '
+                    '${campus.nombre} › ${cafeteria.nombre} › '
                     '${establecimiento.nombre}',
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),

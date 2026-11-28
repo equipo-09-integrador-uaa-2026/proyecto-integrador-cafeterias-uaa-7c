@@ -77,7 +77,7 @@ class PantallaInicio extends StatelessWidget {
             for (final campus in listaCampus)
               TarjetaOpcion(
                 icono: Icons.location_city,
-                titulo: 'Campus ${campus.nombre}',
+                titulo: campus.nombre,
                 alTocar: () => Navigator.of(context).push(
                   MaterialPageRoute(
                     builder: (_) => PantallaCafeterias(

@@ -33,7 +33,7 @@ class PantallaEstablecimientos extends StatelessWidget {
                 padding: const EdgeInsets.all(16),
                 children: [
                   Text(
-                    'Campus ${campus.nombre} › ${cafeteria.nombre}',
+                    '${campus.nombre} › ${cafeteria.nombre}',
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
                   const SizedBox(height: 4),
