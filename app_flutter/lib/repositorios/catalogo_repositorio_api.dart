@@ -103,6 +103,22 @@ class CatalogoRepositorioApi implements CatalogoRepositorio {
   }
 
   @override
+  Future<Establecimiento> obtenerEstablecimiento(
+    String idEstablecimiento,
+  ) async {
+    final lista = await _obtenerLista('/api/v1/establecimientos');
+    for (final elemento in lista) {
+      final establecimiento = Establecimiento.desdeJson(
+        elemento as Map<String, dynamic>,
+      );
+      if (establecimiento.idEstablecimiento == idEstablecimiento) {
+        return establecimiento;
+      }
+    }
+    throw const ErrorDatos('No se encontró el establecimiento.');
+  }
+
+  @override
   Future<List<Producto>> obtenerProductos({
     required int idCampus,
     required String idEstablecimiento,

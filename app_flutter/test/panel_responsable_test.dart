@@ -1,13 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:app_flutter/estado/proveedor_sesion.dart';
+import 'package:app_flutter/estado/sesion.dart';
 import 'package:app_flutter/pantallas/pantalla_inicio.dart';
+import 'package:app_flutter/repositorios/autenticacion_repositorio_prueba.dart';
 import 'package:app_flutter/repositorios/catalogo_repositorio_prueba.dart';
 
-Widget crearApp() {
-  return MaterialApp(
-    home: PantallaInicio(repositorio: CatalogoRepositorioPrueba()),
+Widget crearApp(Sesion sesion) {
+  return ProveedorSesion(
+    sesion: sesion,
+    child: MaterialApp(
+      home: PantallaInicio(repositorio: CatalogoRepositorioPrueba()),
+    ),
   );
+}
+
+Future<Sesion> sesionDe(String correo) async {
+  final sesion = Sesion(AutenticacionRepositorioPrueba());
+  await sesion.iniciar(correo, AutenticacionRepositorioPrueba.contrasenaPrueba);
+  return sesion;
 }
 
 Future<void> tocar(WidgetTester tester, Finder elemento) async {
@@ -17,9 +29,11 @@ Future<void> tocar(WidgetTester tester, Finder elemento) async {
 }
 
 void main() {
-  testWidgets('El panel muestra sus secciones', (tester) async {
-    await tester.pumpWidget(crearApp());
+  testWidgets('El gestor ve el panel de su establecimiento', (tester) async {
+    final sesion = await sesionDe('gestor@example.invalid');
+    await tester.pumpWidget(crearApp(sesion));
     await tester.pumpAndSettle();
+
     await tocar(tester, find.byTooltip('Panel del responsable'));
 
     expect(find.text('Antojitos'), findsOneWidget);
@@ -32,8 +46,10 @@ void main() {
   testWidgets('Desde el panel se llega a los productos y al formulario', (
     tester,
   ) async {
-    await tester.pumpWidget(crearApp());
+    final sesion = await sesionDe('gestor@example.invalid');
+    await tester.pumpWidget(crearApp(sesion));
     await tester.pumpAndSettle();
+
     await tocar(tester, find.byTooltip('Panel del responsable'));
     await tocar(tester, find.text('Productos'));
 
@@ -43,5 +59,23 @@ void main() {
 
     expect(find.text('Nuevo producto'), findsOneWidget);
     expect(find.text('Establecimiento: Antojitos'), findsOneWidget);
+  });
+
+  testWidgets('Un cliente no ve el acceso al panel', (tester) async {
+    final sesion = await sesionDe('cliente@example.invalid');
+    await tester.pumpWidget(crearApp(sesion));
+    await tester.pumpAndSettle();
+
+    expect(find.byTooltip('Panel del responsable'), findsNothing);
+    expect(find.byTooltip('Cerrar sesión'), findsOneWidget);
+  });
+
+  testWidgets('Sin sesión no se ve el acceso al panel', (tester) async {
+    final sesion = Sesion(AutenticacionRepositorioPrueba());
+    await tester.pumpWidget(crearApp(sesion));
+    await tester.pumpAndSettle();
+
+    expect(find.byTooltip('Panel del responsable'), findsNothing);
+    expect(find.byTooltip('Iniciar sesión'), findsOneWidget);
   });
 }

@@ -4,6 +4,7 @@ import '../modelos/establecimiento.dart';
 import '../modelos/pregunta.dart';
 import '../modelos/producto.dart';
 import 'catalogo_repositorio.dart';
+import 'error_datos.dart';
 
 // Datos sintéticos. Los nombres de las cafeterías de Campus Central son reales;
 // los establecimientos, productos y precios son inventados para el prototipo.
@@ -282,6 +283,18 @@ class CatalogoRepositorioPrueba implements CatalogoRepositorio {
     String idCafeteria,
   ) async =>
       _establecimientos.where((e) => e.idCafeteria == idCafeteria).toList();
+
+  @override
+  Future<Establecimiento> obtenerEstablecimiento(
+    String idEstablecimiento,
+  ) async {
+    for (final establecimiento in _establecimientos) {
+      if (establecimiento.idEstablecimiento == idEstablecimiento) {
+        return establecimiento;
+      }
+    }
+    throw const ErrorDatos('No se encontró el establecimiento.');
+  }
 
   @override
   Future<List<Producto>> obtenerProductos({

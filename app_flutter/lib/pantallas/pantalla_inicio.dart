@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 
+import '../estado/proveedor_sesion.dart';
+import '../estado/sesion.dart';
 import '../modelos/campus.dart';
 import '../repositorios/catalogo_repositorio.dart';
 import '../widgets/carga_asincrona.dart';
 import '../widgets/tarjeta_opcion.dart';
 import 'pantalla_cafeterias.dart';
 import 'pantalla_foro.dart';
+import 'pantalla_inicio_sesion.dart';
 import 'pantalla_panel_responsable.dart';
 
 class PantallaInicio extends StatelessWidget {
@@ -13,18 +16,21 @@ class PantallaInicio extends StatelessWidget {
 
   const PantallaInicio({super.key, required this.repositorio});
 
-  Future<void> _abrirPanel(BuildContext context) async {
+  Future<void> _abrirPanel(BuildContext context, Sesion sesion) async {
+    final perfil = sesion.perfil;
+    if (perfil == null || perfil.establecimientos.isEmpty) return;
+
     try {
-      // Prototipo: establecimiento de demostración hasta tener
-      // inicio de sesión y roles (FL-30).
-      final establecimientos = await repositorio.obtenerEstablecimientos('100');
-      if (!context.mounted || establecimientos.isEmpty) return;
+      final establecimiento = await repositorio.obtenerEstablecimiento(
+        perfil.establecimientos.first,
+      );
+      if (!context.mounted) return;
 
       Navigator.of(context).push(
         MaterialPageRoute(
           builder: (_) => PantallaPanelResponsable(
             repositorio: repositorio,
-            establecimiento: establecimientos.first,
+            establecimiento: establecimiento,
           ),
         ),
       );
@@ -40,6 +46,9 @@ class PantallaInicio extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final sesion = ProveedorSesion.deOpcional(context);
+    final perfil = sesion?.perfil;
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Cafeterías UAA'),
@@ -57,11 +66,28 @@ class PantallaInicio extends StatelessWidget {
               ),
             ),
           ),
-          IconButton(
-            tooltip: 'Panel del responsable',
-            icon: const Icon(Icons.admin_panel_settings_outlined),
-            onPressed: () => _abrirPanel(context),
-          ),
+          if (sesion != null && sesion.puedeAdministrar)
+            IconButton(
+              tooltip: 'Panel del responsable',
+              icon: const Icon(Icons.admin_panel_settings_outlined),
+              onPressed: () => _abrirPanel(context, sesion),
+            ),
+          if (sesion != null)
+            sesion.iniciada
+                ? IconButton(
+                    tooltip: 'Cerrar sesión',
+                    icon: const Icon(Icons.logout),
+                    onPressed: sesion.cerrar,
+                  )
+                : IconButton(
+                    tooltip: 'Iniciar sesión',
+                    icon: const Icon(Icons.login),
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const PantallaInicioSesion(),
+                      ),
+                    ),
+                  ),
         ],
       ),
       body: CargaAsincrona<List<Campus>>(
@@ -69,6 +95,15 @@ class PantallaInicio extends StatelessWidget {
         construir: (context, listaCampus) => ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            if (sesion != null && sesion.iniciada) ...[
+              Text(
+                perfil != null
+                    ? 'Sesión iniciada como ${perfil.nombre}'
+                    : 'Sesión iniciada',
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+              const SizedBox(height: 8),
+            ],
             Text(
               'Elige un campus',
               style: Theme.of(context).textTheme.titleLarge,
