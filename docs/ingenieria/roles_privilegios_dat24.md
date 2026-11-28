@@ -57,3 +57,33 @@ Total: 22/22 comprobaciones de privilegios efectivos. Las pruebas con SET ROLE n
 
 ## Conclusión
 Se estableció y comprobó una separación de privilegios PostgreSQL para administración, API y lectura analítica en el entorno local. Los resultados respaldan las operaciones verificadas, con las limitaciones anteriores.
+
+## Roles y privilegios MongoDB
+
+Se reutilizó el contenedor cafeterias-analitica-mongodb-1 con MongoDB 8.0.38.
+
+### Matriz de roles
+
+| Cuenta | Rol | Alcance |
+|---|---|---|
+| mongo_root_local | root | Administración global |
+| cafeterias_analitica | readWrite | Base cafeterias_uaa_analitica |
+| cafeterias_mongo_lector | read | Base cafeterias_uaa_analitica |
+
+Se conservaron las cuentas existentes y se creó únicamente una cuenta de solo lectura.
+
+### Resultados de las pruebas
+
+| Prueba | Resultado |
+|---|---|
+| Autenticación de la cuenta lectora | Satisfactoria |
+| Consulta de colecciones | Autorizada |
+| Lectura de documentos | Autorizada |
+| Eliminación de documentos | Denegada |
+| Lectura de otra base de datos | Denegada |
+
+La cuenta lectora no posee privilegios de escritura ni permisos de acceso a la base utilizada en DAT-23.
+
+No se modificaron las credenciales ni los privilegios de las cuentas existentes.
+
+Las pruebas se realizaron mediante mongosh con autenticación real de la cuenta lectora.
