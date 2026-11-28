@@ -1,11 +1,13 @@
 # Integración local Flutter–FastAPI
 
 **Proyecto:** Cafeterías UAA
-**Issues relacionados:** Python #85 y #76; Flutter #84; Ingeniería de Datos #80.
+**Issues relacionados:** Python #85 y #76; Flutter #84 y #93 (FL-30); Ingeniería de Datos #80.
 
 ## API disponible
 
 URL local de desarrollo: `http://127.0.0.1:8000` (cuando Flutter y FastAPI se ejecutan en la misma computadora).
+
+**Estado de este documento:** contrato de API disponible para integración; las pruebas de interfaz Flutter con los foros siguen pendientes de coordinación con el equipo.
 
 | Método | Ruta | Propósito |
 |---|---|---|
@@ -16,14 +18,20 @@ URL local de desarrollo: `http://127.0.0.1:8000` (cuando Flutter y FastAPI se ej
 | GET | `/api/v1/productos` | Consultar productos |
 | GET | `/api/v1/categorias` | Consultar categorías (UUID y nombre) |
 | POST | `/api/v1/auth/login` | Iniciar sesión y obtener JWT |
+| GET | `/api/v1/auth/me` | Consultar perfil, roles y establecimientos activos administrables (JWT) |
 | POST | `/api/v1/pedidos` | Registrar pedido autenticado |
 | GET | `/api/v1/pedidos/mios` | Listar pedidos propios |
 | GET | `/api/v1/pedidos/{id_pedido}` | Consultar detalle e historial propio |
 | PATCH | `/api/v1/admin/pedidos/{id_pedido}/estado` | Cambiar estado con permisos administrativos |
+| GET | `/api/v1/foros` | Listar foros disponibles (público) |
+| GET | `/api/v1/foros/{id_foro}/preguntas` | Leer preguntas; `id_campus` opcional solo en el general (público) |
+| POST | `/api/v1/foros/{id_foro}/preguntas` | Publicar pregunta (JWT) |
+| GET | `/api/v1/preguntas/{id_pregunta}/respuestas` | Leer respuestas (público) |
+| POST | `/api/v1/preguntas/{id_pregunta}/respuestas` | Responder con autorización administrativa (JWT) |
 
 Existen además endpoints para administrar productos y menús bajo `/api/v1/admin`.
 
-Los identificadores de cafeterías, establecimientos, productos, categorías y pedidos se representan mediante UUID al utilizar PostgreSQL. En las respuestas de pedidos, los importes se expresan como enteros en **centavos**.
+Los identificadores de cafeterías, establecimientos, productos, categorías, pedidos, foros, preguntas y respuestas se representan mediante UUID al utilizar PostgreSQL. En las respuestas de pedidos, los importes se expresan como enteros en **centavos**.
 
 ## Ejecución local
 
@@ -59,15 +67,20 @@ Para comenzar con una base vacía, se utiliza el esquema del proyecto `database/
 | `DATABASE_URL_AUTH` | `cafeterias_auth` | Verificación de credenciales |
 | `DATABASE_URL_PEDIDOS` | `cafeterias_pedidos` | Registro y consultas privadas de pedidos |
 | `DATABASE_URL_WRITE` | `cafeterias_writer` | Administración de catálogo y cambios de estado |
+| `DATABASE_URL_FOROS` | `cafeterias_foros` | Lectura pública de foros, preguntas y respuestas |
+| `DATABASE_URL_FOROS_WRITE` | `cafeterias_foros_writer` | Publicaciones autenticadas de preguntas y respuestas |
 | `CAFETERIAS_JWT_SECRET` | Secreto local de al menos 32 bytes | Firma y validación de JWT |
 | `CAFETERIAS_CORS_ORIGINS` | `http://localhost:8080` | Origen autorizado de Flutter web |
 
 Las variables de conexión se establecen en la **misma terminal de PowerShell desde la que se inicia Uvicorn**. Nunca se deben subir contraseñas, secretos, JWT ni cadenas de conexión completas a Git.
 
-La configuración del rol `cafeterias_pedidos` y los privilegios para estados se reproduce mediante:
+La configuración de roles y privilegios de pedidos, perfil y foros se reproduce mediante:
 
 - `database/postgresql/seguridad/permisos_pedidos.sql`
 - `database/postgresql/seguridad/permisos_estados_pedido.sql`
+- `database/postgresql/seguridad/permisos_perfil_usuario.sql`
+- `database/postgresql/seguridad/permisos_foros.sql`
+- `database/postgresql/seguridad/permisos_publicaciones_foros.sql`
 
 Ejecutar cada script como administrador en una base de desarrollo compatible. Los scripts de permisos no sustituyen la instalación del esquema, de las funciones ni del trigger de actualización de totales. Los roles y contraseñas de conexión deben prepararse por separado en cada computadora.
 
@@ -105,7 +118,7 @@ $env:DATABASE_URL_SETUP = "postgresql://postgres:${clave}@127.0.0.1:5432/cafeter
 Remove-Variable secreto, credencial, clave
 ```
 
-Esta conexión administrativa se usa **exclusivamente** para preparar cuentas; no debe emplearse como `DATABASE_URL_AUTH`, `DATABASE_URL_PEDIDOS` ni `DATABASE_URL_WRITE`.
+Esta conexión administrativa se usa **exclusivamente** para preparar cuentas; no debe emplearse como ninguna de las conexiones de la API (`DATABASE_URL_AUTH`, `DATABASE_URL_PEDIDOS`, `DATABASE_URL_WRITE`, `DATABASE_URL_FOROS` o `DATABASE_URL_FOROS_WRITE`).
 
 ### Crear cuentas ficticias
 
@@ -129,9 +142,13 @@ Elimina la conexión administrativa de preparación después de usarla:
 Remove-Item Env:DATABASE_URL_SETUP
 ```
 
-### Comprobar login
+### Comprobar login y perfil
 
 En `http://127.0.0.1:8000/docs`, ejecutar `POST /api/v1/auth/login` con una cuenta creada localmente. Una contraseña correcta debe devolver HTTP 200 con un JWT; una incorrecta debe producir HTTP 401.
+
+Para el control visual del panel FL-30, solicitar `GET /api/v1/auth/me` con `Authorization: Bearer <token>`. La respuesta incluye `id_usuario` (UUID), `nombre`, `roles` (nombres como `USUARIO_GENERAL` y `ADMIN_ESTABLECIMIENTO`) y `establecimientos` (UUID de establecimientos activos que puede administrar).
+
+La respuesta de `/auth/me` no incluye hashes, contraseñas ni el token. El rol de Flutter solo controla la **visibilidad** del panel: las operaciones de administración siguen verificando permisos en FastAPI/PostgreSQL. Sin JWT válido corresponde HTTP 401.
 
 ## Integración de pedidos con Flutter
 
@@ -147,7 +164,8 @@ Ejemplo de `POST /api/v1/pedidos`:
   "productos": [
     {
       "id_producto": "50000000-0000-4000-8000-000000000101",
-      "cantidad": 2
+      "cantidad": 2,
+      "comentario": "Sin cebolla y sin salsa"
     }
   ],
   "metodo_pago": "EFECTIVO"
@@ -160,16 +178,68 @@ Ejemplo de `POST /api/v1/pedidos`:
 - `GET /api/v1/pedidos/{id_pedido}` devuelve datos generales, productos, subtotales e historial; un pedido ajeno devuelve HTTP 404.
 - El gestor asignado al establecimiento (o el administrador general) puede utilizar `PATCH /api/v1/admin/pedidos/{id_pedido}/estado` con un cuerpo como `{"estado":"ACEPTADO"}`. Las transiciones inválidas se rechazan.
 
-El carrito actual de Flutter permite introducir comentarios por producto, pero **todavía no se persisten** en PostgreSQL ni forman parte del contrato de registro. Vanessa está revisando la incorporación de ese campo en el Issue #80; no se deben enviar campos adicionales hasta que se actualice el esquema y la API.
+El campo `comentario` es opcional por **línea de producto** (no por cada unidad), admite hasta 500 caracteres y se normaliza: un texto vacío o solo con espacios se almacena como `NULL`. La columna `detalle_pedido.comentario` y la API ya admiten esta funcionalidad; la prueba completa desde el carrito Flutter debe validarse conjuntamente.
 
-## Limitaciones
+## Integración de foros con Flutter
 
-- Las bases PostgreSQL locales no se sincronizan automáticamente; cada integrante debe preparar su esquema, permisos, datos y usuarios de prueba.
-- Los datos sintéticos no son oficiales.
-- Los pedidos y la autenticación requieren PostgreSQL; los endpoints de catálogo pueden utilizar datos demo.
-- El módulo de pedidos está implementado y probado en Swagger, pero **la conexión real del carrito desde Flutter sigue pendiente de validación conjunta**.
-- Los pagos son simulados; no se cobra dinero real. No hay registro público de cuentas.
-- No se guardan todavía comentarios por producto ni personalizaciones individuales.
-- Los pedidos carecen de paginación, idempotencia de solicitudes repetidas y automatización de no recogidos.
-- Los endpoints de foros esperan la consolidación del esquema PostgreSQL del Issue #80. El cliente Flutter mantiene temporalmente datos de prueba en foros.
-- Para intercambiar credenciales y tokens entre dispositivos se requiere HTTPS o un canal privado seguro. CORS por sí solo no cifra las comunicaciones.
+**Documentación técnica:** [`foros_postgresql.md`](foros_postgresql.md).
+
+La base PostgreSQL consolidada utiliza las entidades `foro`, `pregunta` y `respuesta`; ya no existe la antigua tabla FAQ. Hay un foro **general** (`id_establecimiento: null`) y un foro por establecimiento. Un foro particular representa un establecimiento específico, no una cafetería completa.
+
+### Contrato de lectura
+
+1. `GET /api/v1/foros`: devuelve `id_foro`, `id_establecimiento`, `nombre_establecimiento` e `id_campus`. El foro general tiene los tres últimos campos en `null`.
+2. `GET /api/v1/foros/{id_foro}/preguntas`: devuelve una lista de preguntas con `id_pregunta`, `id_foro`, `id_usuario`, `autor`, `id_campus`, `contenido`, `fecha_creacion`. En foro general se puede filtrar por `?id_campus=1`; en el particular está prohibido filtrar por campus.
+3. `GET /api/v1/preguntas/{id_pregunta}/respuestas`: devuelve respuestas con `id_respuesta`, `id_pregunta`, `id_usuario`, `autor`, `contenido`, `fecha_creacion`.
+
+Las tres consultas son públicas: no requieren iniciar sesión. Devuelven HTTP 200 y una lista (posiblemente vacía); un foro o pregunta inexistente devuelve HTTP 404. Los listados de preguntas y respuestas tienen límite de 100 filas, sin paginación.
+
+### Publicación autenticada
+
+Para publicar, Flutter debe iniciar sesión y enviar el JWT mediante `Authorization: Bearer <token>`. El autor se obtiene del token en FastAPI; **no** se envía `id_usuario` en el cuerpo JSON.
+
+Pregunta en foro general:
+
+```json
+{
+  "contenido": "¿Qué opciones vegetarianas hay esta semana?",
+  "id_campus": 1
+}
+```
+
+Pregunta en foro de establecimiento (sin campus):
+
+```json
+{
+  "contenido": "¿A qué hora comienzan los desayunos?"
+}
+```
+
+Respuesta de un gestor autorizado:
+
+```json
+{
+  "contenido": "Los desayunos comienzan a las 8:00 (ejemplo de prueba)."
+}
+```
+
+Los endpoints POST devuelven HTTP 201 con identificadores UUID y fecha. `contenido` admite un máximo de 2000 caracteres; se eliminan espacios extremos, y textos vacíos o tipos incorrectos se rechazan con HTTP 422.
+
+**Política inicial de respuestas:** en el foro general solo responde `ADMIN_GENERAL`; en el particular responde `ADMIN_GENERAL` o un `ADMIN_ESTABLECIMIENTO` asignado al establecimiento activo. Los usuarios autenticados pueden **preguntar**; el usuario general no puede **responder** bajo esta política. Operaciones no autorizadas devuelven HTTP 403 y JWT ausente o inválido HTTP 401.
+
+### Adaptación necesaria del cliente Flutter
+
+En `main` se observó que `app_flutter/lib/modelos/pregunta.dart` utiliza `int idPregunta` y objetos simulados con `autor`, `texto` y `respuestas` anidadas. El backend utiliza **UUID como cadenas JSON** y devuelve preguntas y respuestas por endpoints separados. La integración requerirá actualizar el modelo, el repositorio API, las conversiones JSON y las pantallas. La existencia de los endpoints no implica que esa integración Flutter ya se haya probado.
+
+## Limitaciones y notas de seguridad
+
+- Cada integrante debe preparar su esquema, roles, permisos, cuentas y datos locales de PostgreSQL; no se sincronizan automáticamente.
+- Las pruebas y ejemplos usan datos sintéticos, no información oficial de la UAA.
+- Las operaciones de autenticación, pedidos y foros requieren PostgreSQL. Solo algunas consultas de catálogo soportan datos demo.
+- El pago es simulado; no hay cobros reales ni registro público de cuentas.
+- Pedidos: sin paginación, idempotencia de reintentos ni marcado automático `NO_RECOGIDO`.
+- Foros: sin edición, eliminación, moderación, paginación ni control de frecuencia de publicaciones; la política de respuestas debe validarse con el equipo antes de producción.
+- Los nombres de autores se exponen en las consultas públicas de foros; el equipo debe decidir cómo gestionar privacidad y moderación si incorpora cuentas reales.
+- La lectura de foros usa `cafeterias_foros` (solo lectura) y la publicación usa `cafeterias_foros_writer` (INSERT por columnas); ninguna de las dos conexiones debe utilizar la cuenta `postgres` de administración.
+- CORS no cifra las comunicaciones: el uso de JWT con equipos remotos requiere HTTPS o un canal protegido.
+- Las pruebas de integración de Flutter con el backend de pedidos y foros deben verificarse conjuntamente antes de declarar el flujo multiplataforma completado.
