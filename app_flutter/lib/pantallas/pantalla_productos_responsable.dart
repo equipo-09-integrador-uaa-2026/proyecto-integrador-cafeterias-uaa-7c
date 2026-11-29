@@ -2,51 +2,70 @@ import 'package:flutter/material.dart';
 
 import '../modelos/establecimiento.dart';
 import '../modelos/producto.dart';
+import '../repositorios/administracion_repositorio.dart';
+import '../repositorios/administracion_repositorio_prueba.dart';
 import '../repositorios/catalogo_repositorio.dart';
 import '../widgets/carga_asincrona.dart';
 import '../widgets/tarjeta_producto.dart';
 import 'pantalla_formulario_producto.dart';
 
-class PantallaProductosResponsable extends StatelessWidget {
+class PantallaProductosResponsable extends StatefulWidget {
   final CatalogoRepositorio repositorio;
+  final AdministracionRepositorio administracion;
   final Establecimiento establecimiento;
 
   const PantallaProductosResponsable({
     super.key,
     required this.repositorio,
     required this.establecimiento,
+    this.administracion = const AdministracionRepositorioPrueba(),
   });
 
   @override
+  State<PantallaProductosResponsable> createState() =>
+      _PantallaProductosResponsableState();
+}
+
+class _PantallaProductosResponsableState
+    extends State<PantallaProductosResponsable> {
+  // Al cambiar este número, la lista se vuelve a cargar desde la API.
+  int _version = 0;
+
+  void _recargar() => setState(() => _version++);
+
+  Future<void> _abrirFormulario() async {
+    final guardado = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => PantallaFormularioProducto(
+          idEstablecimiento: widget.establecimiento.idEstablecimiento,
+          nombreEstablecimiento: widget.establecimiento.nombre,
+          administracion: widget.administracion,
+        ),
+      ),
+    );
+    if (guardado == true) _recargar();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final establecimiento = widget.establecimiento;
+
     return Scaffold(
       appBar: AppBar(title: const Text('Productos')),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => PantallaFormularioProducto(
-              idEstablecimiento: establecimiento.idEstablecimiento,
-              nombreEstablecimiento: establecimiento.nombre,
-            ),
-          ),
-        ),
+        onPressed: _abrirFormulario,
         icon: const Icon(Icons.add),
         label: const Text('Agregar producto'),
       ),
       body: CargaAsincrona<List<Producto>>(
-        cargar: () => repositorio.obtenerProductos(
+        key: ValueKey(_version),
+        cargar: () => widget.repositorio.obtenerProductos(
           idCampus: establecimiento.idCampus,
           idEstablecimiento: establecimiento.idEstablecimiento,
         ),
         construir: (context, productos) => ListView(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
           children: [
-            Text(
-              'La edición y el cambio de disponibilidad estarán disponibles '
-              'en la 3ª entrega.',
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            const SizedBox(height: 12),
             if (productos.isEmpty)
               const Center(child: Text('Aún no hay productos registrados.'))
             else
