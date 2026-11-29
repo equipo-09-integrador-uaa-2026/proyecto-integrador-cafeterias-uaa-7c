@@ -25,6 +25,7 @@ class PantallaProductosResponsable extends StatelessWidget {
         onPressed: () => Navigator.of(context).push(
           MaterialPageRoute(
             builder: (_) => PantallaFormularioProducto(
+              idEstablecimiento: establecimiento.idEstablecimiento,
               nombreEstablecimiento: establecimiento.nombre,
             ),
           ),
