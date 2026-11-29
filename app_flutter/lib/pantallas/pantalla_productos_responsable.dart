@@ -38,13 +38,14 @@ class _PantallaProductosResponsableState
 
   void _recargar() => setState(() => _version++);
 
-  Future<void> _abrirFormulario() async {
+  Future<void> _abrirFormulario([Producto? producto]) async {
     final guardado = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         builder: (_) => PantallaFormularioProducto(
           idEstablecimiento: widget.establecimiento.idEstablecimiento,
           nombreEstablecimiento: widget.establecimiento.nombre,
           administracion: widget.administracion,
+          producto: producto,
         ),
       ),
     );
@@ -126,6 +127,11 @@ class _PantallaProductosResponsableState
                   ingredientes: producto.ingredientes,
                 ),
                 SwitchListTile(
+                  secondary: IconButton(
+                    tooltip: 'Editar ${producto.nombre}',
+                    icon: const Icon(Icons.edit_outlined),
+                    onPressed: () => _abrirFormulario(producto),
+                  ),
                   title: const Text('Disponible'),
                   value: producto.disponible,
                   onChanged: _cambiando.contains(producto.idProducto)

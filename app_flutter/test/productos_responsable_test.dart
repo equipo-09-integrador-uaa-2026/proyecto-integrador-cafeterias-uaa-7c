@@ -111,4 +111,17 @@ void main() {
       findsOneWidget,
     );
   });
+    testWidgets('El botón de editar abre el formulario con los datos', (
+    tester,
+  ) async {
+    await abrirProductos(tester, const AdministracionRepositorioPrueba());
+
+    final editar = find.byTooltip('Editar Molletes');
+    await tester.ensureVisible(editar);
+    await tester.tap(editar);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Editar producto'), findsOneWidget);
+    expect(find.widgetWithText(TextFormField, 'Molletes'), findsOneWidget);
+  });
 }

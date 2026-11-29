@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../estado/proveedor_sesion.dart';
 import '../modelos/categoria.dart';
+import '../modelos/producto.dart';
 import '../repositorios/administracion_repositorio.dart';
 import '../repositorios/administracion_repositorio_prueba.dart';
 import '../repositorios/error_datos.dart';
@@ -12,11 +13,15 @@ class PantallaFormularioProducto extends StatefulWidget {
   final String nombreEstablecimiento;
   final AdministracionRepositorio administracion;
 
+  // Si se recibe un producto, el formulario funciona en modo edición.
+  final Producto? producto;
+
   const PantallaFormularioProducto({
     super.key,
     required this.idEstablecimiento,
     required this.nombreEstablecimiento,
     this.administracion = const AdministracionRepositorioPrueba(),
+    this.producto,
   });
 
   @override
@@ -36,10 +41,20 @@ class _PantallaFormularioProductoState
   bool _guardando = false;
   String? _error;
 
+  bool get _editando => widget.producto != null;
+
   @override
   void initState() {
     super.initState();
     _categorias = widget.administracion.obtenerCategorias();
+
+    final producto = widget.producto;
+    if (producto != null) {
+      _nombre.text = producto.nombre;
+      _descripcion.text = producto.descripcion;
+      _precio.text = (producto.precioCentavos / 100).toStringAsFixed(2);
+      _disponible = producto.disponible;
+    }
   }
 
   @override
@@ -54,6 +69,52 @@ class _PantallaFormularioProductoState
     setState(() {
       _categorias = widget.administracion.obtenerCategorias();
     });
+  }
+
+  Future<void> _crear(String token, String idCategoria, int precio) async {
+    await widget.administracion.crearProducto(
+      token: token,
+      idEstablecimiento: widget.idEstablecimiento,
+      idCategoria: idCategoria,
+      nombre: _nombre.text.trim(),
+      descripcion: _descripcion.text.trim(),
+      precioCentavos: precio,
+      disponible: _disponible,
+    );
+  }
+
+  Future<void> _editar(
+    Producto producto,
+    String token,
+    String idCategoria,
+    int precio,
+  ) async {
+    // Los ingredientes, alérgenos e imagen se conservan como estaban,
+    // porque la API reemplaza todos los datos generales.
+    await widget.administracion.editarProducto(
+      token: token,
+      idEstablecimiento: widget.idEstablecimiento,
+      idProducto: producto.idProducto,
+      idCategoria: idCategoria,
+      nombre: _nombre.text.trim(),
+      descripcion: _descripcion.text.trim(),
+      ingredientes: producto.ingredientes,
+      alergenos: producto.alergenos,
+      imagenUrl: producto.imagenUrl,
+    );
+
+    // El precio y la disponibilidad solo se envían si cambiaron.
+    final cambioPrecio = precio != producto.precioCentavos;
+    final cambioDisponible = _disponible != producto.disponible;
+    if (cambioPrecio || cambioDisponible) {
+      await widget.administracion.cambiarMenu(
+        token: token,
+        idEstablecimiento: widget.idEstablecimiento,
+        idProducto: producto.idProducto,
+        precioCentavos: cambioPrecio ? precio : null,
+        disponible: cambioDisponible ? _disponible : null,
+      );
+    }
   }
 
   Future<void> _guardar() async {
@@ -73,6 +134,8 @@ class _PantallaFormularioProductoState
 
     final mensajero = ScaffoldMessenger.of(context);
     final navegador = Navigator.of(context);
+    final precio = convertirPrecioACentavos(_precio.text);
+    final producto = widget.producto;
 
     setState(() {
       _guardando = true;
@@ -80,17 +143,17 @@ class _PantallaFormularioProductoState
     });
 
     try {
-      await widget.administracion.crearProducto(
-        token: token,
-        idEstablecimiento: widget.idEstablecimiento,
-        idCategoria: idCategoria,
-        nombre: _nombre.text.trim(),
-        descripcion: _descripcion.text.trim(),
-        precioCentavos: convertirPrecioACentavos(_precio.text),
-        disponible: _disponible,
-      );
+      if (producto == null) {
+        await _crear(token, idCategoria, precio);
+      } else {
+        await _editar(producto, token, idCategoria, precio);
+      }
       mensajero.showSnackBar(
-        const SnackBar(content: Text('Producto guardado.')),
+        SnackBar(
+          content: Text(
+            producto == null ? 'Producto guardado.' : 'Producto actualizado.',
+          ),
+        ),
       );
       navegador.pop(true);
     } on ErrorDatos catch (error) {
@@ -155,9 +218,12 @@ class _PantallaFormularioProductoState
   @override
   Widget build(BuildContext context) {
     final colores = Theme.of(context).colorScheme;
+    final textos = Theme.of(context).textTheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Nuevo producto')),
+      appBar: AppBar(
+        title: Text(_editando ? 'Editar producto' : 'Nuevo producto'),
+      ),
       body: Form(
         key: _formulario,
         autovalidateMode: AutovalidateMode.onUserInteraction,
@@ -166,8 +232,15 @@ class _PantallaFormularioProductoState
           children: [
             Text(
               'Establecimiento: ${widget.nombreEstablecimiento}',
-              style: Theme.of(context).textTheme.bodyMedium,
+              style: textos.bodyMedium,
             ),
+            if (_editando) ...[
+              const SizedBox(height: 8),
+              Text(
+                'Vuelve a elegir la categoría del producto antes de guardar.',
+                style: textos.bodySmall,
+              ),
+            ],
             const SizedBox(height: 16),
             TextFormField(
               controller: _nombre,
@@ -212,10 +285,7 @@ class _PantallaFormularioProductoState
               onChanged: (valor) => setState(() => _disponible = valor),
             ),
             const SizedBox(height: 8),
-            Text(
-              '* Campos obligatorios',
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
+            Text('* Campos obligatorios', style: textos.bodySmall),
             if (_error != null) ...[
               const SizedBox(height: 16),
               Text(_error!, style: TextStyle(color: colores.error)),

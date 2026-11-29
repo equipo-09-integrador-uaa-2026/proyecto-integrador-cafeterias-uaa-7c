@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:app_flutter/estado/proveedor_sesion.dart';
 import 'package:app_flutter/estado/sesion.dart';
+import 'package:app_flutter/modelos/producto.dart';
 import 'package:app_flutter/pantallas/pantalla_formulario_producto.dart';
 import 'package:app_flutter/repositorios/administracion_repositorio.dart';
 import 'package:app_flutter/repositorios/administracion_repositorio_prueba.dart';
@@ -29,6 +30,54 @@ class AdministracionSinPermiso extends AdministracionRepositorioPrueba {
   }
 }
 
+// Guarda lo que recibe al editar, para comprobar qué mandó el formulario.
+class AdministracionQueRegistra extends AdministracionRepositorioPrueba {
+  AdministracionQueRegistra();
+
+  final List<String> llamadas = [];
+  List<String>? ingredientesEnviados;
+  int? precioEnviado;
+
+  @override
+  Future<void> editarProducto({
+    required String token,
+    required String idEstablecimiento,
+    required String idProducto,
+    required String idCategoria,
+    required String nombre,
+    required String descripcion,
+    required List<String> ingredientes,
+    required String alergenos,
+    required String? imagenUrl,
+  }) async {
+    llamadas.add('editar');
+    ingredientesEnviados = ingredientes;
+  }
+
+  @override
+  Future<void> cambiarMenu({
+    required String token,
+    required String idEstablecimiento,
+    required String idProducto,
+    int? precioCentavos,
+    bool? disponible,
+  }) async {
+    llamadas.add('menu');
+    precioEnviado = precioCentavos;
+  }
+}
+
+const productoExistente = Producto(
+  idProducto: 'p1',
+  idEstablecimiento: '10',
+  idCampus: 1,
+  nombre: 'Molletes',
+  precioCentavos: 3550,
+  disponible: true,
+  ingredientes: ['Pan bolillo'],
+  alergenos: 'Gluten',
+);
+
 Future<Sesion> sesionGestor() async {
   final sesion = Sesion(AutenticacionRepositorioPrueba());
   await sesion.iniciar(
@@ -44,6 +93,7 @@ Widget crearApp(
   Sesion sesion, {
   AdministracionRepositorio administracion =
       const AdministracionRepositorioPrueba(),
+  Producto? producto,
 }) {
   return ProveedorSesion(
     sesion: sesion,
@@ -58,6 +108,7 @@ Widget crearApp(
                     idEstablecimiento: '10',
                     nombreEstablecimiento: 'Antojitos',
                     administracion: administracion,
+                    producto: producto,
                   ),
                 ),
               ),
@@ -74,10 +125,22 @@ Future<void> abrirFormulario(
   WidgetTester tester, {
   AdministracionRepositorio administracion =
       const AdministracionRepositorioPrueba(),
+  Producto? producto,
 }) async {
   final sesion = await sesionGestor();
-  await tester.pumpWidget(crearApp(sesion, administracion: administracion));
+  await tester.pumpWidget(
+    crearApp(sesion, administracion: administracion, producto: producto),
+  );
   await tester.tap(find.text('Abrir formulario'));
+  await tester.pumpAndSettle();
+}
+
+Future<void> elegirCategoria(WidgetTester tester) async {
+  final selector = find.byType(DropdownButtonFormField<String>);
+  await tester.ensureVisible(selector);
+  await tester.tap(selector);
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Comida').last);
   await tester.pumpAndSettle();
 }
 
@@ -90,18 +153,13 @@ Future<void> llenarDatosValidos(WidgetTester tester) async {
     find.widgetWithText(TextFormField, 'Precio *'),
     '35.50',
   );
-
-  final selector = find.byType(DropdownButtonFormField<String>);
-  await tester.ensureVisible(selector);
-  await tester.tap(selector);
-  await tester.pumpAndSettle();
-  await tester.tap(find.text('Comida').last);
-  await tester.pumpAndSettle();
+  await elegirCategoria(tester);
 }
 
 Future<void> guardar(WidgetTester tester) async {
   final boton = find.text('Guardar producto');
   await tester.ensureVisible(boton);
+  await tester.pumpAndSettle();
   await tester.tap(boton);
   await tester.pumpAndSettle();
 }
@@ -167,5 +225,37 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Nuevo producto'), findsOneWidget);
+  });
+
+  testWidgets('Al editar conserva los ingredientes y envía el nuevo precio', (
+    tester,
+  ) async {
+    final administracion = AdministracionQueRegistra();
+    await abrirFormulario(
+      tester,
+      administracion: administracion,
+      producto: productoExistente,
+    );
+
+    expect(find.text('Editar producto'), findsOneWidget);
+    final campoPrecio = tester.widget<TextFormField>(
+      find.widgetWithText(TextFormField, 'Precio *'),
+    );
+    expect(campoPrecio.controller!.text, '35.50');
+    
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Precio *'),
+      '40',
+    );
+    await elegirCategoria(tester);
+    await guardar(tester);
+
+    expect(administracion.llamadas, ['editar', 'menu']);
+    expect(administracion.ingredientesEnviados, ['Pan bolillo']);
+    expect(administracion.precioEnviado, 4000);
+    expect(find.text('Producto actualizado.'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
   });
 }
