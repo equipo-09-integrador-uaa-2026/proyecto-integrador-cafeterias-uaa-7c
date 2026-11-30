@@ -304,12 +304,12 @@ La revisión corresponde al Issue #38 — DAT-09.
 
 ## DEC-016 — Implementación experimental de fragmentación horizontal PostgreSQL por campus mediante Docker Compose
 
-**Fecha:** 18/11/2026  
-**Estado:** Aplicada en el entorno experimental de DAT-11; pendiente de integración y validación para el sistema completo.  
-**Responsable:** Vanessa Carolina Torres Rojas  
-**Materia:** Ingeniería de Datos I  
-**Entrega:** Segunda  
-**Issue relacionado:** #44 — DAT-11  
+**Fecha:** 18/11/2026
+**Estado:** Aplicada en el entorno experimental de DAT-11; pendiente de integración y validación para el sistema completo.
+**Responsable:** Vanessa Carolina Torres Rojas
+**Materia:** Ingeniería de Datos I
+**Entrega:** Segunda
+**Issue relacionado:** #44 — DAT-11
 **Decisiones relacionadas:** DEC-002, DEC-008, DEC-009, DEC-014 y DEC-015.
 
 ### Contexto
@@ -547,11 +547,11 @@ La modalidad asíncrona evita exigir confirmación de la réplica para cada escr
 
 ## DEC-018 — Failover manual PostgreSQL mediante promoción controlada de réplica
 
-**Fecha:** 18/11/2026  
-**Estado:** Aplicada y verificada en el entorno experimental de DAT-16; pendiente de automatización e integración con el sistema completo.  
-**Responsable:** Vanessa Carolina Torres Rojas  
-**Materia:** Ingeniería de Datos I  
-**Entrega:** Segunda  
+**Fecha:** 18/11/2026
+**Estado:** Aplicada y verificada en el entorno experimental de DAT-16; pendiente de automatización e integración con el sistema completo.
+**Responsable:** Vanessa Carolina Torres Rojas
+**Materia:** Ingeniería de Datos I
+**Entrega:** Segunda
 **Issue relacionado:** #54 — DAT-16
 
 ### Contexto
@@ -710,11 +710,11 @@ Los resultados corresponden exclusivamente al entorno experimental y a los datos
 
 ## DEC-019 — Simulación controlada de partición de red PostgreSQL mediante Docker
 
-**Fecha:** 25/11/2026  
-**Estado:** Aplicada y verificada en el entorno experimental de DAT-17; pendiente de integración con el sistema completo.  
-**Responsable:** Vanessa Carolina Torres Rojas  
-**Materia:** Ingeniería de Datos I  
-**Entrega:** Segunda  
+**Fecha:** 25/11/2026
+**Estado:** Aplicada y verificada en el entorno experimental de DAT-17; pendiente de integración con el sistema completo.
+**Responsable:** Vanessa Carolina Torres Rojas
+**Materia:** Ingeniería de Datos I
+**Entrega:** Segunda
 **Issue relacionado:** #66 — DAT-17
 
 ### Contexto
@@ -929,12 +929,12 @@ La tolerancia a particiones se analizó exclusivamente dentro del escenario expe
 
 ## DEC-020 — Recuperación y resincronización del antiguo primario PostgreSQL
 
-**Fecha:** 25/11/2026  
+**Fecha:** 25/11/2026
 **Estado:** Aplicada y verificada en el entorno experimental de DAT-18; evidencias incorporadas e integración a main completada.
 **Evidencias:** `docs/ingenieria/evidencias_ingenieria/issue_69/` — 36 capturas PNG organizadas y numeradas con el prefijo `issue69_`.
-**Responsable:** Vanessa Carolina Torres Rojas  
-**Materia:** Ingeniería de Datos I  
-**Entrega:** Segunda  
+**Responsable:** Vanessa Carolina Torres Rojas
+**Materia:** Ingeniería de Datos I
+**Entrega:** Segunda
 **Issue relacionado:** #69 — DAT-18
 
 ### Contexto
@@ -1137,11 +1137,11 @@ El script de verificación automatizada finalizó con:
 
 ## DEC-021 — Monitoreo configurable de nodos PostgreSQL mediante PowerShell
 
-**Fecha:** 26/11/2026  
-**Estado:** Aplicada y verificada en el entorno experimental de DAT-19; pendiente de integración con el sistema completo.  
-**Responsable:** Vanessa Carolina Torres Rojas  
-**Materia:** Ingeniería de Datos I  
-**Entrega:** Segunda  
+**Fecha:** 26/11/2026
+**Estado:** Aplicada y verificada en el entorno experimental de DAT-19; pendiente de integración con el sistema completo.
+**Responsable:** Vanessa Carolina Torres Rojas
+**Materia:** Ingeniería de Datos I
+**Entrega:** Segunda
 **Issue relacionado:** #72 — DAT-19
 
 ### Contexto
@@ -1302,11 +1302,11 @@ Al finalizar, ambos nodos DAT-17 se encontraban saludables, con replicación fí
 
 ## DEC-022 — Comprobación de usuarios y sesiones durante cargas controladas
 
-**Fecha:** 27/11/2026  
+**Fecha:** 27/11/2026
 **Estado:** Aplicada y verificada mediante pruebas manuales; documentación y evidencias publicadas mediante el PR #81, pendiente de integración a main.
-**Responsable:** Vanessa Carolina Torres Rojas  
-**Materia:** Ingeniería de Datos I  
-**Entrega:** Segunda  
+**Responsable:** Vanessa Carolina Torres Rojas
+**Materia:** Ingeniería de Datos I
+**Entrega:** Segunda
 **Issue relacionado:** #79 — DAT-20
 
 ### Contexto
@@ -1353,11 +1353,11 @@ Se evitó duplicar laboratorios y crear cuentas permanentes adicionales. Los ind
 
 ## DEC-023 — Política de copia, ubicación y conservación de respaldos
 
-**Fecha:** 27/11/2026  
-**Responsable:** Vanessa Carolina Torres Rojas (@carii-tr)  
-**Materia:** Ingeniería de Datos I  
-**Rúbrica:** DAT-22  
-**Issue:** #82  
+**Fecha:** 27/11/2026
+**Responsable:** Vanessa Carolina Torres Rojas (@carii-tr)
+**Materia:** Ingeniería de Datos I
+**Rúbrica:** DAT-22
+**Issue:** #82
 **Estado:** Definida, validada documentalmente y publicada mediante el PR #83.
 
 ### Contexto
@@ -3024,3 +3024,69 @@ Las capturas de las incidencias se reorganizaron conforme al orden real de ejecu
 **Commit de implementación:** 2a76f3f.
 
 **Pull Request:** #111.
+
+## DEC-031: Registro estructurado y minimización de datos en las bitácoras de seguridad de FastAPI
+
+- **Fecha:** 2026-11-29.
+- **Responsable de implementación:** Valeria Bernal Salcedo.
+- **Estado:** Implementada y verificada localmente; pendiente de revisión conjunta.
+- **Actividad de la rúbrica:** SEG-17.
+- **Issue:** #108.
+
+### Contexto
+
+La API Cafeterías UAA cuenta con mecanismos de autenticación mediante Argon2 y JWT, autorización por roles y establecimientos, operaciones administrativas, pedidos y foros.
+
+Se requiere registrar accesos y operaciones críticas para facilitar la trazabilidad de seguridad, evitando que las bitácoras se conviertan en una fuente adicional de exposición de información sensible.
+
+### Alternativas consideradas
+
+1. **Registrar solicitudes y respuestas completas:** proporciona mayor detalle para diagnóstico, pero puede exponer credenciales, tokens y datos personales.
+2. **Almacenar eventos directamente en PostgreSQL:** facilita consultas persistentes, pero aumenta el acoplamiento con la base de datos y requiere mecanismos independientes de disponibilidad y protección.
+3. **Utilizar un logger independiente con registros JSON estructurados:** permite centralizar las reglas de auditoría, minimizar los datos registrados y facilitar su posterior recolección desde la infraestructura.
+
+### Decisión tomada
+
+Utilizar el módulo estándar `logging` de Python mediante el logger `cafeterias_api.seguridad`, con eventos estructurados en JSON, fechas UTC y campos controlados.
+
+Los eventos exitosos se registran con nivel INFO y los fallidos o denegados con WARNING.
+
+La identidad del usuario se incluye mediante UUID únicamente cuando corresponde y existe autenticación verificada.
+
+Se excluyen contraseñas, tokens, correos electrónicos, cuerpos de solicitudes, contenido de foros, comentarios de pedidos y detalles internos de excepciones.
+
+Se adopta la salida de consola como mecanismo inicial de emisión, con conservación local demostrativa en formato JSON Lines dentro del directorio `backend/generated/logs/`, excluido de Git.
+
+### Justificación con resultados del sistema
+
+- 34 pruebas específicas de auditoría aprobadas.
+- 344 pruebas totales del backend aprobadas.
+- Cobertura del 100 % de los dos módulos nuevos de auditoría.
+- Cobertura general del backend del 94.06 %.
+- Diez eventos sintéticos generados, almacenados y recuperados correctamente.
+- Exclusión del archivo generado comprobada mediante `git check-ignore`.
+- Bandit sin hallazgos de severidad media o alta; cuatro hallazgos bajos preexistentes, ajenos a los módulos nuevos.
+- pip-audit sin vulnerabilidades conocidas en los paquetes auditables.
+
+### Consecuencias y limitaciones
+
+- La auditoría queda desacoplada de PostgreSQL y MongoDB.
+- Se reduce el riesgo de exposición accidental de información sensible en los eventos evaluados.
+- Los registros pueden procesarse posteriormente mediante herramientas de recolección y análisis.
+- Los UUID deben considerarse identificadores de acceso restringido.
+- No se garantiza almacenamiento persistente continuo de las bitácoras.
+- Quedan pendientes la rotación, permisos de almacenamiento, recolección centralizada, conservación definitiva y protección contra alteraciones.
+- La protección de los registros técnicos de Uvicorn deberá revisarse durante el despliegue.
+- La implementación de bitácoras de red y conexiones entre nodos corresponde a SEG-18.
+
+### Trazabilidad
+
+- **Issue:** #108 — SEG-17.
+- **Rama:** `feature/seg17-bitacoras-api-tercera-entrega`.
+- **Implementación principal:** `backend/src/cafeterias_api/security/auditoria.py`.
+- **Manejadores:** `backend/src/cafeterias_api/security/manejadores_auditoria.py`.
+- **Pruebas:** `backend/tests/test_auditoria_seguridad.py`.
+- **Demostración:** `backend/scripts/demostrar_auditoria_seg17.py`.
+- **Documentación:** `docs/seguridad/seg17_bitacoras_api.md`.
+- **Evidencias:** `docs/seguridad/evidencias/issue_108/`.
+- **Commit y PR:** Pendientes de registrar.
