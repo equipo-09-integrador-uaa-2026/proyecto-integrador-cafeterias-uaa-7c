@@ -2591,3 +2591,436 @@ No se modificaron contraseñas ni se reconstruyó el contenedor.
 **Commit de implementación:** 11d09ca.
 
 **Pull Request:** #109.
+
+## DEC-030 — Carga, distribución y replicación de datos sintéticos de volumen significativo
+
+**Fecha:** 29/11/2026
+
+**Responsable:** Vanessa Carolina Torres Rojas (@carii-tr)
+
+**Materia:** Ingeniería de Datos I
+
+**Rúbrica:** DAT-30
+
+**Issue:** #110
+
+**Estado:** Implementada y validada localmente; PR #111 pendiente de integración.
+
+### Contexto
+
+El proyecto requiere comprobar el comportamiento de la infraestructura de bases de datos distribuida mediante la carga de un volumen significativo de información sintética.
+
+Las implementaciones anteriores permitieron comprobar la fragmentación horizontal, replicación física, pérdida de nodos, particiones de red y resincronización PostgreSQL mediante conjuntos pequeños de datos.
+
+La actividad PY-36, correspondiente al Issue #6 y PR #13, proporcionó un generador reproducible de eventos sintéticos desarrollado en Python.
+
+Se identificó la posibilidad de reutilizar dicho generador y la infraestructura Docker existente para realizar pruebas de carga con 100 000 eventos.
+
+### Alternativas consideradas
+
+1. Desarrollar un nuevo generador de datos sintéticos.
+2. Generar registros directamente mediante instrucciones SQL.
+3. Reutilizar el generador Python y adaptar el dataset a los tres campus.
+4. Crear infraestructura de bases de datos completamente nueva.
+5. Reutilizar los laboratorios existentes de fragmentación, replicación y analítica.
+
+### Decisión
+
+Se seleccionó la reutilización del generador Python correspondiente a PY-36, adaptando su distribución a los tres campus del proyecto sin modificar el código versionado de Python.
+
+Se reutilizaron las instancias PostgreSQL del laboratorio de fragmentación, el primario y réplica del laboratorio DAT-17 y la instancia MongoDB utilizada para analítica.
+
+Se crearon estructuras independientes de prueba para evitar interferencias con los datos de actividades anteriores.
+
+Se seleccionó COPY para la carga masiva PostgreSQL y mongoimport con tipos explícitos para la carga documental MongoDB.
+
+### Justificación
+
+La reutilización del generador Python permite mantener la trazabilidad entre las actividades de programación e ingeniería de datos.
+
+El uso de una semilla reproducible permite regenerar el conjunto de eventos.
+
+La adaptación a tres campus permite comprobar la distribución conforme a la arquitectura del proyecto.
+
+La reutilización de infraestructura existente evita crear contenedores y volúmenes innecesarios.
+
+La separación de estructuras de prueba permite conservar los datos originales.
+
+Los mecanismos de importación masiva permiten procesar grandes cantidades de registros sin ejecutar individualmente 100 000 instrucciones INSERT.
+
+### Infraestructura utilizada
+
+| Componente | Identificación |
+|---|---|
+| Python | 3.13.15 |
+| PostgreSQL | 18 |
+| MongoDB | 8.0.38 |
+| Semilla | 2026 |
+| Generador Python | backend/scripts/generar_datos_sinteticos.py |
+| Esquema PostgreSQL | dat30_lab |
+| Base MongoDB | cafeterias_dat30_lab |
+| Colección MongoDB | eventos_sinteticos |
+| Topología MongoDB | Standalone |
+
+### Nodos utilizados
+
+| Laboratorio | Nodo | Contenedor |
+|---|---|---|
+| Fragmentación | N0 | cafeterias-dat11-n0 |
+| Fragmentación | N1 | cafeterias-dat11-n1 |
+| Fragmentación | N2 | cafeterias-dat11-n2 |
+| Fragmentación | N3 | cafeterias-dat11-n3 |
+| Replicación | N1 | cafeterias-dat17-n1 |
+| Replicación | N1-R | cafeterias-dat17-n1r |
+| Analítica documental | MongoDB | cafeterias-analitica-mongodb-1 |
+
+Los laboratorios de fragmentación y replicación son independientes.
+
+### Generación de datos sintéticos
+
+Se reutilizó el generador original de Python para producir 100 000 eventos sintéticos con semilla 2026.
+
+El generador original contempla dos campus de demostración.
+
+Se conservó el archivo original y se implementó una adaptación determinista para distribuir los eventos entre los tres campus universitarios.
+
+No se modificó el generador versionado de Python.
+
+| Métrica | Resultado |
+|---|---:|
+| Eventos originales | 100000 |
+| Eventos adaptados | 100000 |
+| Campus originales de demostración | 2 |
+| Campus del dataset adaptado | 3 |
+| Identificadores únicos | 100000 |
+| Duplicados | 0 |
+| Tiempo de generación original | 0.755 s |
+| Tiempo de generación y adaptación | 1.085 s |
+| Tamaño CSV original | 6150735 bytes |
+| Tamaño CSV adaptado | 6150735 bytes |
+
+SHA-256 del CSV original:
+
+F13EEBAF42B40A407FF087DC98623BA1907ECDD8213CF6794D845A308167F940
+
+El SHA-256 del archivo adaptado se encuentra documentado en las evidencias 07 y 09.
+
+### Estructura de los eventos
+
+| Campo | Descripción |
+|---|---|
+| id_evento | Identificador único del evento |
+| fecha_hora_utc | Fecha y hora del evento |
+| id_campus | Identificador sintético del campus |
+| id_establecimiento | Identificador sintético del establecimiento |
+| id_producto | Identificador sintético del producto |
+| tipo_evento | Tipo de consulta |
+| duracion_ms | Duración de la consulta |
+| resultado | Resultado de la consulta |
+
+Los eventos corresponden a consultas sintéticas y no representan pedidos reales.
+
+Los identificadores de establecimientos y productos no corresponden necesariamente a las claves del catálogo de producción.
+
+### Distribución por campus
+
+| Identificador | Campus de laboratorio | Eventos |
+|---|---|---:|
+| 1 | Campus Central | 33334 |
+| 2 | Posta Zootécnica | 33333 |
+| 3 | Campus Sur | 33333 |
+| Total | | 100000 |
+
+### Implementación PostgreSQL
+
+Se creó el esquema independiente dat30_lab.
+
+Se implementó la tabla eventos_sinteticos con ocho campos y una clave primaria sobre id_evento.
+
+Se establecieron restricciones para:
+
+- Identificadores de campus válidos.
+- Tipos de eventos permitidos.
+- Duraciones entre 20 y 3000 milisegundos.
+- Resultados ok y error.
+- Identificadores únicos.
+- Correspondencia entre campus y fragmento.
+
+Se utilizó COPY para importar los archivos CSV.
+
+### Fragmentación horizontal
+
+Se reutilizaron cuatro instancias PostgreSQL independientes.
+
+N0 contiene una copia completa de referencia.
+
+N1, N2 y N3 contienen exclusivamente los eventos del campus correspondiente.
+
+| Nodo | Campus 1 | Campus 2 | Campus 3 | Total |
+|---|---:|---:|---:|---:|
+| N0 | 33334 | 33333 | 33333 | 100000 |
+| N1 | 33334 | 0 | 0 | 33334 |
+| N2 | 0 | 33333 | 0 | 33333 |
+| N3 | 0 | 0 | 33333 | 33333 |
+
+La suma de los tres fragmentos corresponde a 100 000 eventos.
+
+La copia completa de N0 no representa otros 100 000 eventos independientes.
+
+Se verificó la coincidencia de los hashes MD5 del contenido de cada fragmento con los registros correspondientes de N0.
+
+### Prueba negativa de fragmentación
+
+Se intentó insertar en N1 un evento perteneciente al campus 2.
+
+La operación fue rechazada por la restricción chk_campus_fragmento.
+
+Se comprobó que la estructura impide almacenar registros de campus incorrectos dentro del fragmento evaluado.
+
+### Replicación PostgreSQL
+
+Se reutilizó el laboratorio DAT-17, compuesto por un primario N1 y una réplica física N1-R.
+
+La replicación utiliza streaming WAL asíncrono.
+
+Se verificó el estado inicial de ambos nodos.
+
+La estructura de prueba se creó exclusivamente en el primario.
+
+Se comprobó su reproducción automática en la réplica antes de cargar los datos.
+
+El archivo CSV se transfirió únicamente al primario y se importó mediante COPY.
+
+No se realizó una carga independiente de los datos en la réplica.
+
+### Resultados de replicación
+
+| Comprobación | Primario N1 | Réplica N1-R |
+|---|---|---|
+| Estado | Healthy | Healthy |
+| Recovery | false | true |
+| Solo lectura | off | on |
+| Registros | 100000 | 100000 |
+| Identificadores únicos | 100000 | 100000 |
+| Duplicados | 0 | 0 |
+| SHA-256 del contenido | Coincidente | Coincidente |
+
+| Métrica WAL | Resultado |
+|---|---|
+| Estado | streaming |
+| Modalidad | async |
+| WAL inicial observado | 0/3065008 |
+| WAL final observado | 0/3D44A38 |
+| Diferencia final observada | 0 bytes |
+
+La coincidencia de conteos y hashes demuestra la reproducción del conjunto de prueba en ambos nodos.
+
+Los cero bytes de diferencia WAL corresponden a una medición puntual y no garantizan ausencia permanente de retraso.
+
+### Implementación MongoDB
+
+Se reutilizó la instancia MongoDB destinada a analítica.
+
+Mediante db.hello() se identificó una topología standalone.
+
+Se creó una base de datos independiente denominada cafeterias_dat30_lab.
+
+Se implementó la colección eventos_sinteticos.
+
+### Índices MongoDB
+
+| Índice | Campo | Característica |
+|---|---|---|
+| _id_ | _id | Identificador documental |
+| id_evento_1 | id_evento | Único |
+| id_campus_1 | id_campus | Consultas por campus |
+
+La carga se realizó mediante mongoimport con tipos de datos explícitos.
+
+Se creó un archivo CSV auxiliar sin encabezado para mantener compatibilidad con la herramienta instalada.
+
+El archivo original permaneció sin modificaciones.
+
+### Tipos de datos MongoDB
+
+| Campo | Tipo BSON |
+|---|---|
+| id_evento | long |
+| fecha_hora_utc | date |
+| id_campus | int |
+| id_establecimiento | int |
+| id_producto | int |
+| tipo_evento | string |
+| duracion_ms | int |
+| resultado | string |
+
+Los 100 000 documentos presentaron los tipos esperados.
+
+### Resultados MongoDB
+
+| Comprobación | Resultado |
+|---|---:|
+| Documentos importados | 100000 |
+| Importaciones fallidas | 0 |
+| Identificador mínimo | 1 |
+| Identificador máximo | 100000 |
+| Identificadores duplicados | 0 |
+| Documentos inválidos | 0 |
+| Documentos no conformes | 0 |
+| Índices válidos | 3/3 |
+| Registros corruptos | 0 |
+| Advertencias | 0 |
+| Errores | 0 |
+
+La validación completa de la colección mediante validate devolvió valid: true.
+
+Cada índice presentó 100 000 entradas.
+
+### Métricas de rendimiento
+
+| Laboratorio / nodo | Registros | Tiempo (s) | Registros/s |
+|---|---:|---:|---:|
+| PostgreSQL DAT-11 N0 | 100000 | 0.403 | 247930.65 |
+| PostgreSQL DAT-11 N1 | 33334 | 0.290 | 114798.00 |
+| PostgreSQL DAT-11 N2 | 33333 | 0.261 | 127636.89 |
+| PostgreSQL DAT-11 N3 | 33333 | 0.322 | 103557.26 |
+| PostgreSQL DAT-17 N1 | 100000 | 0.421 | 237482.08 |
+| PostgreSQL DAT-17 N1-R | 100000 | No medido | No medido |
+| MongoDB | 100000 | 1.629 | 61387.35 |
+
+Las cargas PostgreSQL se midieron mediante Stopwatch de PowerShell, incluyendo la invocación Docker.
+
+La importación MongoDB se midió utilizando date dentro del contenedor.
+
+El rendimiento MongoDB fue calculado a partir del tiempo observado de importación.
+
+### Métricas de almacenamiento PostgreSQL
+
+| Laboratorio / nodo | Tabla | Índices | Total |
+|---|---|---|---|
+| DAT-11 N0 | 8896 kB | 2208 kB | 11 MB |
+| DAT-11 N1 | 2856 kB | 744 kB | 3632 kB |
+| DAT-11 N2 | 2856 kB | 744 kB | 3632 kB |
+| DAT-11 N3 | 2856 kB | 744 kB | 3632 kB |
+| DAT-17 N1 | 8896 kB | 2208 kB | 11 MB |
+| DAT-17 N1-R | 8560 kB | 2208 kB | 11 MB |
+
+Los tamaños corresponden a los valores observados mediante pg_size_pretty.
+
+### Métricas de almacenamiento MongoDB
+
+| Métrica | Resultado |
+|---|---:|
+| Tamaño lógico | 19197332 bytes |
+| Almacenamiento de documentos | 4136960 bytes |
+| Almacenamiento de índices | 2678784 bytes |
+| Almacenamiento total | 6815744 bytes |
+| Tamaño promedio por documento | 191 bytes |
+| Número de índices | 3 |
+
+### Pruebas esenciales
+
+| ID | Prueba | Resultado |
+|---|---|---|
+| P01 | Diagnóstico y generación | Satisfactoria |
+| P02 | Validación del dataset | Satisfactoria |
+| P03 | Carga PostgreSQL | Satisfactoria |
+| P04 | Distribución PostgreSQL | Satisfactoria |
+| P05 | Replicación PostgreSQL | Satisfactoria |
+| P06 | Carga y validación MongoDB | Satisfactoria |
+| P07 | Integridad dentro del alcance probado | Satisfactoria |
+| P08 | Métricas y logs | Satisfactoria |
+
+Resultado general: 8/8 grupos de pruebas esenciales satisfactorios dentro del alcance documentado.
+
+### Incidencias y soluciones
+
+| Incidencia | Solución |
+|---|---|
+| Comando docker start duplicado | Verificación de los cuatro contenedores activos |
+| Ejecución de db.hello desde sh | Acceso mediante mongosh |
+| Comando time no disponible | Cronometraje mediante date |
+| Alteración de comillas por PowerShell | Ejecución directa dentro del contenedor |
+| Opción skipRows no admitida | Creación de CSV auxiliar sin encabezado |
+
+Los intentos fallidos de importación no se incluyeron en las métricas de carga satisfactoria.
+
+Las capturas de las incidencias se reorganizaron conforme al orden real de ejecución.
+
+### Seguridad y conservación
+
+- Se utilizaron exclusivamente datos sintéticos.
+- No se utilizaron datos personales reales.
+- No se generaron pedidos reales.
+- No se modificó el generador versionado de Python.
+- No se eliminaron contenedores, redes ni volúmenes existentes.
+- Se utilizaron estructuras independientes de laboratorio.
+- Se conservaron los archivos CSV originales.
+- No se publicaron contraseñas ni secretos.
+- No se versionaron los archivos CSV masivos.
+- Se utilizaron restricciones e índices para evitar duplicados.
+- No se modificaron innecesariamente las configuraciones existentes de replicación.
+
+### Consecuencias y limitaciones
+
+- Los laboratorios PostgreSQL de fragmentación y replicación son independientes.
+- No se acredita una arquitectura integrada con una réplica por campus.
+- MongoDB funciona como instancia standalone.
+- No se acredita replicación ni fragmentación física MongoDB.
+- No se midió el tiempo exacto de convergencia de la réplica PostgreSQL.
+- Los cero bytes de diferencia WAL corresponden a una medición puntual.
+- Las métricas dependen del hardware y configuración local.
+- Las métricas no constituyen un benchmark comparativo controlado.
+- No se realizó una comparación exhaustiva del contenido MongoDB contra el CSV.
+- No se acredita integración automática con FastAPI.
+- Los identificadores de establecimientos y productos son sintéticos.
+- No se acredita capacidad de producción.
+- Se reutilizó el trabajo PY-36, sin acreditar una coordinación personal adicional con su responsable.
+- Los scripts consolidados no se ejecutaron independientemente.
+- No se encontró una captura específica de db.hello(), aunque se conservó su salida de terminal.
+- El resumen de métricas no sustituye los archivos de log originales.
+- No se acredita una revisión independiente de otra integrante.
+
+### Trazabilidad
+
+**Issue:** #110 — DAT-30.
+
+**Antecedentes:**
+
+- Issue #6 — PY-36.
+- PR #13 — Generador Python.
+- Issue #44 — DAT-32, fragmentación horizontal PostgreSQL.
+- Issue #51 — DAT-15, replicación PostgreSQL.
+- Issue #66 — DAT-17, partición de red PostgreSQL.
+- Issue #69 — DAT-18, resincronización PostgreSQL.
+- Issue #106 — DAT-27, protección de datos personales.
+- PR #70 — Analítica MongoDB mediante Python.
+
+**Rama:** feature/dat30-carga-datos-sinteticos.
+
+**Implementación PostgreSQL:**
+
+- database/postgresql/carga_dat30/README.md
+- database/postgresql/carga_dat30/generar_dat30.py
+- database/postgresql/carga_dat30/separar_fragmentos.py
+- database/postgresql/carga_dat30/preparar_carga.sql
+- database/postgresql/carga_dat30/cargar_sinteticos.sql
+- database/postgresql/carga_dat30/verificar_carga.sql
+- database/postgresql/carga_dat30/verificar_replicacion.sql
+
+**Implementación MongoDB:**
+
+- database/mongodb/carga_dat30/README.md
+- database/mongodb/carga_dat30/preparar_carga.js
+- database/mongodb/carga_dat30/cargar_sinteticos.sh
+- database/mongodb/carga_dat30/verificar_carga.js
+
+**Documentación:** docs/ingenieria/carga_datos_sinteticos_dat30.md.
+
+**Evidencias:** docs/ingenieria/evidencias_ingenieria/issue_110/ — 50 capturas PNG, índice de evidencias y resumen de métricas.
+
+**Bitácora IA:** docs/bitacora_ia.md.
+
+**Commit de implementación:** 2a76f3f.
+
+**Pull Request:** #111.

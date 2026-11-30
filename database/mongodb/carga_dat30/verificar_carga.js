@@ -1,0 +1,11 @@
+const c = db.getSiblingDB("cafeterias_dat30_lab").eventos_sinteticos;
+printjson(db.hello());
+print(c.countDocuments());
+printjson(c.find().sort({id_evento:1}).limit(3).toArray());
+printjson(c.aggregate([{$group:{_id:"$id_campus",total:{$sum:1}}},{$sort:{_id:1}}]).toArray());
+printjson(c.aggregate([{$group:{_id:"$id_evento",cantidad:{$sum:1}}},{$match:{cantidad:{$gt:1}}},{$count:"identificadores_duplicados"}]).toArray());
+printjson(c.aggregate([{$group:{_id:null,total:{$sum:1},id_minimo:{$min:"$id_evento"},id_maximo:{$max:"$id_evento"}}}]).toArray());
+printjson(c.aggregate([{$group:{_id:{evento:{$type:"$id_evento"},fecha:{$type:"$fecha_hora_utc"},campus:{$type:"$id_campus"},establecimiento:{$type:"$id_establecimiento"},producto:{$type:"$id_producto"},tipo:{$type:"$tipo_evento"},duracion:{$type:"$duracion_ms"},resultado:{$type:"$resultado"}},total:{$sum:1}}}]).toArray());
+const s=c.stats();
+printjson({documentos:s.count,datos_bytes:s.size,almacenamiento_bytes:s.storageSize,indices_bytes:s.totalIndexSize,total_bytes:s.totalSize,promedio_documento_bytes:s.avgObjSize,numero_indices:s.nindexes});
+printjson(c.validate({full:true}));
