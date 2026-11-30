@@ -125,13 +125,13 @@ Las pruebas unitarias simulan fallos para revisar el rollback; las pruebas local
 
 ## 7. Pruebas y evidencia local
 
-**Estado comunicado por la responsable:** las pruebas de las cinco rutas, pytest, Ruff y consultas PostgreSQL finalizaron satisfactoriamente en su entorno. Los valores numéricos de las últimas ejecuciones no están incluidos en el registro recibido para esta actualización documental; se anotarán al cerrar el PR.
+**Resultados finales de la implementación verificados localmente:** las cinco rutas, pruebas automatizadas, Swagger y consultas PostgreSQL se ejecutaron satisfactoriamente. La última suite compartida registró **310 pruebas aprobadas**, **93.83 % de cobertura**, Ruff sin errores, Bandit sin hallazgos medios/altos bajo `-ll -ii` y pip-audit sin vulnerabilidades conocidas entre dependencias auditables. No son resultados de una nueva ejecución de este cierre documental.
 
-| Validación | Estado / resultado por completar |
+| Validación | Resultado documentado |
 |---|---|
-| `python -m ruff check .` | Aprobado según verificación local; adjuntar salida |
-| Pruebas GET (`test_api_foros.py`, `test_foros_postgresql.py`) | Aprobadas según verificación local |
-| Pruebas POST (`test_api_publicaciones_foros.py`, `test_publicaciones_foros_postgresql.py`) | Aprobadas según verificación local |
+| `python -m ruff check .` | `All checks passed!` en la ejecución local compartida |
+| Pruebas GET (`test_api_foros.py`, `test_foros_postgresql.py`) | Aprobadas dentro de la suite final |
+| Pruebas POST (`test_api_publicaciones_foros.py`, `test_publicaciones_foros_postgresql.py`) | Aprobadas dentro de la suite final |
 | Suite completa pytest | 310 pruebas aprobadas, sin fallos y con una advertencia de deprecación Starlette/httpx. |
 | Cobertura global |93.83 %, superando el mínimo configurado del 60 %. |
 | Bandit `-ll -ii` | sin hallazgos reportables con severidad media o alta. Métricas: 4 hallazgos de severidad baja, 0 media y 0 alta, utilizando -ll -ii. |
@@ -141,7 +141,7 @@ Las pruebas unitarias simulan fallos para revisar el rollback; las pruebas local
 | Swagger: intento de respuesta de usuario general | HTTP 403 según comprobación local |
 | PostgreSQL: consulta `pregunta`/`respuesta` | Persistencia comprobada según reporte local |
 
-**Evidencias**, dentro de `docs/python/evidencias_python/foros/`:
+**Evidencias** del PR #101, versionadas directamente en `docs/python/evidencias_python/`:
 
 - `py23_foro_pregunta_201.png`
 - `py23_foro_respuesta_201.png`
@@ -202,7 +202,7 @@ La lectura anónima no requiere JWT. Las consultas incluyen `autor` (nombre de u
 - La inclusión de `id_campus` en foro particular está rechazada; el campus se infiere del establecimiento.
 - Los datos y cuentas usados en el entorno son sintéticos.
 - Las integraciones completas de Flutter deben ejecutarse y documentarse de forma coordinada.
-- La actualización del Issue #76 y las evidencias finales del PR quedan pendientes de confirmar los resultados exactos de las auditorías.
+- Los resultados de pruebas y auditorías están registrados. Falta la actualización y cierre formal del Issue #76 después de fusionar el PR documental de cierre.
 
 ## 10. Trazabilidad
 
@@ -211,6 +211,6 @@ La lectura anónima no requiere JWT. Las consultas incluyen `autor` (nombre de u
 - Pedidos e historial: PR #91.
 - Comentarios de pedidos: PR #94.
 - Perfil autenticado para Flutter: PR #95.
-- PR de foros: **[COMPLETAR: número y SHA al fusionarse]**.
+- PR de foros: **#101**, fusionado en `main` (commit `ba70fa64c282c501c0fe3d78b21914131e006acb`).
 
 **Uso de IA:** ChatGPT apoyó el diseño de capas, política inicial de autorización, implementación guiada, pruebas y documentación. Las comprobaciones fueron ejecutadas por la responsable en su entorno local.

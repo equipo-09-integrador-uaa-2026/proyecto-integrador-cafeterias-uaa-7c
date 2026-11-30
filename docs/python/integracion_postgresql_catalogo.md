@@ -1,5 +1,7 @@
 # Primer incremento: API de catálogo con PostgreSQL
 
+> **Vigencia — tercera entrega (29/11/2026):** este documento corresponde al primer incremento del Issue #61 (PR #62 y #63, con esquema inicial de 18 tablas). Después se consolidó el esquema a 20 tablas (PR #90) y se integraron CRUD, autenticación, pedidos, comentarios, foros y analítica en PR posteriores. Las tareas descritas aquí como ‘pendientes’ son históricas; consultar [`cierre_tercera_entrega.md`](cierre_tercera_entrega.md) y [`integracion_flutter_local.md`](integracion_flutter_local.md) para el estado vigente.
+
 **Issue:** #61 · **Tercera entrega (27/11/2026)** · **Estado:** implementación de lectura; requiere prueba de conexión en la computadora del equipo.
 
 ## Motivo y alcance
