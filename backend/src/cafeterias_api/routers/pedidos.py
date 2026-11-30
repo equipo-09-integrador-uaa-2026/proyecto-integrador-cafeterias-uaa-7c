@@ -34,6 +34,13 @@ from cafeterias_api.schemas.pedidos import (
     PedidoCrearSolicitud,
     PedidoResumenRespuesta,
 )
+from cafeterias_api.security.auditoria import (
+    EventoSeguridad,
+    OperacionSeguridad,
+    ResultadoSeguridad,
+    registrar_evento,
+    registrar_operacion_fallida,
+)
 from cafeterias_api.security.tokens import obtener_usuario_autenticado
 from cafeterias_api.services.pedidos import ServicioPedidos
 
@@ -97,6 +104,7 @@ def convertir_pedido_completo(
         ],
     )
 
+
 @router.get(
     "/mios",
     response_model=list[PedidoResumenRespuesta],
@@ -107,10 +115,20 @@ def listar_mis_pedidos(
 ) -> list[PedidoResumenRespuesta]:
     pedidos = servicio.listar_propios(id_usuario)
 
-    return [
+    respuesta = [
         convertir_resumen(pedido)
         for pedido in pedidos
     ]
+
+    registrar_evento(
+        EventoSeguridad.HISTORIAL_PEDIDOS_CONSULTADO,
+        ResultadoSeguridad.EXITOSO,
+        operacion=OperacionSeguridad.CONSULTAR_HISTORIAL_PEDIDOS,
+        id_usuario=id_usuario,
+        codigo_http=200,
+    )
+
+    return respuesta
 
 
 @router.get(
@@ -126,18 +144,37 @@ def obtener_mi_pedido(
     id_usuario: UsuarioDep,
     servicio: ServicioDep,
 ) -> PedidoCompletoRespuesta:
+    operacion = OperacionSeguridad.CONSULTAR_DETALLE_PEDIDO
+
     try:
         pedido = servicio.obtener_propio(
             id_usuario,
             id_pedido,
         )
+
     except PedidoNoEncontrado as error:
+        registrar_operacion_fallida(
+            operacion,
+            id_usuario,
+            404,
+        )
+
         raise HTTPException(
             status_code=404,
             detail="Pedido no encontrado",
         ) from error
 
-    return convertir_pedido_completo(pedido)
+    respuesta = convertir_pedido_completo(pedido)
+
+    registrar_evento(
+        EventoSeguridad.DETALLE_PEDIDO_CONSULTADO,
+        ResultadoSeguridad.EXITOSO,
+        operacion=operacion,
+        id_usuario=id_usuario,
+        codigo_http=200,
+    )
+
+    return respuesta
 
 @router.post(
     "",
@@ -156,6 +193,7 @@ def registrar_pedido(
     id_usuario: UsuarioDep,
     servicio: ServicioDep,
 ) -> PedidoCreadoRespuesta:
+    operacion = OperacionSeguridad.CREAR_PEDIDO
     productos = tuple(
         LineaPedido(
             id_producto=item.id_producto,
@@ -174,44 +212,72 @@ def registrar_pedido(
         )
 
     except EstablecimientoNoDisponible as error:
+        registrar_operacion_fallida(
+            operacion, id_usuario, 404
+        )
         raise HTTPException(
             status_code=404,
             detail="Establecimiento no encontrado o inactivo",
         ) from error
 
     except ProductosPedidoInvalidos as error:
+        registrar_operacion_fallida(
+            operacion, id_usuario, 422
+        )
         raise HTTPException(
             status_code=422,
             detail="Productos invalidos para este establecimiento",
         ) from error
 
     except ProductoPedidoNoDisponible as error:
+        registrar_operacion_fallida(
+            operacion, id_usuario, 409
+        )
         raise HTTPException(
             status_code=409,
             detail="Uno o mas productos no estan disponibles",
         ) from error
 
     except (ForeignKeyViolation, UniqueViolation) as error:
+        registrar_operacion_fallida(
+            operacion, id_usuario, 409
+        )
         raise HTTPException(
             status_code=409,
             detail="No se pudo registrar el pedido por un conflicto",
         ) from error
 
     except (CheckViolation, NumericValueOutOfRange) as error:
+        registrar_operacion_fallida(
+            operacion, id_usuario, 422
+        )
         raise HTTPException(
             status_code=422,
             detail="El pedido excede las restricciones permitidas",
         ) from error
 
     except (SerializationFailure, DeadlockDetected) as error:
+        registrar_operacion_fallida(
+            operacion, id_usuario, 503
+        )
         raise HTTPException(
             status_code=503,
             detail="Conflicto transaccional; intente nuevamente",
             headers={"Retry-After": "1"},
         ) from error
 
-    return PedidoCreadoRespuesta(
+    respuesta = PedidoCreadoRespuesta(
         id_pedido=pedido.id_pedido,
         estado=pedido.estado,
         total_centavos=int(pedido.total * 100),
     )
+
+    registrar_evento(
+        EventoSeguridad.PEDIDO_CREADO,
+        ResultadoSeguridad.EXITOSO,
+        operacion=operacion,
+        id_usuario=id_usuario,
+        codigo_http=201,
+    )
+
+    return respuesta

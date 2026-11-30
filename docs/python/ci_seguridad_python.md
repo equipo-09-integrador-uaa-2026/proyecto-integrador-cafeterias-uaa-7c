@@ -1,5 +1,7 @@
 # Integración continua y análisis de seguridad del backend Python
 
+> **Nota de vigencia:** las cifras de este documento corresponden a la configuración y primeras ejecuciones de CI (Issue #7). Las últimas pruebas locales conocidas de la tercera entrega se resumen en [`cierre_tercera_entrega.md`](cierre_tercera_entrega.md): 310 pruebas, 93.83 % de cobertura y auditorías con limitaciones explícitas. Verificar el estado de GitHub Actions en `main` para el PR de cierre antes de darlo por concluido.
+
 **Proyecto:** Sistema multiplataforma de cafeterías universitarias de la UAA
 **Responsable:** Valeria Bernal Salcedo
 **Fecha:** 2026-11-17

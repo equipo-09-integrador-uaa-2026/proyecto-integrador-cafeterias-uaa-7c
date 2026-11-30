@@ -1,0 +1,5 @@
+# DAT-30 — Carga MongoDB
+
+Instancia existente cafeterias-analitica-mongodb-1, MongoDB 8.0.38 standalone. Usar exclusivamente cafeterias_dat30_lab. No repetir la carga sobre la colección existente ni eliminar datos.
+
+Desde PowerShell copiar backend/generated/dat30/eventos_dat30.csv a /tmp/eventos_dat30.csv en el contenedor. Copiar los scripts de esta carpeta a /tmp. Entrar con `docker exec -it cafeterias-analitica-mongodb-1 sh`. Dentro del contenedor ejecutar `mongosh --username "$MONGO_INITDB_ROOT_USERNAME" --password "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin --file /tmp/preparar_carga.js` una sola vez. Verificar colección vacía. Ejecutar `sh /tmp/cargar_sinteticos.sh` y comprobar 100000 importados, cero fallidos y salida 0. Ejecutar mongosh con los mismos argumentos de autenticación y `--file /tmp/verificar_carga.js`. No mostrar ni guardar valores de credenciales. La validación full se limita al laboratorio. Los scripts consolidados no fueron ejecutados independientemente.

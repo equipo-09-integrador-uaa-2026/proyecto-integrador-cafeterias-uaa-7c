@@ -1,0 +1,10 @@
+DAT-30 | 29/11/2026 | Resumen transcrito (no log original)
+Generacion PY-36: 100000; semilla 2026; 0.755 s; 6150735 bytes
+Adaptacion: 100000; 33334/33333/33333; duplicados 0
+DAT11 N0 COPY 100000; 0.403 s; 247930.65 registros/s; salida 0
+DAT11 N1 COPY 33334; 0.290 s; 114798 registros/s; salida 0
+DAT11 N2 COPY 33333; 0.261 s; 127636.89 registros/s; salida 0
+DAT11 N3 COPY 33333; 0.322 s; 103557.26 registros/s; salida 0
+DAT17 N1 COPY 100000; 0.421 s; 237482.08 registros/s; salida 0
+DAT17 N1-R: 100000; hash SHA256 coincide; WAL final 0/3D44A38; diferencia 0 bytes
+MongoDB: 100000 importados; 0 fallidos; 1629 ms; salida 0; valid true; 3 indices validos; 6815744 bytes totales

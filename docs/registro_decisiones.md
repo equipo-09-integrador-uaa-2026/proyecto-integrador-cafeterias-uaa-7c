@@ -304,12 +304,12 @@ La revisión corresponde al Issue #38 — DAT-09.
 
 ## DEC-016 — Implementación experimental de fragmentación horizontal PostgreSQL por campus mediante Docker Compose
 
-**Fecha:** 18/11/2026  
-**Estado:** Aplicada en el entorno experimental de DAT-11; pendiente de integración y validación para el sistema completo.  
-**Responsable:** Vanessa Carolina Torres Rojas  
-**Materia:** Ingeniería de Datos I  
-**Entrega:** Segunda  
-**Issue relacionado:** #44 — DAT-11  
+**Fecha:** 18/11/2026
+**Estado:** Aplicada en el entorno experimental de DAT-11; pendiente de integración y validación para el sistema completo.
+**Responsable:** Vanessa Carolina Torres Rojas
+**Materia:** Ingeniería de Datos I
+**Entrega:** Segunda
+**Issue relacionado:** #44 — DAT-11
 **Decisiones relacionadas:** DEC-002, DEC-008, DEC-009, DEC-014 y DEC-015.
 
 ### Contexto
@@ -547,11 +547,11 @@ La modalidad asíncrona evita exigir confirmación de la réplica para cada escr
 
 ## DEC-018 — Failover manual PostgreSQL mediante promoción controlada de réplica
 
-**Fecha:** 18/11/2026  
-**Estado:** Aplicada y verificada en el entorno experimental de DAT-16; pendiente de automatización e integración con el sistema completo.  
-**Responsable:** Vanessa Carolina Torres Rojas  
-**Materia:** Ingeniería de Datos I  
-**Entrega:** Segunda  
+**Fecha:** 18/11/2026
+**Estado:** Aplicada y verificada en el entorno experimental de DAT-16; pendiente de automatización e integración con el sistema completo.
+**Responsable:** Vanessa Carolina Torres Rojas
+**Materia:** Ingeniería de Datos I
+**Entrega:** Segunda
 **Issue relacionado:** #54 — DAT-16
 
 ### Contexto
@@ -710,11 +710,11 @@ Los resultados corresponden exclusivamente al entorno experimental y a los datos
 
 ## DEC-019 — Simulación controlada de partición de red PostgreSQL mediante Docker
 
-**Fecha:** 25/11/2026  
-**Estado:** Aplicada y verificada en el entorno experimental de DAT-17; pendiente de integración con el sistema completo.  
-**Responsable:** Vanessa Carolina Torres Rojas  
-**Materia:** Ingeniería de Datos I  
-**Entrega:** Segunda  
+**Fecha:** 25/11/2026
+**Estado:** Aplicada y verificada en el entorno experimental de DAT-17; pendiente de integración con el sistema completo.
+**Responsable:** Vanessa Carolina Torres Rojas
+**Materia:** Ingeniería de Datos I
+**Entrega:** Segunda
 **Issue relacionado:** #66 — DAT-17
 
 ### Contexto
@@ -929,12 +929,12 @@ La tolerancia a particiones se analizó exclusivamente dentro del escenario expe
 
 ## DEC-020 — Recuperación y resincronización del antiguo primario PostgreSQL
 
-**Fecha:** 25/11/2026  
+**Fecha:** 25/11/2026
 **Estado:** Aplicada y verificada en el entorno experimental de DAT-18; evidencias incorporadas e integración a main completada.
 **Evidencias:** `docs/ingenieria/evidencias_ingenieria/issue_69/` — 36 capturas PNG organizadas y numeradas con el prefijo `issue69_`.
-**Responsable:** Vanessa Carolina Torres Rojas  
-**Materia:** Ingeniería de Datos I  
-**Entrega:** Segunda  
+**Responsable:** Vanessa Carolina Torres Rojas
+**Materia:** Ingeniería de Datos I
+**Entrega:** Segunda
 **Issue relacionado:** #69 — DAT-18
 
 ### Contexto
@@ -1137,11 +1137,11 @@ El script de verificación automatizada finalizó con:
 
 ## DEC-021 — Monitoreo configurable de nodos PostgreSQL mediante PowerShell
 
-**Fecha:** 26/11/2026  
-**Estado:** Aplicada y verificada en el entorno experimental de DAT-19; pendiente de integración con el sistema completo.  
-**Responsable:** Vanessa Carolina Torres Rojas  
-**Materia:** Ingeniería de Datos I  
-**Entrega:** Segunda  
+**Fecha:** 26/11/2026
+**Estado:** Aplicada y verificada en el entorno experimental de DAT-19; pendiente de integración con el sistema completo.
+**Responsable:** Vanessa Carolina Torres Rojas
+**Materia:** Ingeniería de Datos I
+**Entrega:** Segunda
 **Issue relacionado:** #72 — DAT-19
 
 ### Contexto
@@ -1302,11 +1302,11 @@ Al finalizar, ambos nodos DAT-17 se encontraban saludables, con replicación fí
 
 ## DEC-022 — Comprobación de usuarios y sesiones durante cargas controladas
 
-**Fecha:** 27/11/2026  
+**Fecha:** 27/11/2026
 **Estado:** Aplicada y verificada mediante pruebas manuales; documentación y evidencias publicadas mediante el PR #81, pendiente de integración a main.
-**Responsable:** Vanessa Carolina Torres Rojas  
-**Materia:** Ingeniería de Datos I  
-**Entrega:** Segunda  
+**Responsable:** Vanessa Carolina Torres Rojas
+**Materia:** Ingeniería de Datos I
+**Entrega:** Segunda
 **Issue relacionado:** #79 — DAT-20
 
 ### Contexto
@@ -1353,11 +1353,11 @@ Se evitó duplicar laboratorios y crear cuentas permanentes adicionales. Los ind
 
 ## DEC-023 — Política de copia, ubicación y conservación de respaldos
 
-**Fecha:** 27/11/2026  
-**Responsable:** Vanessa Carolina Torres Rojas (@carii-tr)  
-**Materia:** Ingeniería de Datos I  
-**Rúbrica:** DAT-22  
-**Issue:** #82  
+**Fecha:** 27/11/2026
+**Responsable:** Vanessa Carolina Torres Rojas (@carii-tr)
+**Materia:** Ingeniería de Datos I
+**Rúbrica:** DAT-22
+**Issue:** #82
 **Estado:** Definida, validada documentalmente y publicada mediante el PR #83.
 
 ### Contexto
@@ -2300,3 +2300,1547 @@ No constituyen por sí mismos un mecanismo de cifrado ni una verificación de in
 **Commit de implementación:** 552be40.
 
 **Pull Request:** #104.
+
+## DEC-029 — Enmascaramiento de datos personales mediante vistas protegidas
+
+**Fecha:** 29/11/2026
+
+**Responsable:** Vanessa Carolina Torres Rojas (@carii-tr)
+
+**Materia:** Ingeniería de Datos I
+
+**Rúbrica:** DAT-27
+
+**Issue:** #106
+
+**Estado:** Implementada y validada localmente; PR #109 pendiente de integración.
+
+### Contexto
+
+El proyecto requiere proteger los datos personales utilizados en consultas, pruebas y procesos analíticos.
+
+DAT-24 permitió establecer una separación de cuentas y privilegios en PostgreSQL y MongoDB.
+
+DAT-25 y DAT-26 permitieron demostrar mecanismos de cifrado en tránsito y en reposo, respectivamente.
+
+Sin embargo, estos mecanismos no impiden por sí mismos que un usuario autorizado consulte información personal innecesaria.
+
+Se revisó el modelo relacional vigente para identificar los campos que requieren protección y se evaluó la implementación de mecanismos de enmascaramiento sin modificar los datos originales.
+
+### Identificación de información sensible
+
+| Campo | Clasificación | Tratamiento |
+|---|---|---|
+| id_usuario | Identificador | Excluir de la vista |
+| nombre | Dato personal | Enmascarar |
+| correo | Dato personal | Enmascarar |
+| password_hash | Información de autenticación | Excluir de la vista |
+| campus | Información analítica | Conservar |
+| Matrícula | No presente en el modelo revisado | No aplica |
+
+No se agregó una columna de matrícula porque no forma parte del modelo relacional vigente revisado.
+
+### Alternativas consideradas
+
+1. Modificar directamente los datos personales originales.
+2. Generar identificadores seudónimos.
+3. Implementar vistas enmascaradas con restricciones de acceso y datos sintéticos.
+
+### Decisión
+
+Se seleccionó la alternativa 3.
+
+Se implementaron vistas protegidas en PostgreSQL y MongoDB que muestran únicamente la primera letra de los nombres y correos, seguida de asteriscos.
+
+Se excluyeron los identificadores originales y los campos de autenticación.
+
+Se conservó el campus para permitir consultas estadísticas.
+
+Se utilizaron estructuras independientes de laboratorio para evitar modificaciones sobre los usuarios originales del proyecto.
+
+### Justificación
+
+Las vistas protegidas permiten separar los datos originales de la información disponible para consultas analíticas.
+
+El enmascaramiento reduce la exposición directa de información personal sin modificar los registros almacenados.
+
+La aplicación del principio de mínimo privilegio impide que las cuentas restringidas consulten directamente los datos originales.
+
+El uso de información sintética permite realizar pruebas reproducibles sin exponer información personal real.
+
+### Infraestructura utilizada
+
+| Componente | Identificación |
+|---|---|
+| PostgreSQL | 18 |
+| Base PostgreSQL | cafeterias_uaa_dev |
+| Esquema de pruebas | dat27_lab |
+| Rol PostgreSQL | cafeterias_analitica |
+| MongoDB | 8.0.38 |
+| Contenedor MongoDB | cafeterias-analitica-mongodb-1 |
+| Base MongoDB | cafeterias_dat27_lab |
+| Rol MongoDB | lector_protegido_dat27 |
+| Usuario MongoDB | cafeterias_dat27_lector |
+
+### Datos sintéticos
+
+Se generaron tres registros PostgreSQL y tres documentos MongoDB.
+
+Se utilizaron nombres ficticios y correos pertenecientes al dominio reservado example.com.
+
+Los valores HASH_FICTICIO utilizados en PostgreSQL son marcadores de prueba, no hashes válidos de autenticación.
+
+### Ejemplo de enmascaramiento
+
+| Campo | Original sintético | Información protegida |
+|---|---|---|
+| Nombre | Ana Prueba | A***** |
+| Correo | ana.prueba@example.com | a*****@***** |
+| Campus | Central | Central |
+| Identificador | UUID o _id | Excluido |
+| Hash de autenticación | HASH_FICTICIO_01 | Excluido |
+
+La información original permaneció almacenada sin modificaciones.
+
+### Implementación PostgreSQL
+
+Se creó el esquema independiente dat27_lab.
+
+Se implementaron los siguientes objetos:
+
+- dat27_lab.usuarios_sinteticos.
+- dat27_lab.usuarios_protegidos.
+
+Se reutilizó el rol cafeterias_analitica implementado en DAT-24.
+
+Se revocaron los privilegios sobre las estructuras de prueba y se concedieron exclusivamente los permisos necesarios para acceder al esquema y consultar la vista protegida.
+
+### Matriz de privilegios PostgreSQL
+
+| Privilegio | Resultado |
+|---|---|
+| USAGE sobre dat27_lab | Autorizado |
+| SELECT sobre usuarios_protegidos | Autorizado |
+| SELECT sobre usuarios_sinteticos | Denegado |
+| UPDATE sobre usuarios_sinteticos | Denegado |
+| SELECT sobre password_hash | Denegado |
+
+Las pruebas se realizaron mediante SET ROLE y RESET ROLE.
+
+### Implementación MongoDB
+
+Se comprobó que la base cafeterias_uaa_analitica no contenía colecciones durante el diagnóstico.
+
+Se creó una base independiente denominada cafeterias_dat27_lab.
+
+Se implementaron los siguientes objetos:
+
+- usuarios_sinteticos.
+- usuarios_protegidos.
+
+La vista protegida se creó mediante un pipeline de agregación.
+
+Se creó el rol lector_protegido_dat27 con la acción find exclusivamente sobre la vista protegida.
+
+Se creó la cuenta cafeterias_dat27_lector, utilizando una contraseña introducida de forma interactiva.
+
+No se modificaron las cuentas existentes ni sus credenciales.
+
+### Matriz de privilegios MongoDB
+
+| Operación | Resultado |
+|---|---|
+| Autenticación del lector | Satisfactoria |
+| Agregación sobre la vista protegida | Autorizada |
+| Lectura de documentos originales | Denegada |
+| Modificación de documentos originales | Denegada |
+
+### Pruebas esenciales
+
+| ID | Prueba | Resultado |
+|---|---|---|
+| P01 | Identificación de datos personales | Satisfactoria |
+| P02 | Generación de datos sintéticos | Satisfactoria |
+| P03 | Enmascaramiento PostgreSQL | Satisfactoria |
+| P04 | Restricciones PostgreSQL | Satisfactoria |
+| P05 | Protección MongoDB | Satisfactoria |
+| P06 | Integridad y utilidad analítica | Satisfactoria |
+
+Resultado general: 6/6 grupos de pruebas satisfactorios.
+
+### Pruebas negativas
+
+| Motor | Operación | Resultado |
+|---|---|---|
+| PostgreSQL | Lectura de tabla original | SQLSTATE 42501 |
+| PostgreSQL | Lectura de correo original | SQLSTATE 42501 |
+| PostgreSQL | Lectura de password_hash | SQLSTATE 42501 |
+| PostgreSQL | Modificación de datos originales | SQLSTATE 42501 |
+| MongoDB | Lectura de documentos originales | Unauthorized |
+| MongoDB | Modificación de documentos originales | Unauthorized |
+
+Se rechazaron seis operaciones no autorizadas.
+
+Las pruebas de escritura utilizaron condiciones que evitaban modificar registros existentes accidentalmente.
+
+### Utilidad analítica
+
+Se realizaron consultas de agrupación por campus utilizando exclusivamente las vistas protegidas.
+
+| Campus | Total de usuarios sintéticos por motor |
+|---|---:|
+| Central | 1 |
+| Posta Zootecnica | 1 |
+| Sur | 1 |
+
+Se comprobó que la información protegida conserva utilidad para consultas estadísticas sin requerir nombres ni correos completos.
+
+### Integridad de los datos
+
+| Comprobación | Inicial | Final | Resultado |
+|---|---|---|---|
+| Registros PostgreSQL | 3 | 3 | Coincidente |
+| SHA-256 PostgreSQL | Calculado | Calculado | Coincidente |
+| Documentos MongoDB | 3 | 3 | Coincidente |
+| Hash de colección MongoDB | Calculado | Calculado | Coincidente |
+| MD5 de dbHash | Calculado | Calculado | Coincidente |
+| UUID de colección MongoDB | Original | Original | Coincidente |
+| Registros public.usuario | 0 | 0 | Sin cambios |
+
+Hash inicial y final de la colección MongoDB:
+
+4499e4aaf753030dbdd8b96c322fdcba
+
+MD5 inicial y final de dbHash:
+
+917d4b56ec56d4ed2057074e4ac955e9
+
+UUID de la colección MongoDB:
+
+42a03f5c-38dd-4ade-9317-c7dc565290d4
+
+Los hashes permiten comprobar la coincidencia de los datos de prueba originales.
+
+No constituyen un mecanismo de cifrado ni garantizan anonimización.
+
+### Incidente de autenticación MongoDB
+
+Durante el diagnóstico se presentaron dos intentos fallidos de autenticación administrativa.
+
+El acceso se recuperó utilizando las variables de entorno existentes del contenedor.
+
+No se modificaron contraseñas ni se reconstruyó el contenedor.
+
+### Seguridad y conservación
+
+- Se utilizaron exclusivamente datos sintéticos.
+- No se publicaron contraseñas ni secretos.
+- No se utilizaron hashes reales de autenticación como datos de prueba.
+- No se modificaron los usuarios originales.
+- No se realizaron escrituras sobre public.usuario.
+- No se modificaron las credenciales existentes.
+- Se conservaron los permisos de servicio fuera de las estructuras de prueba.
+- Se restringió el acceso directo a los datos sintéticos originales.
+- Se excluyeron los identificadores y campos de autenticación de las vistas.
+- Se conservaron los datos originales en ambos motores.
+
+### Consecuencias y limitaciones
+
+- El enmascaramiento se implementó sobre estructuras sintéticas de laboratorio.
+- No se aplicó directamente sobre todas las tablas, colecciones o nodos del proyecto.
+- Se implementó enmascaramiento, no seudonimización.
+- Las iniciales y el campus pueden permitir inferencias sobre la identidad.
+- No se garantiza anonimización irreversible.
+- PostgreSQL utilizó SET ROLE, por lo que no se verificó autenticación independiente.
+- MongoDB sí verificó autenticación real del lector restringido.
+- No se comprobó la integración completa con FastAPI.
+- No se verificó el acceso de todos los roles de aplicación.
+- No se realizó una auditoría exhaustiva de exposición indirecta de metadatos.
+- No se conservó una captura específica de find sobre la vista MongoDB con el lector restringido, aunque su agregación autorizada sí está documentada.
+- Las capturas del diagnóstico PostgreSQL no muestran individualmente todas las consultas de columnas y atributos de roles.
+- La ausencia de colecciones analíticas originales se registró mediante salida de terminal.
+- Los scripts consolidados no se ejecutaron independientemente.
+- No se acredita una revisión independiente de otra integrante.
+- El mecanismo no sustituye el cifrado en tránsito, el cifrado en reposo ni la autorización de la API.
+
+### Trazabilidad
+
+**Issue:** #106 — DAT-27.
+
+**Antecedentes:**
+
+- Issue #97 — DAT-24.
+- Issue #99 — DAT-25.
+- Issue #103 — DAT-26.
+
+**Rama:** feature/dat27-enmascaramiento-datos.
+
+**Implementación:**
+
+- database/postgresql/seguridad/enmascaramiento_dat27.sql
+- database/postgresql/seguridad/pruebas_enmascaramiento_dat27.sql
+- database/mongodb/seguridad/enmascaramiento_dat27.js
+- database/mongodb/seguridad/pruebas_enmascaramiento_dat27.js
+
+**Documentación:** docs/ingenieria/enmascaramiento_dat27.md.
+
+**Evidencias:** docs/ingenieria/evidencias_ingenieria/issue_106/ — 36 capturas PNG.
+
+**Bitácora IA:** docs/bitacora_ia.md.
+
+**Commit de implementación:** 11d09ca.
+
+**Pull Request:** #109.
+
+## DEC-030 — Carga, distribución y replicación de datos sintéticos de volumen significativo
+
+**Fecha:** 29/11/2026
+
+**Responsable:** Vanessa Carolina Torres Rojas (@carii-tr)
+
+**Materia:** Ingeniería de Datos I
+
+**Rúbrica:** DAT-30
+
+**Issue:** #110
+
+**Estado:** Implementada y validada localmente; PR #111 pendiente de integración.
+
+### Contexto
+
+El proyecto requiere comprobar el comportamiento de la infraestructura de bases de datos distribuida mediante la carga de un volumen significativo de información sintética.
+
+Las implementaciones anteriores permitieron comprobar la fragmentación horizontal, replicación física, pérdida de nodos, particiones de red y resincronización PostgreSQL mediante conjuntos pequeños de datos.
+
+La actividad PY-36, correspondiente al Issue #6 y PR #13, proporcionó un generador reproducible de eventos sintéticos desarrollado en Python.
+
+Se identificó la posibilidad de reutilizar dicho generador y la infraestructura Docker existente para realizar pruebas de carga con 100 000 eventos.
+
+### Alternativas consideradas
+
+1. Desarrollar un nuevo generador de datos sintéticos.
+2. Generar registros directamente mediante instrucciones SQL.
+3. Reutilizar el generador Python y adaptar el dataset a los tres campus.
+4. Crear infraestructura de bases de datos completamente nueva.
+5. Reutilizar los laboratorios existentes de fragmentación, replicación y analítica.
+
+### Decisión
+
+Se seleccionó la reutilización del generador Python correspondiente a PY-36, adaptando su distribución a los tres campus del proyecto sin modificar el código versionado de Python.
+
+Se reutilizaron las instancias PostgreSQL del laboratorio de fragmentación, el primario y réplica del laboratorio DAT-17 y la instancia MongoDB utilizada para analítica.
+
+Se crearon estructuras independientes de prueba para evitar interferencias con los datos de actividades anteriores.
+
+Se seleccionó COPY para la carga masiva PostgreSQL y mongoimport con tipos explícitos para la carga documental MongoDB.
+
+### Justificación
+
+La reutilización del generador Python permite mantener la trazabilidad entre las actividades de programación e ingeniería de datos.
+
+El uso de una semilla reproducible permite regenerar el conjunto de eventos.
+
+La adaptación a tres campus permite comprobar la distribución conforme a la arquitectura del proyecto.
+
+La reutilización de infraestructura existente evita crear contenedores y volúmenes innecesarios.
+
+La separación de estructuras de prueba permite conservar los datos originales.
+
+Los mecanismos de importación masiva permiten procesar grandes cantidades de registros sin ejecutar individualmente 100 000 instrucciones INSERT.
+
+### Infraestructura utilizada
+
+| Componente | Identificación |
+|---|---|
+| Python | 3.13.15 |
+| PostgreSQL | 18 |
+| MongoDB | 8.0.38 |
+| Semilla | 2026 |
+| Generador Python | backend/scripts/generar_datos_sinteticos.py |
+| Esquema PostgreSQL | dat30_lab |
+| Base MongoDB | cafeterias_dat30_lab |
+| Colección MongoDB | eventos_sinteticos |
+| Topología MongoDB | Standalone |
+
+### Nodos utilizados
+
+| Laboratorio | Nodo | Contenedor |
+|---|---|---|
+| Fragmentación | N0 | cafeterias-dat11-n0 |
+| Fragmentación | N1 | cafeterias-dat11-n1 |
+| Fragmentación | N2 | cafeterias-dat11-n2 |
+| Fragmentación | N3 | cafeterias-dat11-n3 |
+| Replicación | N1 | cafeterias-dat17-n1 |
+| Replicación | N1-R | cafeterias-dat17-n1r |
+| Analítica documental | MongoDB | cafeterias-analitica-mongodb-1 |
+
+Los laboratorios de fragmentación y replicación son independientes.
+
+### Generación de datos sintéticos
+
+Se reutilizó el generador original de Python para producir 100 000 eventos sintéticos con semilla 2026.
+
+El generador original contempla dos campus de demostración.
+
+Se conservó el archivo original y se implementó una adaptación determinista para distribuir los eventos entre los tres campus universitarios.
+
+No se modificó el generador versionado de Python.
+
+| Métrica | Resultado |
+|---|---:|
+| Eventos originales | 100000 |
+| Eventos adaptados | 100000 |
+| Campus originales de demostración | 2 |
+| Campus del dataset adaptado | 3 |
+| Identificadores únicos | 100000 |
+| Duplicados | 0 |
+| Tiempo de generación original | 0.755 s |
+| Tiempo de generación y adaptación | 1.085 s |
+| Tamaño CSV original | 6150735 bytes |
+| Tamaño CSV adaptado | 6150735 bytes |
+
+SHA-256 del CSV original:
+
+F13EEBAF42B40A407FF087DC98623BA1907ECDD8213CF6794D845A308167F940
+
+El SHA-256 del archivo adaptado se encuentra documentado en las evidencias 07 y 09.
+
+### Estructura de los eventos
+
+| Campo | Descripción |
+|---|---|
+| id_evento | Identificador único del evento |
+| fecha_hora_utc | Fecha y hora del evento |
+| id_campus | Identificador sintético del campus |
+| id_establecimiento | Identificador sintético del establecimiento |
+| id_producto | Identificador sintético del producto |
+| tipo_evento | Tipo de consulta |
+| duracion_ms | Duración de la consulta |
+| resultado | Resultado de la consulta |
+
+Los eventos corresponden a consultas sintéticas y no representan pedidos reales.
+
+Los identificadores de establecimientos y productos no corresponden necesariamente a las claves del catálogo de producción.
+
+### Distribución por campus
+
+| Identificador | Campus de laboratorio | Eventos |
+|---|---|---:|
+| 1 | Campus Central | 33334 |
+| 2 | Posta Zootécnica | 33333 |
+| 3 | Campus Sur | 33333 |
+| Total | | 100000 |
+
+### Implementación PostgreSQL
+
+Se creó el esquema independiente dat30_lab.
+
+Se implementó la tabla eventos_sinteticos con ocho campos y una clave primaria sobre id_evento.
+
+Se establecieron restricciones para:
+
+- Identificadores de campus válidos.
+- Tipos de eventos permitidos.
+- Duraciones entre 20 y 3000 milisegundos.
+- Resultados ok y error.
+- Identificadores únicos.
+- Correspondencia entre campus y fragmento.
+
+Se utilizó COPY para importar los archivos CSV.
+
+### Fragmentación horizontal
+
+Se reutilizaron cuatro instancias PostgreSQL independientes.
+
+N0 contiene una copia completa de referencia.
+
+N1, N2 y N3 contienen exclusivamente los eventos del campus correspondiente.
+
+| Nodo | Campus 1 | Campus 2 | Campus 3 | Total |
+|---|---:|---:|---:|---:|
+| N0 | 33334 | 33333 | 33333 | 100000 |
+| N1 | 33334 | 0 | 0 | 33334 |
+| N2 | 0 | 33333 | 0 | 33333 |
+| N3 | 0 | 0 | 33333 | 33333 |
+
+La suma de los tres fragmentos corresponde a 100 000 eventos.
+
+La copia completa de N0 no representa otros 100 000 eventos independientes.
+
+Se verificó la coincidencia de los hashes MD5 del contenido de cada fragmento con los registros correspondientes de N0.
+
+### Prueba negativa de fragmentación
+
+Se intentó insertar en N1 un evento perteneciente al campus 2.
+
+La operación fue rechazada por la restricción chk_campus_fragmento.
+
+Se comprobó que la estructura impide almacenar registros de campus incorrectos dentro del fragmento evaluado.
+
+### Replicación PostgreSQL
+
+Se reutilizó el laboratorio DAT-17, compuesto por un primario N1 y una réplica física N1-R.
+
+La replicación utiliza streaming WAL asíncrono.
+
+Se verificó el estado inicial de ambos nodos.
+
+La estructura de prueba se creó exclusivamente en el primario.
+
+Se comprobó su reproducción automática en la réplica antes de cargar los datos.
+
+El archivo CSV se transfirió únicamente al primario y se importó mediante COPY.
+
+No se realizó una carga independiente de los datos en la réplica.
+
+### Resultados de replicación
+
+| Comprobación | Primario N1 | Réplica N1-R |
+|---|---|---|
+| Estado | Healthy | Healthy |
+| Recovery | false | true |
+| Solo lectura | off | on |
+| Registros | 100000 | 100000 |
+| Identificadores únicos | 100000 | 100000 |
+| Duplicados | 0 | 0 |
+| SHA-256 del contenido | Coincidente | Coincidente |
+
+| Métrica WAL | Resultado |
+|---|---|
+| Estado | streaming |
+| Modalidad | async |
+| WAL inicial observado | 0/3065008 |
+| WAL final observado | 0/3D44A38 |
+| Diferencia final observada | 0 bytes |
+
+La coincidencia de conteos y hashes demuestra la reproducción del conjunto de prueba en ambos nodos.
+
+Los cero bytes de diferencia WAL corresponden a una medición puntual y no garantizan ausencia permanente de retraso.
+
+### Implementación MongoDB
+
+Se reutilizó la instancia MongoDB destinada a analítica.
+
+Mediante db.hello() se identificó una topología standalone.
+
+Se creó una base de datos independiente denominada cafeterias_dat30_lab.
+
+Se implementó la colección eventos_sinteticos.
+
+### Índices MongoDB
+
+| Índice | Campo | Característica |
+|---|---|---|
+| _id_ | _id | Identificador documental |
+| id_evento_1 | id_evento | Único |
+| id_campus_1 | id_campus | Consultas por campus |
+
+La carga se realizó mediante mongoimport con tipos de datos explícitos.
+
+Se creó un archivo CSV auxiliar sin encabezado para mantener compatibilidad con la herramienta instalada.
+
+El archivo original permaneció sin modificaciones.
+
+### Tipos de datos MongoDB
+
+| Campo | Tipo BSON |
+|---|---|
+| id_evento | long |
+| fecha_hora_utc | date |
+| id_campus | int |
+| id_establecimiento | int |
+| id_producto | int |
+| tipo_evento | string |
+| duracion_ms | int |
+| resultado | string |
+
+Los 100 000 documentos presentaron los tipos esperados.
+
+### Resultados MongoDB
+
+| Comprobación | Resultado |
+|---|---:|
+| Documentos importados | 100000 |
+| Importaciones fallidas | 0 |
+| Identificador mínimo | 1 |
+| Identificador máximo | 100000 |
+| Identificadores duplicados | 0 |
+| Documentos inválidos | 0 |
+| Documentos no conformes | 0 |
+| Índices válidos | 3/3 |
+| Registros corruptos | 0 |
+| Advertencias | 0 |
+| Errores | 0 |
+
+La validación completa de la colección mediante validate devolvió valid: true.
+
+Cada índice presentó 100 000 entradas.
+
+### Métricas de rendimiento
+
+| Laboratorio / nodo | Registros | Tiempo (s) | Registros/s |
+|---|---:|---:|---:|
+| PostgreSQL DAT-11 N0 | 100000 | 0.403 | 247930.65 |
+| PostgreSQL DAT-11 N1 | 33334 | 0.290 | 114798.00 |
+| PostgreSQL DAT-11 N2 | 33333 | 0.261 | 127636.89 |
+| PostgreSQL DAT-11 N3 | 33333 | 0.322 | 103557.26 |
+| PostgreSQL DAT-17 N1 | 100000 | 0.421 | 237482.08 |
+| PostgreSQL DAT-17 N1-R | 100000 | No medido | No medido |
+| MongoDB | 100000 | 1.629 | 61387.35 |
+
+Las cargas PostgreSQL se midieron mediante Stopwatch de PowerShell, incluyendo la invocación Docker.
+
+La importación MongoDB se midió utilizando date dentro del contenedor.
+
+El rendimiento MongoDB fue calculado a partir del tiempo observado de importación.
+
+### Métricas de almacenamiento PostgreSQL
+
+| Laboratorio / nodo | Tabla | Índices | Total |
+|---|---|---|---|
+| DAT-11 N0 | 8896 kB | 2208 kB | 11 MB |
+| DAT-11 N1 | 2856 kB | 744 kB | 3632 kB |
+| DAT-11 N2 | 2856 kB | 744 kB | 3632 kB |
+| DAT-11 N3 | 2856 kB | 744 kB | 3632 kB |
+| DAT-17 N1 | 8896 kB | 2208 kB | 11 MB |
+| DAT-17 N1-R | 8560 kB | 2208 kB | 11 MB |
+
+Los tamaños corresponden a los valores observados mediante pg_size_pretty.
+
+### Métricas de almacenamiento MongoDB
+
+| Métrica | Resultado |
+|---|---:|
+| Tamaño lógico | 19197332 bytes |
+| Almacenamiento de documentos | 4136960 bytes |
+| Almacenamiento de índices | 2678784 bytes |
+| Almacenamiento total | 6815744 bytes |
+| Tamaño promedio por documento | 191 bytes |
+| Número de índices | 3 |
+
+### Pruebas esenciales
+
+| ID | Prueba | Resultado |
+|---|---|---|
+| P01 | Diagnóstico y generación | Satisfactoria |
+| P02 | Validación del dataset | Satisfactoria |
+| P03 | Carga PostgreSQL | Satisfactoria |
+| P04 | Distribución PostgreSQL | Satisfactoria |
+| P05 | Replicación PostgreSQL | Satisfactoria |
+| P06 | Carga y validación MongoDB | Satisfactoria |
+| P07 | Integridad dentro del alcance probado | Satisfactoria |
+| P08 | Métricas y logs | Satisfactoria |
+
+Resultado general: 8/8 grupos de pruebas esenciales satisfactorios dentro del alcance documentado.
+
+### Incidencias y soluciones
+
+| Incidencia | Solución |
+|---|---|
+| Comando docker start duplicado | Verificación de los cuatro contenedores activos |
+| Ejecución de db.hello desde sh | Acceso mediante mongosh |
+| Comando time no disponible | Cronometraje mediante date |
+| Alteración de comillas por PowerShell | Ejecución directa dentro del contenedor |
+| Opción skipRows no admitida | Creación de CSV auxiliar sin encabezado |
+
+Los intentos fallidos de importación no se incluyeron en las métricas de carga satisfactoria.
+
+Las capturas de las incidencias se reorganizaron conforme al orden real de ejecución.
+
+### Seguridad y conservación
+
+- Se utilizaron exclusivamente datos sintéticos.
+- No se utilizaron datos personales reales.
+- No se generaron pedidos reales.
+- No se modificó el generador versionado de Python.
+- No se eliminaron contenedores, redes ni volúmenes existentes.
+- Se utilizaron estructuras independientes de laboratorio.
+- Se conservaron los archivos CSV originales.
+- No se publicaron contraseñas ni secretos.
+- No se versionaron los archivos CSV masivos.
+- Se utilizaron restricciones e índices para evitar duplicados.
+- No se modificaron innecesariamente las configuraciones existentes de replicación.
+
+### Consecuencias y limitaciones
+
+- Los laboratorios PostgreSQL de fragmentación y replicación son independientes.
+- No se acredita una arquitectura integrada con una réplica por campus.
+- MongoDB funciona como instancia standalone.
+- No se acredita replicación ni fragmentación física MongoDB.
+- No se midió el tiempo exacto de convergencia de la réplica PostgreSQL.
+- Los cero bytes de diferencia WAL corresponden a una medición puntual.
+- Las métricas dependen del hardware y configuración local.
+- Las métricas no constituyen un benchmark comparativo controlado.
+- No se realizó una comparación exhaustiva del contenido MongoDB contra el CSV.
+- No se acredita integración automática con FastAPI.
+- Los identificadores de establecimientos y productos son sintéticos.
+- No se acredita capacidad de producción.
+- Se reutilizó el trabajo PY-36, sin acreditar una coordinación personal adicional con su responsable.
+- Los scripts consolidados no se ejecutaron independientemente.
+- No se encontró una captura específica de db.hello(), aunque se conservó su salida de terminal.
+- El resumen de métricas no sustituye los archivos de log originales.
+- No se acredita una revisión independiente de otra integrante.
+
+### Trazabilidad
+
+**Issue:** #110 — DAT-30.
+
+**Antecedentes:**
+
+- Issue #6 — PY-36.
+- PR #13 — Generador Python.
+- Issue #44 — DAT-32, fragmentación horizontal PostgreSQL.
+- Issue #51 — DAT-15, replicación PostgreSQL.
+- Issue #66 — DAT-17, partición de red PostgreSQL.
+- Issue #69 — DAT-18, resincronización PostgreSQL.
+- Issue #106 — DAT-27, protección de datos personales.
+- PR #70 — Analítica MongoDB mediante Python.
+
+**Rama:** feature/dat30-carga-datos-sinteticos.
+
+**Implementación PostgreSQL:**
+
+- database/postgresql/carga_dat30/README.md
+- database/postgresql/carga_dat30/generar_dat30.py
+- database/postgresql/carga_dat30/separar_fragmentos.py
+- database/postgresql/carga_dat30/preparar_carga.sql
+- database/postgresql/carga_dat30/cargar_sinteticos.sql
+- database/postgresql/carga_dat30/verificar_carga.sql
+- database/postgresql/carga_dat30/verificar_replicacion.sql
+
+**Implementación MongoDB:**
+
+- database/mongodb/carga_dat30/README.md
+- database/mongodb/carga_dat30/preparar_carga.js
+- database/mongodb/carga_dat30/cargar_sinteticos.sh
+- database/mongodb/carga_dat30/verificar_carga.js
+
+**Documentación:** docs/ingenieria/carga_datos_sinteticos_dat30.md.
+
+**Evidencias:** docs/ingenieria/evidencias_ingenieria/issue_110/ — 50 capturas PNG.
+
+**Bitácora IA:** docs/bitacora_ia.md.
+
+**Commit de implementación:** 2a76f3f.
+
+**Pull Request:** #111.
+
+## DEC-031: Registro estructurado y minimización de datos en las bitácoras de seguridad de FastAPI
+
+- **Fecha:** 2026-11-29.
+- **Responsable de implementación:** Valeria Bernal Salcedo.
+- **Estado:** Implementada y verificada localmente; pendiente de revisión conjunta.
+- **Actividad de la rúbrica:** SEG-17.
+- **Issue:** #108.
+
+### Contexto
+
+La API Cafeterías UAA cuenta con mecanismos de autenticación mediante Argon2 y JWT, autorización por roles y establecimientos, operaciones administrativas, pedidos y foros.
+
+Se requiere registrar accesos y operaciones críticas para facilitar la trazabilidad de seguridad, evitando que las bitácoras se conviertan en una fuente adicional de exposición de información sensible.
+
+### Alternativas consideradas
+
+1. **Registrar solicitudes y respuestas completas:** proporciona mayor detalle para diagnóstico, pero puede exponer credenciales, tokens y datos personales.
+2. **Almacenar eventos directamente en PostgreSQL:** facilita consultas persistentes, pero aumenta el acoplamiento con la base de datos y requiere mecanismos independientes de disponibilidad y protección.
+3. **Utilizar un logger independiente con registros JSON estructurados:** permite centralizar las reglas de auditoría, minimizar los datos registrados y facilitar su posterior recolección desde la infraestructura.
+
+### Decisión tomada
+
+Utilizar el módulo estándar `logging` de Python mediante el logger `cafeterias_api.seguridad`, con eventos estructurados en JSON, fechas UTC y campos controlados.
+
+Los eventos exitosos se registran con nivel INFO y los fallidos o denegados con WARNING.
+
+La identidad del usuario se incluye mediante UUID únicamente cuando corresponde y existe autenticación verificada.
+
+Se excluyen contraseñas, tokens, correos electrónicos, cuerpos de solicitudes, contenido de foros, comentarios de pedidos y detalles internos de excepciones.
+
+Se adopta la salida de consola como mecanismo inicial de emisión, con conservación local demostrativa en formato JSON Lines dentro del directorio `backend/generated/logs/`, excluido de Git.
+
+### Justificación con resultados del sistema
+
+- 34 pruebas específicas de auditoría aprobadas.
+- 344 pruebas totales del backend aprobadas.
+- Cobertura del 100 % de los dos módulos nuevos de auditoría.
+- Cobertura general del backend del 94.06 %.
+- Diez eventos sintéticos generados, almacenados y recuperados correctamente.
+- Exclusión del archivo generado comprobada mediante `git check-ignore`.
+- Bandit sin hallazgos de severidad media o alta; cuatro hallazgos bajos preexistentes, ajenos a los módulos nuevos.
+- pip-audit sin vulnerabilidades conocidas en los paquetes auditables.
+
+### Consecuencias y limitaciones
+
+- La auditoría queda desacoplada de PostgreSQL y MongoDB.
+- Se reduce el riesgo de exposición accidental de información sensible en los eventos evaluados.
+- Los registros pueden procesarse posteriormente mediante herramientas de recolección y análisis.
+- Los UUID deben considerarse identificadores de acceso restringido.
+- No se garantiza almacenamiento persistente continuo de las bitácoras.
+- Quedan pendientes la rotación, permisos de almacenamiento, recolección centralizada, conservación definitiva y protección contra alteraciones.
+- La protección de los registros técnicos de Uvicorn deberá revisarse durante el despliegue.
+- La implementación de bitácoras de red y conexiones entre nodos corresponde a SEG-18.
+
+### Trazabilidad
+
+- **Issue:** #108 — SEG-17.
+- **Rama:** `feature/seg17-bitacoras-api-tercera-entrega`.
+- **Implementación principal:** `backend/src/cafeterias_api/security/auditoria.py`.
+- **Manejadores:** `backend/src/cafeterias_api/security/manejadores_auditoria.py`.
+- **Pruebas:** `backend/tests/test_auditoria_seguridad.py`.
+- **Demostración:** `backend/scripts/demostrar_auditoria_seg17.py`.
+- **Documentación:** `docs/seguridad/seg17_bitacoras_api.md`.
+- **Commit de implementación:** `27bcb67`.
+- **Pull Request:** #112.
+
+## DEC-032 — Directorio centralizado de fragmentos y consultas dirigidas PostgreSQL
+
+**Fecha:** 29/11/2026.
+
+**Responsable:** Vanessa Carolina Torres Rojas (@carii-tr).
+
+**Materia:** Ingeniería de Datos I.
+
+**Rúbrica:** DAT-32.
+
+**Issue:** #113.
+
+**Estado:** Implementada y validada localmente; PR #114 pendiente de integración.
+
+### Contexto
+
+La arquitectura distribuida del proyecto Cafeterías UAA contempla un nodo central N0 y tres nodos asociados a los campus universitarios.
+
+La implementación original de fragmentación horizontal PostgreSQL se realizó mediante el Issue #44 y el PR #49, originalmente bajo la nomenclatura DAT-11 y posteriormente identificada como DAT-32.
+
+Esta implementación permitió distribuir pedidos y detalles de pedido entre instancias independientes, comprobar las restricciones de fragmentación y reconstruir el conjunto lógico de datos.
+
+Sin embargo, el directorio de fragmentos planteado en la arquitectura distribuida no se encontraba materializado en la implementación original revisada.
+
+El script de reconstrucción utilizaba directamente los nombres de los contenedores y las bases de datos correspondientes.
+
+Se identificó la necesidad de complementar DAT-32 mediante un directorio que permita localizar los fragmentos y dirigir consultas según sus metadatos.
+
+### Alternativas consideradas
+
+1. Mantener el mapeo de nodos definido directamente en los scripts.
+2. Almacenar la ubicación de los fragmentos en un archivo de configuración externo.
+3. Materializar un directorio de fragmentos en PostgreSQL N0.
+4. Implementar un coordinador distribuido completo.
+5. Implementar directamente el enrutamiento desde FastAPI.
+
+### Decisión
+
+Se seleccionó la materialización de un directorio centralizado de fragmentos en PostgreSQL N0.
+
+El directorio almacenará los metadatos correspondientes a los fragmentos horizontales de pedidos y los fragmentos derivados de detalles de pedido.
+
+Se implementó un cliente PowerShell que consulta el directorio y utiliza los metadatos recuperados para dirigir las consultas a la instancia PostgreSQL correspondiente.
+
+Se conservaron las estructuras, restricciones, contenedores, volúmenes y datos sintéticos de la implementación anterior.
+
+Se decidió desarrollar esta ampliación mediante un Issue complementario independiente, conservando cerrado el Issue #44.
+
+### Justificación
+
+El directorio permite separar la información de ubicación de los fragmentos de las consultas operativas.
+
+La centralización de metadatos en N0 corresponde a la función de coordinación planteada en la arquitectura distribuida.
+
+La reutilización del laboratorio existente evita duplicar infraestructura y repetir pruebas previamente satisfactorias.
+
+PowerShell permite demostrar el enrutamiento mediante metadatos sin modificar todavía la API Python.
+
+La separación de los Issues conserva la trazabilidad de la implementación original y de su ampliación.
+
+### Infraestructura utilizada
+
+| Nodo | Campus / función | Contenedor | Base de datos | Puerto local |
+|---|---|---|---|---:|
+| N0 | Nodo central | cafeterias-dat11-n0 | cafeterias_n0 | 5433 |
+| N1 | Campus Central | cafeterias-dat11-n1 | cafeterias_n1 | 5434 |
+| N2 | Posta Zootécnica | cafeterias-dat11-n2 | cafeterias_n2 | 5435 |
+| N3 | Campus Sur | cafeterias-dat11-n3 | cafeterias_n3 | 5436 |
+
+Los cuatro nodos se encontraron saludables durante el diagnóstico inicial.
+
+No fue necesario crear nuevos contenedores ni volúmenes.
+
+### Diagnóstico inicial
+
+El nodo central N0 conservaba siete tablas de referencia y el catálogo de los tres campus.
+
+Los nodos N1, N2 y N3 conservaban los pedidos y detalles sintéticos correspondientes al Issue #44.
+
+| Indicador | Resultado inicial |
+|---|---:|
+| Nodos saludables | 4 |
+| Campus registrados | 3 |
+| Pedidos existentes | 3 |
+| Detalles existentes | 3 |
+| Importe total | $270.00 |
+
+### Estructura del directorio
+
+Se creó la tabla public.directorio_fragmentos exclusivamente en la base de datos cafeterias_n0.
+
+| Campo | Propósito |
+|---|---|
+| nombre_fragmento | Identificador lógico del fragmento |
+| tabla_logica | Tabla correspondiente al fragmento |
+| tipo_fragmentacion | Horizontal u horizontal derivada |
+| id_campus | Campus asociado |
+| nodo | Identificador del nodo |
+| contenedor | Nombre del contenedor PostgreSQL |
+| base_datos | Base de datos correspondiente |
+| esquema | Esquema de almacenamiento |
+| puerto_local | Puerto local informativo |
+| criterio_fragmentacion | Descripción del criterio de distribución |
+
+### Restricciones del directorio
+
+Se implementaron las siguientes restricciones:
+
+- Clave primaria sobre nombre_fragmento.
+- Clave foránea de id_campus hacia public.campus.
+- Restricción UNIQUE sobre tabla_logica e id_campus.
+- Validación de las tablas lógicas permitidas.
+- Validación de los tipos de fragmentación.
+- Validación de los nodos permitidos.
+- Validación del intervalo de puertos.
+- Validación de coherencia entre tabla lógica y tipo de fragmentación.
+
+El directorio no almacena contraseñas ni credenciales privadas.
+
+### Fragmentos registrados
+
+| Fragmento | Tabla lógica | Tipo | Campus | Nodo |
+|---|---|---|---:|---|
+| PEDIDO_1 | pedido | Horizontal | 1 | N1 |
+| PEDIDO_2 | pedido | Horizontal | 2 | N2 |
+| PEDIDO_3 | pedido | Horizontal | 3 | N3 |
+| DETALLE_PEDIDO_1 | detalle_pedido | Horizontal derivada | 1 | N1 |
+| DETALLE_PEDIDO_2 | detalle_pedido | Horizontal derivada | 2 | N2 |
+| DETALLE_PEDIDO_3 | detalle_pedido | Horizontal derivada | 3 | N3 |
+
+Los nombres anteriores representan fragmentos lógicos.
+
+Las tablas físicas existentes conservan sus nombres pedido y detalle_pedido dentro de cada instancia.
+
+Se registraron seis fragmentos, dos por campus y tres por tabla lógica.
+
+### Criterios de fragmentación
+
+Los pedidos se distribuyen mediante el campo id_campus.
+
+Los detalles de pedido se distribuyen conforme al campus de su pedido asociado.
+
+Los pedidos y sus detalles correspondientes permanecen almacenados en la misma instancia PostgreSQL.
+
+### Mecanismo de consultas dirigidas
+
+Se implementó el script 04_consultas_dirigidas.ps1.
+
+El script recibe un identificador entero de campus y realiza las siguientes operaciones:
+
+1. Consulta el directorio almacenado en N0.
+2. Recupera los metadatos de los fragmentos correspondientes.
+3. Comprueba la existencia de los dos fragmentos esperados.
+4. Valida el formato de los metadatos.
+5. Comprueba que ambos fragmentos apuntan al mismo nodo, contenedor y base de datos.
+6. Utiliza el contenedor y la base de datos recuperados.
+7. Ejecuta las consultas operativas en transacciones de solo lectura.
+8. Muestra el origen y los resultados de los datos consultados.
+
+El nodo destino no se proporciona manualmente como parámetro.
+
+PowerShell actúa como cliente encargado del enrutamiento.
+
+N0 almacena los metadatos, pero no ejecuta directamente consultas SQL remotas.
+
+El puerto local se conserva como metadato informativo, ya que docker exec permite ejecutar psql dentro del contenedor correspondiente.
+
+### Consultas dirigidas de pedidos
+
+Las consultas recuperan los pedidos correspondientes al campus solicitado.
+
+Se utiliza id_campus como criterio de selección.
+
+### Consultas dirigidas de detalles
+
+Las consultas recuperan los detalles mediante una operación JOIN entre detalle_pedido y pedido.
+
+La selección se realiza mediante el campus del pedido asociado.
+
+Se calcula el subtotal de cada detalle utilizando cantidad y precio_unitario.
+
+### Resultados de consultas dirigidas
+
+| Campus solicitado | Nodo localizado | Pedidos | Detalles | Importe |
+|---|---|---:|---:|---:|
+| Campus Central | N1 | 1 | 1 | $90.00 |
+| Posta Zootécnica | N2 | 1 | 1 | $90.00 |
+| Campus Sur | N3 | 1 | 1 | $90.00 |
+| Total | Tres nodos | 3 | 3 | $270.00 |
+
+Las consultas recuperaron correctamente los datos sintéticos correspondientes a cada campus.
+
+### Prueba negativa
+
+Se solicitó el campus 99, inexistente en el directorio.
+
+Resultados:
+
+- No se encontraron fragmentos registrados.
+- Se mostró un mensaje de error controlado.
+- No se realizaron consultas a los nodos de campus.
+- El script devolvió el código de salida 2.
+
+El código de salida 2 representa un rechazo intencional de una solicitud sin fragmentos asociados.
+
+### Integridad y conservación
+
+Se comprobaron nuevamente los datos de los tres fragmentos después de ejecutar las consultas dirigidas.
+
+| Indicador | N1 | N2 | N3 |
+|---|---:|---:|---:|
+| Pedidos | 1 | 1 | 1 |
+| Detalles | 1 | 1 | 1 |
+| Importe de pedidos | $90.00 | $90.00 | $90.00 |
+| Importe de detalles | $90.00 | $90.00 | $90.00 |
+| Pedidos fuera del fragmento | 0 | 0 | 0 |
+| Detalles huérfanos | 0 | 0 | 0 |
+
+Se conservaron los identificadores conocidos de los tres pedidos sintéticos.
+
+La conservación se comprobó mediante identificadores, conteos, importes e integridad referencial.
+
+No se realizó una comparación exhaustiva mediante hashes.
+
+### Reconstrucción lógica
+
+Se reutilizó el script 02_verificar_reconstruccion.ps1 correspondiente al Issue #44.
+
+| Comprobación | Resultado |
+|---|---|
+| Completitud | True |
+| Disyunción | True |
+| Ubicación correcta | True |
+| Pedidos reconstruidos | 3 |
+| Importe total | $270.00 |
+| Resultado general | PRUEBA APROBADA |
+
+No fue necesario sustituir ni duplicar el mecanismo de reconstrucción existente.
+
+### Ubicación del directorio
+
+| Nodo | Existe directorio |
+|---|---|
+| N0 | Sí |
+| N1 | No |
+| N2 | No |
+| N3 | No |
+
+Se comprobó que el directorio se encuentra materializado exclusivamente en N0.
+
+### Pruebas esenciales
+
+| ID | Prueba | Resultado |
+|---|---|---|
+| P01 | Diagnóstico de infraestructura | Satisfactoria |
+| P02 | Creación del directorio | Satisfactoria |
+| P03 | Registro de seis fragmentos | Satisfactoria |
+| P04 | Consultas dirigidas de pedidos | Satisfactoria |
+| P05 | Consultas dirigidas de detalles | Satisfactoria |
+| P06 | Campus inexistente | Satisfactoria |
+| P07 | Integridad y conservación | Satisfactoria |
+
+Resultado general: siete de siete grupos de pruebas esenciales satisfactorios dentro del alcance documentado.
+
+### Seguridad y conservación
+
+- Se utilizaron exclusivamente datos sintéticos.
+- Se conservaron los contenedores, redes y volúmenes existentes.
+- No se modificaron las estructuras originales de fragmentación.
+- No se eliminaron pedidos ni detalles existentes.
+- No se almacenaron contraseñas en el directorio.
+- Se validó el parámetro de campus como entero.
+- Se aplicaron validaciones básicas a los metadatos recuperados.
+- Las consultas operativas se ejecutaron en transacciones de solo lectura.
+- No se modificaron las configuraciones de replicación.
+- Se conservaron las implementaciones y evidencias anteriores.
+
+### Consecuencias
+
+La arquitectura experimental dispone de un directorio centralizado que identifica la ubicación de los seis fragmentos operativos.
+
+Las consultas pueden dirigirse utilizando los metadatos almacenados en N0, sin proporcionar manualmente el nodo destino.
+
+La implementación permite complementar el cumplimiento experimental de DAT-32.
+
+El directorio centralizado introduce una dependencia de N0 para resolver la ubicación de los fragmentos mediante este mecanismo.
+
+La información de ubicación debe mantenerse actualizada conforme evolucione la infraestructura.
+
+### Limitaciones
+
+- Los nodos PostgreSQL se ejecutan mediante Docker en una sola computadora.
+- El directorio corresponde al entorno experimental.
+- No se implementó descubrimiento automático de nodos.
+- No se implementó actualización automática de metadatos.
+- No se implementó tolerancia a fallos del directorio.
+- No se implementó un coordinador distribuido completo.
+- No se implementó integración automática con FastAPI.
+- No se implementó fragmentación de nuevas entidades.
+- No se realizó una comparación exhaustiva de integridad mediante hashes.
+- La carga inicial de los seis fragmentos no es idempotente.
+- No se dispone de una captura independiente del listado completo del directorio; las consultas dirigidas muestran las seis entradas.
+- El script 03_verificar_directorio.sql consolida consultas realizadas manualmente y no se ejecutó independientemente como archivo.
+- La captura inicial de rama no muestra el resultado de git status.
+- Las validaciones de metadatos no constituyen un mecanismo de autenticación ni garantizan protección contra su alteración.
+- Se utilizaron cuentas locales existentes del laboratorio.
+- No se acredita alta disponibilidad entre servidores físicos independientes.
+- No se acredita un despliegue en producción.
+- No se acredita una revisión independiente de otra integrante.
+
+### Organización de evidencias
+
+Se incorporaron 17 capturas PNG correspondientes al Issue #113.
+
+Se conservaron las 13 capturas originales del Issue #44.
+
+El conjunto de ambas implementaciones contiene 30 evidencias PNG relacionadas con DAT-32.
+
+No se incorporaron archivos de índices de evidencias adicionales.
+
+### Trazabilidad
+
+**Issue:** #113 — DAT-32.
+
+**Antecedentes:**
+
+- Issue #38 — Arquitectura distribuida PostgreSQL.
+- Issue #44 — Implementación original de fragmentación horizontal.
+- PR #49 — Integración de la fragmentación horizontal.
+- DEC-016 — Decisión de fragmentación horizontal.
+- Issue #110 — DAT-30, carga de datos sintéticos.
+- PR #111 — Carga, distribución y replicación de datos sintéticos.
+
+**Rama:** feature/dat32-directorio-fragmentos.
+
+**Implementación PostgreSQL:**
+
+- database/postgresql/fragmentacion/sql/06_directorio_fragmentos.sql
+- database/postgresql/fragmentacion/sql/07_registrar_fragmentos.sql
+
+**Pruebas:**
+
+- database/postgresql/fragmentacion/pruebas/03_verificar_directorio.sql
+- database/postgresql/fragmentacion/pruebas/04_consultas_dirigidas.ps1
+
+**Script reutilizado:**
+
+- database/postgresql/fragmentacion/pruebas/02_verificar_reconstruccion.ps1
+
+**Documentación:** docs/ingenieria/directorio_fragmentos_dat32.md.
+
+**Evidencias:** docs/ingenieria/evidencias_ingenieria/issue_113/ — 17 capturas PNG.
+
+**Evidencias anteriores:** docs/ingenieria/evidencias_ingenieria/issue_44/ — 13 capturas PNG.
+
+**Bitácora IA:** docs/bitacora_ia.md.
+
+**Commit de implementación:** b4181c3.
+
+**Commit adicional de limpieza documental DAT-30:** 35ce89d.
+
+**Pull Request:** #114.
+
+## DEC-033 — Consolidación de promoción de nuevo primario y resincronización PostgreSQL
+
+**Fecha:** 30/11/2026.
+
+**Responsable:** Vanessa Carolina Torres Rojas (@carii-tr).
+
+**Materia:** Ingeniería de Datos I.
+
+**Rúbrica:** DAT-33.
+
+**Entrega:** Segunda.
+
+**Issue:** #115.
+
+**Estado:** Consolidada y validada localmente; PR #117 pendiente de integración.
+
+### Contexto
+
+El proyecto Cafeterías UAA cuenta con implementaciones experimentales de replicación física asíncrona PostgreSQL, pérdida del primario, promoción manual de una réplica y recuperación del antiguo primario.
+
+Mediante DAT-16, correspondiente al Issue #54 y PR #59, se comprobó la pérdida controlada del primario N1 y la promoción manual de N1-R.
+
+Mediante DAT-18, correspondiente al Issue #69 y PR #77 y #78, se implementó un procedimiento de recuperación y resincronización posterior al failover.
+
+Estas implementaciones se encuentran respaldadas por las decisiones DEC-018 y DEC-020.
+
+Se identificó que los requisitos técnicos de DAT-33 se encuentran cubiertos por ambas implementaciones, pero era necesario consolidar sus resultados y evidencias específicamente para esta rúbrica.
+
+### Alternativas consideradas
+
+1. Implementar nuevamente un laboratorio completo de failover y resincronización.
+2. Reutilizar exclusivamente los resultados históricos de DAT-16 y DAT-18.
+3. Consolidar los resultados históricos y ejecutar verificaciones complementarias sobre el laboratorio existente.
+4. Implementar mecanismos de failover automático adicionales.
+
+### Decisión
+
+Se seleccionó la consolidación de los resultados históricos de DAT-16 y DAT-18, complementada con una verificación del estado actual del laboratorio DAT-18.
+
+Se conservaron las implementaciones, configuraciones, scripts, documentos técnicos y evidencias anteriores.
+
+No se consideró necesario repetir la promoción del secundario ni la reincorporación del antiguo primario desde cero.
+
+Se decidió reutilizar el script automatizado de verificación de resincronización para comprobar nuevamente los roles, la replicación, la consistencia de los datos y las configuraciones de seguridad.
+
+La consolidación se documentó mediante un Issue independiente correspondiente a DAT-33.
+
+### Justificación
+
+La reutilización de las implementaciones existentes evita duplicar infraestructura, código, configuraciones y evidencias.
+
+DAT-16 demuestra la pérdida controlada del primario y la promoción del secundario.
+
+DAT-18 demuestra la reincorporación del antiguo primario como réplica y el restablecimiento de la replicación física.
+
+La verificación complementaria permite comprobar que el estado posterior al failover permanece disponible después de la detención y arranque de los contenedores.
+
+La separación entre resultados históricos y verificaciones actuales conserva la trazabilidad y evita atribuir nuevas ejecuciones a pruebas que no se repitieron.
+
+### Antecedentes DAT-16
+
+**Issue:** #54.
+
+**Pull Request:** #59.
+
+**Decisión:** DEC-018.
+
+Se comprobó:
+
+- Replicación física asíncrona inicial.
+- Detención controlada del primario N1.
+- Promoción manual de N1-R mediante pg_promote().
+- Confirmación del nuevo rol primario.
+- Conservación del registro previamente replicado.
+- Nueva escritura posterior al failover.
+- Ausencia observada de dos primarios activos simultáneamente.
+- Ejecución satisfactoria del verificador automatizado.
+
+La implementación cuenta con 20 capturas PNG.
+
+DAT-16 no contempló la reincorporación del antiguo primario.
+
+### Antecedentes DAT-18
+
+**Issue:** #69.
+
+**Pull Requests:** #77 y #78.
+
+**Decisión:** DEC-020.
+
+Se comprobó:
+
+- Replicación inicial N1 hacia N1-R.
+- Conservación de dos registros sintéticos iniciales.
+- Detención del primario original.
+- Promoción manual de N1-R.
+- Cambio de timeline 1 a 2.
+- Inserción de un tercer registro después del failover.
+- Evaluación de pg_rewind y pg_basebackup.
+- Reincorporación de N1 como réplica.
+- Restablecimiento de streaming WAL en dirección inversa.
+- Inserción y reproducción de un cuarto registro.
+- Rechazo de escrituras directas en la réplica recuperada.
+- Ausencia del registro ID 5.
+- Revocación de cuatro permisos temporales.
+- Deshabilitación del inicio de sesión del usuario de recuperación.
+- Veinte verificaciones automatizadas satisfactorias.
+
+Durante DAT-18, pg_rewind devolvió no rewind required con código de salida 0.
+
+No fue necesario efectuar un rebobinado físico de los archivos.
+
+La recuperación efectiva se realizó mediante reconfiguración del antiguo primario como réplica y reproducción de WAL.
+
+No fue necesario utilizar pg_basebackup como mecanismo alternativo de recuperación.
+
+La implementación cuenta con 36 capturas PNG.
+
+### Infraestructura reutilizada
+
+| Recurso | Identificación |
+|---|---|
+| Motor | PostgreSQL 18 |
+| Proyecto Docker Compose | cafeterias-uaa-dat18 |
+| Nuevo primario | cafeterias-dat18-n1r |
+| Réplica recuperada | cafeterias-dat18-n1 |
+| Base de datos | dat18_lab |
+| Tabla sintética | prueba_resincronizacion_dat18 |
+| Volumen N1 | cafeterias-uaa-dat18_datos_n1 |
+| Volumen N1-R | cafeterias-uaa-dat18_datos_n1r |
+| Red | cafeterias-uaa-dat18_red_dat18 |
+| Modalidad | Replicación física asíncrona |
+
+Se reutilizaron los recursos persistentes existentes.
+
+No se crearon nuevos laboratorios ni se eliminaron los volúmenes originales.
+
+### Diagnóstico inicial
+
+El 30/11/2026 se comprobó que ambos contenedores se encontraban detenidos.
+
+Docker reportó el estado Exited (255) y una antigüedad aproximada de tres días desde su detención.
+
+Se verificaron:
+
+- Existencia de los contenedores originales.
+- Conservación de los dos volúmenes.
+- Conservación de la red Docker.
+- Asociación correcta de los volúmenes.
+- Montaje de los volúmenes en /var/lib/postgresql.
+
+No se determinó la causa exacta del código de salida 255.
+
+### Arranque controlado
+
+Se inició primero el contenedor cafeterias-dat18-n1r.
+
+Después de alcanzar el estado healthy, se verificó que pg_is_in_recovery() devolviera false.
+
+Antes de iniciar N1, se inspeccionó su volumen mediante un contenedor temporal sin red y con montaje de solo lectura.
+
+Se confirmó la existencia del archivo:
+
+`/datos/18/docker/standby.signal`
+
+Posteriormente se inició el contenedor cafeterias-dat18-n1.
+
+Este procedimiento permitió verificar la configuración conservada antes de iniciar el antiguo primario.
+
+No se ejecutó una nueva promoción ni se modificaron las configuraciones de replicación.
+
+### Verificación de roles actuales
+
+| Indicador | N1-R | N1 |
+|---|---|---|
+| Estado final | Healthy | Healthy |
+| pg_is_in_recovery() | false | true |
+| transaction_read_only | off | on |
+| Rol | Primario | Réplica |
+
+Se comprobó que los nodos conservaron la inversión de roles realizada durante DAT-18.
+
+N1-R permaneció como primario y N1 como réplica física de solo lectura.
+
+### Verificación de replicación actual
+
+Se utilizaron las vistas pg_stat_replication y pg_stat_wal_receiver.
+
+| Indicador | Resultado |
+|---|---|
+| Dirección | N1-R hacia N1 |
+| Estado | streaming |
+| Modalidad | async |
+| application_name | n1 |
+| sender_host | n1r |
+| sender_port | 5432 |
+| received_tli | 2 |
+| sent_lsn | 0/3051D38 |
+| write_lsn | 0/3051D38 |
+| flush_lsn | 0/3051D38 |
+| replay_lsn | 0/3051D38 |
+| Diferencia WAL observada | 0 bytes |
+
+La replicación física asíncrona permaneció funcional después del arranque de los contenedores.
+
+Las posiciones WAL observadas coincidieron en la medición realizada.
+
+### Conservación de registros
+
+Se consultó la tabla public.prueba_resincronizacion_dat18 en ambos nodos.
+
+| ID | Descripción |
+|---|---|
+| 1 | Registro inicial A |
+| 2 | Registro inicial B |
+| 3 | Registro creado despues del failover |
+| 4 | Registro creado despues de la recuperacion |
+
+Los cuatro registros permanecieron disponibles.
+
+Se comprobó la coincidencia de identificadores, descripciones y fechas de creación.
+
+No se insertaron nuevos registros durante DAT-33.
+
+### Verificación automatizada
+
+Se reutilizó el script:
+
+`database/postgresql/resincronizacion_dat18/pruebas/03_verificar_resincronizacion.ps1`
+
+El script realiza verificaciones de solo lectura.
+
+| Grupo de verificaciones | Cantidad aprobada |
+|---|---:|
+| Salud de los nodos | 2 |
+| Roles y modos de transacción | 4 |
+| Identificador del clúster y timeline | 2 |
+| Emisión y recepción WAL | 2 |
+| Registros esperados y coincidencia de fechas | 3 |
+| Ausencia del registro ID 5 | 2 |
+| Atributos de usuarios | 2 |
+| Permisos temporales revocados | 2 |
+| Alcance del WAL de referencia | 1 |
+| Total | 20 |
+
+### Resultado automatizado
+
+- Verificaciones aprobadas: 20.
+- Verificaciones fallidas: 0.
+- Código de salida: 0.
+
+PRUEBA APROBADA: resincronizacion DAT-18 verificada.
+
+Se confirmó nuevamente que el usuario temporal de recuperación conserva las restricciones aplicadas durante DAT-18.
+
+### Resumen de pruebas esenciales DAT-33
+
+| ID | Prueba | Modalidad | Resultado |
+|---|---|---|---|
+| P01 | Diagnóstico y arranque controlado | Actual | Satisfactorio |
+| P02 | Pérdida y promoción del primario | Histórica | Satisfactorio |
+| P03 | Recuperación del antiguo primario | Histórica | Satisfactorio |
+| P04 | Resincronización | Histórica | Satisfactorio |
+| P05 | Verificación actual de roles | Actual | Satisfactorio |
+| P06 | Consistencia y streaming WAL | Actual | Satisfactorio |
+| P07 | Verificación automatizada | Actual | Satisfactorio |
+
+Se cubrieron siete grupos de pruebas esenciales.
+
+Tres grupos se respaldan mediante las implementaciones anteriores y cuatro mediante las verificaciones complementarias realizadas el 30/11/2026.
+
+### Seguridad y conservación
+
+- Se reutilizó exclusivamente infraestructura experimental.
+- Se utilizaron datos sintéticos existentes.
+- Se conservaron los contenedores, redes y volúmenes originales.
+- No se reinicializaron las bases de datos.
+- Se verificó el rol de N1-R antes de iniciar N1.
+- Se comprobó standby.signal mediante acceso de solo lectura.
+- No se realizó una nueva promoción de nodos.
+- No se modificaron las configuraciones de replicación.
+- No se insertaron registros adicionales.
+- Se verificó la conservación de los permisos revocados.
+- Se comprobó la ausencia del registro ID 5.
+- Se conservaron las implementaciones y evidencias anteriores.
+- Las consultas complementarias y el verificador fueron de solo lectura.
+
+El arranque de PostgreSQL puede producir actividad interna de recuperación y WAL, aunque las consultas de verificación no modifiquen los registros sintéticos.
+
+### Consecuencias
+
+Se dispone de una documentación consolidada que relaciona la promoción manual del secundario, la recuperación del antiguo primario y la resincronización con la rúbrica DAT-33.
+
+Se verificó que el laboratorio DAT-18 conserva su configuración posterior al failover después de su detención y arranque.
+
+La reutilización de scripts y evidencias permite demostrar el cumplimiento experimental sin duplicar implementaciones.
+
+Las decisiones DEC-018 y DEC-020 permanecen vigentes.
+
+DEC-033 complementa su trazabilidad y no sustituye las decisiones arquitectónicas anteriores.
+
+### Limitaciones
+
+- Los laboratorios se ejecutan mediante Docker en una sola computadora.
+- DAT-16 y DAT-18 utilizan laboratorios independientes.
+- El failover original fue manual y controlado.
+- Durante DAT-33 no se ejecutó un nuevo failover.
+- No se realizó una nueva resincronización desde cero.
+- No se ejecutaron nuevas escrituras de prueba.
+- No se repitió el intento de escritura rechazada en la réplica.
+- Se reutilizaron los resultados históricos de dichas operaciones.
+- No se determinó la causa exacta del código de salida 255.
+- No se volvió a consultar la versión menor de PostgreSQL.
+- No se implementó elección automática de primario.
+- No se implementaron mecanismos de quorum.
+- No se implementó redirección automática de clientes.
+- No se acredita integración automática con FastAPI.
+- No se garantiza un RPO de cero.
+- No se midió el RTO.
+- Los cero bytes de diferencia WAL corresponden a una medición puntual.
+- pg_rewind determinó que no era necesario efectuar un rebobinado físico.
+- No se acredita recuperación de escrituras divergentes realizadas en dos primarios.
+- No se acredita alta disponibilidad entre servidores físicos independientes.
+- No se acredita un despliegue en producción.
+- No se acredita una revisión independiente de otra integrante.
+- La primera captura corresponde al estado inicial del repositorio en main y no demuestra la creación de la rama DAT-33.
+
+### Organización de evidencias
+
+| Implementación | Evidencias |
+|---|---:|
+| Issue #54 — DAT-16 | 20 |
+| Issue #69 — DAT-18 | 36 |
+| Issue #115 — DAT-33 | 11 |
+| Total de evidencias relacionadas | 67 |
+
+Las evidencias anteriores permanecen en sus ubicaciones originales.
+
+Se incorporaron únicamente las 11 capturas correspondientes a las verificaciones complementarias.
+
+No se duplicaron evidencias ni se incorporaron archivos de índices adicionales.
+
+### Trazabilidad
+
+**Issue:** #115 — DAT-33.
+
+**Antecedentes:**
+
+- Issue #51 — DAT-15: Replicación física PostgreSQL.
+- Issue #54 — DAT-16: Pérdida del primario y failover manual.
+- Issue #66 — DAT-17: Partición de red.
+- Issue #69 — DAT-18: Recuperación y resincronización.
+- PR #59 — Implementación DAT-16.
+- PR #77 — Implementación DAT-18.
+- PR #78 — Trazabilidad final DAT-18.
+- DEC-018 — Failover manual PostgreSQL.
+- DEC-020 — Recuperación y resincronización.
+
+**Rama:** `docs/dat33-promocion-resincronizacion`.
+
+**Implementaciones reutilizadas:**
+
+- database/postgresql/failover_dat16/
+- database/postgresql/resincronizacion_dat18/
+
+**Verificador reutilizado:**
+
+- database/postgresql/resincronizacion_dat18/pruebas/03_verificar_resincronizacion.ps1
+
+**Documentación histórica:**
+
+- docs/ingenieria/failover_primario_dat16.md
+- docs/ingenieria/bitacora_failover_dat16.md
+- docs/ingenieria/resincronizacion_postgresql_dat18.md
+- docs/ingenieria/bitacora_resincronizacion_dat18.md
+
+**Documentación consolidada:** docs/ingenieria/promocion_resincronizacion_dat33.md.
+
+**Evidencias históricas:**
+
+- docs/ingenieria/evidencias_ingenieria/issue_54/ — 20 capturas PNG.
+- docs/ingenieria/evidencias_ingenieria/issue_69/ — 36 capturas PNG.
+
+**Evidencias complementarias:** docs/ingenieria/evidencias_ingenieria/issue_115/ — 11 capturas PNG.
+
+**Bitácora IA:** docs/bitacora_ia.md.
+
+**Commit documental:** 049c8f2.
+
+**Pull Request:** #117.

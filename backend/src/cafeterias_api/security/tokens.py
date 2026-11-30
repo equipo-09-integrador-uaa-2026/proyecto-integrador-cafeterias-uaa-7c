@@ -10,6 +10,13 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from jwt.exceptions import InvalidTokenError
 
+from cafeterias_api.security.auditoria import (
+    EventoSeguridad,
+    OperacionSeguridad,
+    ResultadoSeguridad,
+    registrar_evento,
+)
+
 ALGORITMO = "HS256"
 EMISOR = "cafeterias-uaa-auth"
 AUDIENCIA = "cafeterias-uaa-api"
@@ -40,6 +47,17 @@ def error_autenticacion() -> HTTPException:
     )
 
 
+def registrar_autenticacion_rechazada() -> None:
+    """Auditar credenciales ausentes o invalidas sin revelar tokens."""
+
+    registrar_evento(
+        EventoSeguridad.AUTENTICACION_RECHAZADA,
+        ResultadoSeguridad.DENEGADO,
+        operacion=OperacionSeguridad.AUTENTICACION,
+        codigo_http=401,
+    )
+
+
 def obtener_usuario_autenticado(
     credenciales: Annotated[
         HTTPAuthorizationCredentials | None,
@@ -49,6 +67,8 @@ def obtener_usuario_autenticado(
     """Extraer identidad solo despues de verificar el JWT."""
 
     if credenciales is None:
+        registrar_autenticacion_rechazada()
+
         raise error_autenticacion()
 
     try:
@@ -72,6 +92,8 @@ def obtener_usuario_autenticado(
         id_usuario = UUID(datos["sub"])
 
     except (InvalidTokenError, ValueError, TypeError, KeyError) as error:
+        registrar_autenticacion_rechazada()
+
         raise error_autenticacion() from error
 
     return id_usuario
