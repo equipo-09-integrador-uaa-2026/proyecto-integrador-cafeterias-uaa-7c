@@ -3453,3 +3453,394 @@ No se incorporaron archivos de índices de evidencias adicionales.
 **Commit adicional de limpieza documental DAT-30:** 35ce89d.
 
 **Pull Request:** #114.
+
+## DEC-033 — Consolidación de promoción de nuevo primario y resincronización PostgreSQL
+
+**Fecha:** 30/11/2026.
+
+**Responsable:** Vanessa Carolina Torres Rojas (@carii-tr).
+
+**Materia:** Ingeniería de Datos I.
+
+**Rúbrica:** DAT-33.
+
+**Entrega:** Segunda.
+
+**Issue:** #115.
+
+**Estado:** Consolidada y validada localmente; PR #117 pendiente de integración.
+
+### Contexto
+
+El proyecto Cafeterías UAA cuenta con implementaciones experimentales de replicación física asíncrona PostgreSQL, pérdida del primario, promoción manual de una réplica y recuperación del antiguo primario.
+
+Mediante DAT-16, correspondiente al Issue #54 y PR #59, se comprobó la pérdida controlada del primario N1 y la promoción manual de N1-R.
+
+Mediante DAT-18, correspondiente al Issue #69 y PR #77 y #78, se implementó un procedimiento de recuperación y resincronización posterior al failover.
+
+Estas implementaciones se encuentran respaldadas por las decisiones DEC-018 y DEC-020.
+
+Se identificó que los requisitos técnicos de DAT-33 se encuentran cubiertos por ambas implementaciones, pero era necesario consolidar sus resultados y evidencias específicamente para esta rúbrica.
+
+### Alternativas consideradas
+
+1. Implementar nuevamente un laboratorio completo de failover y resincronización.
+2. Reutilizar exclusivamente los resultados históricos de DAT-16 y DAT-18.
+3. Consolidar los resultados históricos y ejecutar verificaciones complementarias sobre el laboratorio existente.
+4. Implementar mecanismos de failover automático adicionales.
+
+### Decisión
+
+Se seleccionó la consolidación de los resultados históricos de DAT-16 y DAT-18, complementada con una verificación del estado actual del laboratorio DAT-18.
+
+Se conservaron las implementaciones, configuraciones, scripts, documentos técnicos y evidencias anteriores.
+
+No se consideró necesario repetir la promoción del secundario ni la reincorporación del antiguo primario desde cero.
+
+Se decidió reutilizar el script automatizado de verificación de resincronización para comprobar nuevamente los roles, la replicación, la consistencia de los datos y las configuraciones de seguridad.
+
+La consolidación se documentó mediante un Issue independiente correspondiente a DAT-33.
+
+### Justificación
+
+La reutilización de las implementaciones existentes evita duplicar infraestructura, código, configuraciones y evidencias.
+
+DAT-16 demuestra la pérdida controlada del primario y la promoción del secundario.
+
+DAT-18 demuestra la reincorporación del antiguo primario como réplica y el restablecimiento de la replicación física.
+
+La verificación complementaria permite comprobar que el estado posterior al failover permanece disponible después de la detención y arranque de los contenedores.
+
+La separación entre resultados históricos y verificaciones actuales conserva la trazabilidad y evita atribuir nuevas ejecuciones a pruebas que no se repitieron.
+
+### Antecedentes DAT-16
+
+**Issue:** #54.
+
+**Pull Request:** #59.
+
+**Decisión:** DEC-018.
+
+Se comprobó:
+
+- Replicación física asíncrona inicial.
+- Detención controlada del primario N1.
+- Promoción manual de N1-R mediante pg_promote().
+- Confirmación del nuevo rol primario.
+- Conservación del registro previamente replicado.
+- Nueva escritura posterior al failover.
+- Ausencia observada de dos primarios activos simultáneamente.
+- Ejecución satisfactoria del verificador automatizado.
+
+La implementación cuenta con 20 capturas PNG.
+
+DAT-16 no contempló la reincorporación del antiguo primario.
+
+### Antecedentes DAT-18
+
+**Issue:** #69.
+
+**Pull Requests:** #77 y #78.
+
+**Decisión:** DEC-020.
+
+Se comprobó:
+
+- Replicación inicial N1 hacia N1-R.
+- Conservación de dos registros sintéticos iniciales.
+- Detención del primario original.
+- Promoción manual de N1-R.
+- Cambio de timeline 1 a 2.
+- Inserción de un tercer registro después del failover.
+- Evaluación de pg_rewind y pg_basebackup.
+- Reincorporación de N1 como réplica.
+- Restablecimiento de streaming WAL en dirección inversa.
+- Inserción y reproducción de un cuarto registro.
+- Rechazo de escrituras directas en la réplica recuperada.
+- Ausencia del registro ID 5.
+- Revocación de cuatro permisos temporales.
+- Deshabilitación del inicio de sesión del usuario de recuperación.
+- Veinte verificaciones automatizadas satisfactorias.
+
+Durante DAT-18, pg_rewind devolvió no rewind required con código de salida 0.
+
+No fue necesario efectuar un rebobinado físico de los archivos.
+
+La recuperación efectiva se realizó mediante reconfiguración del antiguo primario como réplica y reproducción de WAL.
+
+No fue necesario utilizar pg_basebackup como mecanismo alternativo de recuperación.
+
+La implementación cuenta con 36 capturas PNG.
+
+### Infraestructura reutilizada
+
+| Recurso | Identificación |
+|---|---|
+| Motor | PostgreSQL 18 |
+| Proyecto Docker Compose | cafeterias-uaa-dat18 |
+| Nuevo primario | cafeterias-dat18-n1r |
+| Réplica recuperada | cafeterias-dat18-n1 |
+| Base de datos | dat18_lab |
+| Tabla sintética | prueba_resincronizacion_dat18 |
+| Volumen N1 | cafeterias-uaa-dat18_datos_n1 |
+| Volumen N1-R | cafeterias-uaa-dat18_datos_n1r |
+| Red | cafeterias-uaa-dat18_red_dat18 |
+| Modalidad | Replicación física asíncrona |
+
+Se reutilizaron los recursos persistentes existentes.
+
+No se crearon nuevos laboratorios ni se eliminaron los volúmenes originales.
+
+### Diagnóstico inicial
+
+El 30/11/2026 se comprobó que ambos contenedores se encontraban detenidos.
+
+Docker reportó el estado Exited (255) y una antigüedad aproximada de tres días desde su detención.
+
+Se verificaron:
+
+- Existencia de los contenedores originales.
+- Conservación de los dos volúmenes.
+- Conservación de la red Docker.
+- Asociación correcta de los volúmenes.
+- Montaje de los volúmenes en /var/lib/postgresql.
+
+No se determinó la causa exacta del código de salida 255.
+
+### Arranque controlado
+
+Se inició primero el contenedor cafeterias-dat18-n1r.
+
+Después de alcanzar el estado healthy, se verificó que pg_is_in_recovery() devolviera false.
+
+Antes de iniciar N1, se inspeccionó su volumen mediante un contenedor temporal sin red y con montaje de solo lectura.
+
+Se confirmó la existencia del archivo:
+
+`/datos/18/docker/standby.signal`
+
+Posteriormente se inició el contenedor cafeterias-dat18-n1.
+
+Este procedimiento permitió verificar la configuración conservada antes de iniciar el antiguo primario.
+
+No se ejecutó una nueva promoción ni se modificaron las configuraciones de replicación.
+
+### Verificación de roles actuales
+
+| Indicador | N1-R | N1 |
+|---|---|---|
+| Estado final | Healthy | Healthy |
+| pg_is_in_recovery() | false | true |
+| transaction_read_only | off | on |
+| Rol | Primario | Réplica |
+
+Se comprobó que los nodos conservaron la inversión de roles realizada durante DAT-18.
+
+N1-R permaneció como primario y N1 como réplica física de solo lectura.
+
+### Verificación de replicación actual
+
+Se utilizaron las vistas pg_stat_replication y pg_stat_wal_receiver.
+
+| Indicador | Resultado |
+|---|---|
+| Dirección | N1-R hacia N1 |
+| Estado | streaming |
+| Modalidad | async |
+| application_name | n1 |
+| sender_host | n1r |
+| sender_port | 5432 |
+| received_tli | 2 |
+| sent_lsn | 0/3051D38 |
+| write_lsn | 0/3051D38 |
+| flush_lsn | 0/3051D38 |
+| replay_lsn | 0/3051D38 |
+| Diferencia WAL observada | 0 bytes |
+
+La replicación física asíncrona permaneció funcional después del arranque de los contenedores.
+
+Las posiciones WAL observadas coincidieron en la medición realizada.
+
+### Conservación de registros
+
+Se consultó la tabla public.prueba_resincronizacion_dat18 en ambos nodos.
+
+| ID | Descripción |
+|---|---|
+| 1 | Registro inicial A |
+| 2 | Registro inicial B |
+| 3 | Registro creado despues del failover |
+| 4 | Registro creado despues de la recuperacion |
+
+Los cuatro registros permanecieron disponibles.
+
+Se comprobó la coincidencia de identificadores, descripciones y fechas de creación.
+
+No se insertaron nuevos registros durante DAT-33.
+
+### Verificación automatizada
+
+Se reutilizó el script:
+
+`database/postgresql/resincronizacion_dat18/pruebas/03_verificar_resincronizacion.ps1`
+
+El script realiza verificaciones de solo lectura.
+
+| Grupo de verificaciones | Cantidad aprobada |
+|---|---:|
+| Salud de los nodos | 2 |
+| Roles y modos de transacción | 4 |
+| Identificador del clúster y timeline | 2 |
+| Emisión y recepción WAL | 2 |
+| Registros esperados y coincidencia de fechas | 3 |
+| Ausencia del registro ID 5 | 2 |
+| Atributos de usuarios | 2 |
+| Permisos temporales revocados | 2 |
+| Alcance del WAL de referencia | 1 |
+| Total | 20 |
+
+### Resultado automatizado
+
+- Verificaciones aprobadas: 20.
+- Verificaciones fallidas: 0.
+- Código de salida: 0.
+
+PRUEBA APROBADA: resincronizacion DAT-18 verificada.
+
+Se confirmó nuevamente que el usuario temporal de recuperación conserva las restricciones aplicadas durante DAT-18.
+
+### Resumen de pruebas esenciales DAT-33
+
+| ID | Prueba | Modalidad | Resultado |
+|---|---|---|---|
+| P01 | Diagnóstico y arranque controlado | Actual | Satisfactorio |
+| P02 | Pérdida y promoción del primario | Histórica | Satisfactorio |
+| P03 | Recuperación del antiguo primario | Histórica | Satisfactorio |
+| P04 | Resincronización | Histórica | Satisfactorio |
+| P05 | Verificación actual de roles | Actual | Satisfactorio |
+| P06 | Consistencia y streaming WAL | Actual | Satisfactorio |
+| P07 | Verificación automatizada | Actual | Satisfactorio |
+
+Se cubrieron siete grupos de pruebas esenciales.
+
+Tres grupos se respaldan mediante las implementaciones anteriores y cuatro mediante las verificaciones complementarias realizadas el 30/11/2026.
+
+### Seguridad y conservación
+
+- Se reutilizó exclusivamente infraestructura experimental.
+- Se utilizaron datos sintéticos existentes.
+- Se conservaron los contenedores, redes y volúmenes originales.
+- No se reinicializaron las bases de datos.
+- Se verificó el rol de N1-R antes de iniciar N1.
+- Se comprobó standby.signal mediante acceso de solo lectura.
+- No se realizó una nueva promoción de nodos.
+- No se modificaron las configuraciones de replicación.
+- No se insertaron registros adicionales.
+- Se verificó la conservación de los permisos revocados.
+- Se comprobó la ausencia del registro ID 5.
+- Se conservaron las implementaciones y evidencias anteriores.
+- Las consultas complementarias y el verificador fueron de solo lectura.
+
+El arranque de PostgreSQL puede producir actividad interna de recuperación y WAL, aunque las consultas de verificación no modifiquen los registros sintéticos.
+
+### Consecuencias
+
+Se dispone de una documentación consolidada que relaciona la promoción manual del secundario, la recuperación del antiguo primario y la resincronización con la rúbrica DAT-33.
+
+Se verificó que el laboratorio DAT-18 conserva su configuración posterior al failover después de su detención y arranque.
+
+La reutilización de scripts y evidencias permite demostrar el cumplimiento experimental sin duplicar implementaciones.
+
+Las decisiones DEC-018 y DEC-020 permanecen vigentes.
+
+DEC-033 complementa su trazabilidad y no sustituye las decisiones arquitectónicas anteriores.
+
+### Limitaciones
+
+- Los laboratorios se ejecutan mediante Docker en una sola computadora.
+- DAT-16 y DAT-18 utilizan laboratorios independientes.
+- El failover original fue manual y controlado.
+- Durante DAT-33 no se ejecutó un nuevo failover.
+- No se realizó una nueva resincronización desde cero.
+- No se ejecutaron nuevas escrituras de prueba.
+- No se repitió el intento de escritura rechazada en la réplica.
+- Se reutilizaron los resultados históricos de dichas operaciones.
+- No se determinó la causa exacta del código de salida 255.
+- No se volvió a consultar la versión menor de PostgreSQL.
+- No se implementó elección automática de primario.
+- No se implementaron mecanismos de quorum.
+- No se implementó redirección automática de clientes.
+- No se acredita integración automática con FastAPI.
+- No se garantiza un RPO de cero.
+- No se midió el RTO.
+- Los cero bytes de diferencia WAL corresponden a una medición puntual.
+- pg_rewind determinó que no era necesario efectuar un rebobinado físico.
+- No se acredita recuperación de escrituras divergentes realizadas en dos primarios.
+- No se acredita alta disponibilidad entre servidores físicos independientes.
+- No se acredita un despliegue en producción.
+- No se acredita una revisión independiente de otra integrante.
+- La primera captura corresponde al estado inicial del repositorio en main y no demuestra la creación de la rama DAT-33.
+
+### Organización de evidencias
+
+| Implementación | Evidencias |
+|---|---:|
+| Issue #54 — DAT-16 | 20 |
+| Issue #69 — DAT-18 | 36 |
+| Issue #115 — DAT-33 | 11 |
+| Total de evidencias relacionadas | 67 |
+
+Las evidencias anteriores permanecen en sus ubicaciones originales.
+
+Se incorporaron únicamente las 11 capturas correspondientes a las verificaciones complementarias.
+
+No se duplicaron evidencias ni se incorporaron archivos de índices adicionales.
+
+### Trazabilidad
+
+**Issue:** #115 — DAT-33.
+
+**Antecedentes:**
+
+- Issue #51 — DAT-15: Replicación física PostgreSQL.
+- Issue #54 — DAT-16: Pérdida del primario y failover manual.
+- Issue #66 — DAT-17: Partición de red.
+- Issue #69 — DAT-18: Recuperación y resincronización.
+- PR #59 — Implementación DAT-16.
+- PR #77 — Implementación DAT-18.
+- PR #78 — Trazabilidad final DAT-18.
+- DEC-018 — Failover manual PostgreSQL.
+- DEC-020 — Recuperación y resincronización.
+
+**Rama:** `docs/dat33-promocion-resincronizacion`.
+
+**Implementaciones reutilizadas:**
+
+- database/postgresql/failover_dat16/
+- database/postgresql/resincronizacion_dat18/
+
+**Verificador reutilizado:**
+
+- database/postgresql/resincronizacion_dat18/pruebas/03_verificar_resincronizacion.ps1
+
+**Documentación histórica:**
+
+- docs/ingenieria/failover_primario_dat16.md
+- docs/ingenieria/bitacora_failover_dat16.md
+- docs/ingenieria/resincronizacion_postgresql_dat18.md
+- docs/ingenieria/bitacora_resincronizacion_dat18.md
+
+**Documentación consolidada:** docs/ingenieria/promocion_resincronizacion_dat33.md.
+
+**Evidencias históricas:**
+
+- docs/ingenieria/evidencias_ingenieria/issue_54/ — 20 capturas PNG.
+- docs/ingenieria/evidencias_ingenieria/issue_69/ — 36 capturas PNG.
+
+**Evidencias complementarias:** docs/ingenieria/evidencias_ingenieria/issue_115/ — 11 capturas PNG.
+
+**Bitácora IA:** docs/bitacora_ia.md.
+
+**Commit documental:** 049c8f2.
+
+**Pull Request:** #117.
