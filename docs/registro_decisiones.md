@@ -3017,7 +3017,7 @@ Las capturas de las incidencias se reorganizaron conforme al orden real de ejecu
 
 **Documentación:** docs/ingenieria/carga_datos_sinteticos_dat30.md.
 
-**Evidencias:** docs/ingenieria/evidencias_ingenieria/issue_110/ — 50 capturas PNG, índice de evidencias y resumen de métricas.
+**Evidencias:** docs/ingenieria/evidencias_ingenieria/issue_110/ — 50 capturas PNG.
 
 **Bitácora IA:** docs/bitacora_ia.md.
 
