@@ -3017,7 +3017,7 @@ Las capturas de las incidencias se reorganizaron conforme al orden real de ejecu
 
 **Documentación:** docs/ingenieria/carga_datos_sinteticos_dat30.md.
 
-**Evidencias:** docs/ingenieria/evidencias_ingenieria/issue_110/ — 50 capturas PNG, índice de evidencias y resumen de métricas.
+**Evidencias:** docs/ingenieria/evidencias_ingenieria/issue_110/ — 50 capturas PNG.
 
 **Bitácora IA:** docs/bitacora_ia.md.
 
@@ -3090,3 +3090,366 @@ Se adopta la salida de consola como mecanismo inicial de emisión, con conservac
 - **Documentación:** `docs/seguridad/seg17_bitacoras_api.md`.
 - **Commit de implementación:** `27bcb67`.
 - **Pull Request:** #112.
+
+## DEC-032 — Directorio centralizado de fragmentos y consultas dirigidas PostgreSQL
+
+**Fecha:** 29/11/2026.
+
+**Responsable:** Vanessa Carolina Torres Rojas (@carii-tr).
+
+**Materia:** Ingeniería de Datos I.
+
+**Rúbrica:** DAT-32.
+
+**Issue:** #113.
+
+**Estado:** Implementada y validada localmente; PR #114 pendiente de integración.
+
+### Contexto
+
+La arquitectura distribuida del proyecto Cafeterías UAA contempla un nodo central N0 y tres nodos asociados a los campus universitarios.
+
+La implementación original de fragmentación horizontal PostgreSQL se realizó mediante el Issue #44 y el PR #49, originalmente bajo la nomenclatura DAT-11 y posteriormente identificada como DAT-32.
+
+Esta implementación permitió distribuir pedidos y detalles de pedido entre instancias independientes, comprobar las restricciones de fragmentación y reconstruir el conjunto lógico de datos.
+
+Sin embargo, el directorio de fragmentos planteado en la arquitectura distribuida no se encontraba materializado en la implementación original revisada.
+
+El script de reconstrucción utilizaba directamente los nombres de los contenedores y las bases de datos correspondientes.
+
+Se identificó la necesidad de complementar DAT-32 mediante un directorio que permita localizar los fragmentos y dirigir consultas según sus metadatos.
+
+### Alternativas consideradas
+
+1. Mantener el mapeo de nodos definido directamente en los scripts.
+2. Almacenar la ubicación de los fragmentos en un archivo de configuración externo.
+3. Materializar un directorio de fragmentos en PostgreSQL N0.
+4. Implementar un coordinador distribuido completo.
+5. Implementar directamente el enrutamiento desde FastAPI.
+
+### Decisión
+
+Se seleccionó la materialización de un directorio centralizado de fragmentos en PostgreSQL N0.
+
+El directorio almacenará los metadatos correspondientes a los fragmentos horizontales de pedidos y los fragmentos derivados de detalles de pedido.
+
+Se implementó un cliente PowerShell que consulta el directorio y utiliza los metadatos recuperados para dirigir las consultas a la instancia PostgreSQL correspondiente.
+
+Se conservaron las estructuras, restricciones, contenedores, volúmenes y datos sintéticos de la implementación anterior.
+
+Se decidió desarrollar esta ampliación mediante un Issue complementario independiente, conservando cerrado el Issue #44.
+
+### Justificación
+
+El directorio permite separar la información de ubicación de los fragmentos de las consultas operativas.
+
+La centralización de metadatos en N0 corresponde a la función de coordinación planteada en la arquitectura distribuida.
+
+La reutilización del laboratorio existente evita duplicar infraestructura y repetir pruebas previamente satisfactorias.
+
+PowerShell permite demostrar el enrutamiento mediante metadatos sin modificar todavía la API Python.
+
+La separación de los Issues conserva la trazabilidad de la implementación original y de su ampliación.
+
+### Infraestructura utilizada
+
+| Nodo | Campus / función | Contenedor | Base de datos | Puerto local |
+|---|---|---|---|---:|
+| N0 | Nodo central | cafeterias-dat11-n0 | cafeterias_n0 | 5433 |
+| N1 | Campus Central | cafeterias-dat11-n1 | cafeterias_n1 | 5434 |
+| N2 | Posta Zootécnica | cafeterias-dat11-n2 | cafeterias_n2 | 5435 |
+| N3 | Campus Sur | cafeterias-dat11-n3 | cafeterias_n3 | 5436 |
+
+Los cuatro nodos se encontraron saludables durante el diagnóstico inicial.
+
+No fue necesario crear nuevos contenedores ni volúmenes.
+
+### Diagnóstico inicial
+
+El nodo central N0 conservaba siete tablas de referencia y el catálogo de los tres campus.
+
+Los nodos N1, N2 y N3 conservaban los pedidos y detalles sintéticos correspondientes al Issue #44.
+
+| Indicador | Resultado inicial |
+|---|---:|
+| Nodos saludables | 4 |
+| Campus registrados | 3 |
+| Pedidos existentes | 3 |
+| Detalles existentes | 3 |
+| Importe total | $270.00 |
+
+### Estructura del directorio
+
+Se creó la tabla public.directorio_fragmentos exclusivamente en la base de datos cafeterias_n0.
+
+| Campo | Propósito |
+|---|---|
+| nombre_fragmento | Identificador lógico del fragmento |
+| tabla_logica | Tabla correspondiente al fragmento |
+| tipo_fragmentacion | Horizontal u horizontal derivada |
+| id_campus | Campus asociado |
+| nodo | Identificador del nodo |
+| contenedor | Nombre del contenedor PostgreSQL |
+| base_datos | Base de datos correspondiente |
+| esquema | Esquema de almacenamiento |
+| puerto_local | Puerto local informativo |
+| criterio_fragmentacion | Descripción del criterio de distribución |
+
+### Restricciones del directorio
+
+Se implementaron las siguientes restricciones:
+
+- Clave primaria sobre nombre_fragmento.
+- Clave foránea de id_campus hacia public.campus.
+- Restricción UNIQUE sobre tabla_logica e id_campus.
+- Validación de las tablas lógicas permitidas.
+- Validación de los tipos de fragmentación.
+- Validación de los nodos permitidos.
+- Validación del intervalo de puertos.
+- Validación de coherencia entre tabla lógica y tipo de fragmentación.
+
+El directorio no almacena contraseñas ni credenciales privadas.
+
+### Fragmentos registrados
+
+| Fragmento | Tabla lógica | Tipo | Campus | Nodo |
+|---|---|---|---:|---|
+| PEDIDO_1 | pedido | Horizontal | 1 | N1 |
+| PEDIDO_2 | pedido | Horizontal | 2 | N2 |
+| PEDIDO_3 | pedido | Horizontal | 3 | N3 |
+| DETALLE_PEDIDO_1 | detalle_pedido | Horizontal derivada | 1 | N1 |
+| DETALLE_PEDIDO_2 | detalle_pedido | Horizontal derivada | 2 | N2 |
+| DETALLE_PEDIDO_3 | detalle_pedido | Horizontal derivada | 3 | N3 |
+
+Los nombres anteriores representan fragmentos lógicos.
+
+Las tablas físicas existentes conservan sus nombres pedido y detalle_pedido dentro de cada instancia.
+
+Se registraron seis fragmentos, dos por campus y tres por tabla lógica.
+
+### Criterios de fragmentación
+
+Los pedidos se distribuyen mediante el campo id_campus.
+
+Los detalles de pedido se distribuyen conforme al campus de su pedido asociado.
+
+Los pedidos y sus detalles correspondientes permanecen almacenados en la misma instancia PostgreSQL.
+
+### Mecanismo de consultas dirigidas
+
+Se implementó el script 04_consultas_dirigidas.ps1.
+
+El script recibe un identificador entero de campus y realiza las siguientes operaciones:
+
+1. Consulta el directorio almacenado en N0.
+2. Recupera los metadatos de los fragmentos correspondientes.
+3. Comprueba la existencia de los dos fragmentos esperados.
+4. Valida el formato de los metadatos.
+5. Comprueba que ambos fragmentos apuntan al mismo nodo, contenedor y base de datos.
+6. Utiliza el contenedor y la base de datos recuperados.
+7. Ejecuta las consultas operativas en transacciones de solo lectura.
+8. Muestra el origen y los resultados de los datos consultados.
+
+El nodo destino no se proporciona manualmente como parámetro.
+
+PowerShell actúa como cliente encargado del enrutamiento.
+
+N0 almacena los metadatos, pero no ejecuta directamente consultas SQL remotas.
+
+El puerto local se conserva como metadato informativo, ya que docker exec permite ejecutar psql dentro del contenedor correspondiente.
+
+### Consultas dirigidas de pedidos
+
+Las consultas recuperan los pedidos correspondientes al campus solicitado.
+
+Se utiliza id_campus como criterio de selección.
+
+### Consultas dirigidas de detalles
+
+Las consultas recuperan los detalles mediante una operación JOIN entre detalle_pedido y pedido.
+
+La selección se realiza mediante el campus del pedido asociado.
+
+Se calcula el subtotal de cada detalle utilizando cantidad y precio_unitario.
+
+### Resultados de consultas dirigidas
+
+| Campus solicitado | Nodo localizado | Pedidos | Detalles | Importe |
+|---|---|---:|---:|---:|
+| Campus Central | N1 | 1 | 1 | $90.00 |
+| Posta Zootécnica | N2 | 1 | 1 | $90.00 |
+| Campus Sur | N3 | 1 | 1 | $90.00 |
+| Total | Tres nodos | 3 | 3 | $270.00 |
+
+Las consultas recuperaron correctamente los datos sintéticos correspondientes a cada campus.
+
+### Prueba negativa
+
+Se solicitó el campus 99, inexistente en el directorio.
+
+Resultados:
+
+- No se encontraron fragmentos registrados.
+- Se mostró un mensaje de error controlado.
+- No se realizaron consultas a los nodos de campus.
+- El script devolvió el código de salida 2.
+
+El código de salida 2 representa un rechazo intencional de una solicitud sin fragmentos asociados.
+
+### Integridad y conservación
+
+Se comprobaron nuevamente los datos de los tres fragmentos después de ejecutar las consultas dirigidas.
+
+| Indicador | N1 | N2 | N3 |
+|---|---:|---:|---:|
+| Pedidos | 1 | 1 | 1 |
+| Detalles | 1 | 1 | 1 |
+| Importe de pedidos | $90.00 | $90.00 | $90.00 |
+| Importe de detalles | $90.00 | $90.00 | $90.00 |
+| Pedidos fuera del fragmento | 0 | 0 | 0 |
+| Detalles huérfanos | 0 | 0 | 0 |
+
+Se conservaron los identificadores conocidos de los tres pedidos sintéticos.
+
+La conservación se comprobó mediante identificadores, conteos, importes e integridad referencial.
+
+No se realizó una comparación exhaustiva mediante hashes.
+
+### Reconstrucción lógica
+
+Se reutilizó el script 02_verificar_reconstruccion.ps1 correspondiente al Issue #44.
+
+| Comprobación | Resultado |
+|---|---|
+| Completitud | True |
+| Disyunción | True |
+| Ubicación correcta | True |
+| Pedidos reconstruidos | 3 |
+| Importe total | $270.00 |
+| Resultado general | PRUEBA APROBADA |
+
+No fue necesario sustituir ni duplicar el mecanismo de reconstrucción existente.
+
+### Ubicación del directorio
+
+| Nodo | Existe directorio |
+|---|---|
+| N0 | Sí |
+| N1 | No |
+| N2 | No |
+| N3 | No |
+
+Se comprobó que el directorio se encuentra materializado exclusivamente en N0.
+
+### Pruebas esenciales
+
+| ID | Prueba | Resultado |
+|---|---|---|
+| P01 | Diagnóstico de infraestructura | Satisfactoria |
+| P02 | Creación del directorio | Satisfactoria |
+| P03 | Registro de seis fragmentos | Satisfactoria |
+| P04 | Consultas dirigidas de pedidos | Satisfactoria |
+| P05 | Consultas dirigidas de detalles | Satisfactoria |
+| P06 | Campus inexistente | Satisfactoria |
+| P07 | Integridad y conservación | Satisfactoria |
+
+Resultado general: siete de siete grupos de pruebas esenciales satisfactorios dentro del alcance documentado.
+
+### Seguridad y conservación
+
+- Se utilizaron exclusivamente datos sintéticos.
+- Se conservaron los contenedores, redes y volúmenes existentes.
+- No se modificaron las estructuras originales de fragmentación.
+- No se eliminaron pedidos ni detalles existentes.
+- No se almacenaron contraseñas en el directorio.
+- Se validó el parámetro de campus como entero.
+- Se aplicaron validaciones básicas a los metadatos recuperados.
+- Las consultas operativas se ejecutaron en transacciones de solo lectura.
+- No se modificaron las configuraciones de replicación.
+- Se conservaron las implementaciones y evidencias anteriores.
+
+### Consecuencias
+
+La arquitectura experimental dispone de un directorio centralizado que identifica la ubicación de los seis fragmentos operativos.
+
+Las consultas pueden dirigirse utilizando los metadatos almacenados en N0, sin proporcionar manualmente el nodo destino.
+
+La implementación permite complementar el cumplimiento experimental de DAT-32.
+
+El directorio centralizado introduce una dependencia de N0 para resolver la ubicación de los fragmentos mediante este mecanismo.
+
+La información de ubicación debe mantenerse actualizada conforme evolucione la infraestructura.
+
+### Limitaciones
+
+- Los nodos PostgreSQL se ejecutan mediante Docker en una sola computadora.
+- El directorio corresponde al entorno experimental.
+- No se implementó descubrimiento automático de nodos.
+- No se implementó actualización automática de metadatos.
+- No se implementó tolerancia a fallos del directorio.
+- No se implementó un coordinador distribuido completo.
+- No se implementó integración automática con FastAPI.
+- No se implementó fragmentación de nuevas entidades.
+- No se realizó una comparación exhaustiva de integridad mediante hashes.
+- La carga inicial de los seis fragmentos no es idempotente.
+- No se dispone de una captura independiente del listado completo del directorio; las consultas dirigidas muestran las seis entradas.
+- El script 03_verificar_directorio.sql consolida consultas realizadas manualmente y no se ejecutó independientemente como archivo.
+- La captura inicial de rama no muestra el resultado de git status.
+- Las validaciones de metadatos no constituyen un mecanismo de autenticación ni garantizan protección contra su alteración.
+- Se utilizaron cuentas locales existentes del laboratorio.
+- No se acredita alta disponibilidad entre servidores físicos independientes.
+- No se acredita un despliegue en producción.
+- No se acredita una revisión independiente de otra integrante.
+
+### Organización de evidencias
+
+Se incorporaron 17 capturas PNG correspondientes al Issue #113.
+
+Se conservaron las 13 capturas originales del Issue #44.
+
+El conjunto de ambas implementaciones contiene 30 evidencias PNG relacionadas con DAT-32.
+
+No se incorporaron archivos de índices de evidencias adicionales.
+
+### Trazabilidad
+
+**Issue:** #113 — DAT-32.
+
+**Antecedentes:**
+
+- Issue #38 — Arquitectura distribuida PostgreSQL.
+- Issue #44 — Implementación original de fragmentación horizontal.
+- PR #49 — Integración de la fragmentación horizontal.
+- DEC-016 — Decisión de fragmentación horizontal.
+- Issue #110 — DAT-30, carga de datos sintéticos.
+- PR #111 — Carga, distribución y replicación de datos sintéticos.
+
+**Rama:** feature/dat32-directorio-fragmentos.
+
+**Implementación PostgreSQL:**
+
+- database/postgresql/fragmentacion/sql/06_directorio_fragmentos.sql
+- database/postgresql/fragmentacion/sql/07_registrar_fragmentos.sql
+
+**Pruebas:**
+
+- database/postgresql/fragmentacion/pruebas/03_verificar_directorio.sql
+- database/postgresql/fragmentacion/pruebas/04_consultas_dirigidas.ps1
+
+**Script reutilizado:**
+
+- database/postgresql/fragmentacion/pruebas/02_verificar_reconstruccion.ps1
+
+**Documentación:** docs/ingenieria/directorio_fragmentos_dat32.md.
+
+**Evidencias:** docs/ingenieria/evidencias_ingenieria/issue_113/ — 17 capturas PNG.
+
+**Evidencias anteriores:** docs/ingenieria/evidencias_ingenieria/issue_44/ — 13 capturas PNG.
+
+**Bitácora IA:** docs/bitacora_ia.md.
+
+**Commit de implementación:** b4181c3.
+
+**Commit adicional de limpieza documental DAT-30:** 35ce89d.
+
+**Pull Request:** #114.
