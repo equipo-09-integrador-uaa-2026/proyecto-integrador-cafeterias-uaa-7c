@@ -467,7 +467,9 @@ La implementación proporciona una base funcional para SEG-17 y facilita la revi
 - **Rúbrica:** SEG-17.
 - **Issue:** #108.
 - **Rama:** `feature/seg17-bitacoras-api-tercera-entrega`.
-- **Decisión de diseño:** DEC-030, sujeto a comprobación del identificador disponible.
+- **Decisión de diseño:** DEC-031.
 - **Bitácora de IA:** `docs/bitacora_ia.md`.
-- **Commit:** Pendiente de registrar.
-- **Pull Request:** Pendiente de creación e integración.
+- **Commit de implementación:** `27bcb67`.
+- **Pull Request:** #112.
+- **GitHub Actions:** Python CI #263 aprobado para el commit de implementación.
+- **Estado:** Pendiente de integración a main.

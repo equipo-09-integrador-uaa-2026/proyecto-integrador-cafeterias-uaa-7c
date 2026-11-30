@@ -3088,5 +3088,5 @@ Se adopta la salida de consola como mecanismo inicial de emisión, con conservac
 - **Pruebas:** `backend/tests/test_auditoria_seguridad.py`.
 - **Demostración:** `backend/scripts/demostrar_auditoria_seg17.py`.
 - **Documentación:** `docs/seguridad/seg17_bitacoras_api.md`.
-- **Evidencias:** `docs/seguridad/evidencias/issue_108/`.
-- **Commit y PR:** Pendientes de registrar.
+- **Commit de implementación:** `27bcb67`.
+- **Pull Request:** #112.
