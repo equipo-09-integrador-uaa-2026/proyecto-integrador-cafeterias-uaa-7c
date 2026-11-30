@@ -2,7 +2,7 @@
 
 **Proyecto:** Cafeterías UAA
 **Materia:** Programación en Python
-**Issue:** #76 (incremento de pedidos; los foros permanecen pendientes)
+**Issue:** #76 (PY-23; pedidos PR #91, comentarios PR #94 y foros PR #101)
 **Rama:** `feature/python-pedidos-postgresql`
 **Entorno verificado:** Python 3.14.7, FastAPI y PostgreSQL 18.7
 **Fecha de pruebas:** 27/11/2026
@@ -45,7 +45,8 @@ Ejemplo de solicitud:
   "productos": [
     {
       "id_producto": "50000000-0000-4000-8000-000000000101",
-      "cantidad": 2
+      "cantidad": 2,
+      "comentario": "Sin cebolla y sin salsa"
     }
   ],
   "metodo_pago": "EFECTIVO"
@@ -66,7 +67,7 @@ Ejemplo de respuesta HTTP 201:
 
 El UUID de esta respuesta es ilustrativo; PostgreSQL genera el identificador real.
 
-La solicitud admite únicamente los métodos de pago simulados `EFECTIVO` y `TARJETA_SIMULADA`. No se procesa un cargo real.
+La solicitud admite únicamente los métodos de pago simulados `EFECTIVO` y `TARJETA_SIMULADA`. No se procesa un cargo real. El campo `comentario` es opcional por línea de producto, admite hasta 500 caracteres, recorta espacios extremos y almacena un comentario vacío como `NULL` (PR #94).
 
 ### 3.2. Consultas privadas
 
@@ -126,7 +127,7 @@ Las consultas SQL usan parámetros Psycopg. El servidor obtiene el UUID del usua
 
 ## 6. Validaciones, resultados y auditorías
 
-**Ejecución local confirmada el 27/11/2026:**
+**Ejecución local del primer incremento de pedidos (PR #91), confirmada el 27/11/2026:**
 
 | Verificación | Resultado |
 |---|---|
@@ -146,7 +147,7 @@ La advertencia única de pytest es `StarletteDeprecationWarning` sobre el uso de
 - `PATCH /api/v1/admin/pedidos/{id_pedido}/estado` con gestor autorizado: HTTP 200.
 - Se registró captura de consulta SQL del historial y estado actual para contraste con la respuesta HTTP.
 
-Estas verificaciones no significan que todos los flujos hayan sido probados desde Flutter. Las pruebas de Flutter–API de pedidos deben realizarse de extremo a extremo por el equipo.
+Estas verificaciones corresponden al incremento de pedidos; la suite global posterior a pedidos, comentarios, perfil y foros alcanzó **310 pruebas y 93.83 % de cobertura**, según las ejecuciones locales compartidas. No se ha probado aún desde Flutter el flujo completo del carrito y los pedidos.
 
 ## 7. Integración con Flutter
 
@@ -160,15 +161,13 @@ La guía de configuración general y cuentas locales está en [`integracion_flut
 
 ## 8. Limitaciones y trabajo pendiente
 
-- No se procesan pagos electrónicos reales.
-- No hay registro público de usuarios.
-- Se listan hasta 100 pedidos recientes sin paginación.
-- No se implementó idempotencia para reintentos que podrían duplicar pedidos.
-- No se persisten todavía comentarios por producto ni personalizaciones individuales.
-- No hay proceso automático para marcar pedidos `NO_RECOGIDO`.
-- El flujo real de pedidos desde el carrito Flutter requiere pruebas conjuntas.
-- Vanessa está consolidando el esquema y revisando la columna de comentarios y restricciones adicionales en el Issue #80; los cambios y migraciones se integrarán después de validarlos.
-- Los endpoints de foros quedan pendientes y se atenderán en otro incremento del Issue #76, cuando la actualización PostgreSQL esté lista.
+- No se procesan pagos electrónicos reales ni existe registro público de usuarios.
+- Los listados de pedidos se limitan a 100 registros sin paginación.
+- No se implementó idempotencia para reintentos, ni una transición automática a `NO_RECOGIDO`.
+- **Comentarios por producto: implementados y probados** en PostgreSQL y Swagger (PR #94). Son opcionales por línea y no por cada unidad.
+- **Foros generales y por establecimiento: implementados y probados** en Python y PostgreSQL (PR #101), con permisos según rol.
+- La integración de extremo a extremo del carrito, pedidos, estados y foros desde Flutter debe probarse conjuntamente; no se declara concluida por disponer de los endpoints.
+- Las transacciones se verificaron con una sola base de desarrollo: el enrutamiento automático a nodos distribuidos no está integrado.
 
 ## 9. Evidencias
 
@@ -182,6 +181,8 @@ Capturas guardadas en `docs/python/evidencias_python/pedidos/`:
 | `py23_pedido_ajeno_404.png` | Rechazo de consulta de pedido ajeno — HTTP 404 |
 | `py23_gestor_estado_200.png` | Cambio administrativo autorizado — HTTP 200 |
 | `py23_historial_postgresql.png` | Consulta SQL del historial y estado actual |
+
+**Evidencias posteriores del PR #94:** `docs/python/evidencias_python/py23_comentario_postgresql.png` (persistencia) y `docs/python/py23_comentario_swagger.png` (respuesta de API). Se conservan sus rutas reales en GitHub.
 
 Las evidencias se conservarán sin exponer contraseñas, JWT ni cadenas de conexión. En la evidencia SQL debe verificarse que el UUID consultado sea el mismo pedido cuyo estado se modificó en Swagger.
 
