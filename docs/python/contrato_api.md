@@ -1,5 +1,7 @@
 # Contrato de API REST — Cafeterías UAA
 
+> **Nota al cierre (29/11/2026):** este contrato es una fotografía del Issue #3 y NO describe por sí solo la API actual. PostgreSQL, MongoDB, login JWT, perfil, pedidos, comentarios y foros ya tienen implementaciones documentadas. El contrato operativo se encuentra en [`integracion_flutter_local.md`](integracion_flutter_local.md) y el estado final en [`cierre_tercera_entrega.md`](cierre_tercera_entrega.md).
+
 
 > **Actualización del 25/11/2026:** este documento conserva
 > el contrato inicial del prototipo con datos en memoria

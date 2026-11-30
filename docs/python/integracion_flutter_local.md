@@ -9,6 +9,8 @@ URL local de desarrollo: `http://127.0.0.1:8000` (cuando Flutter y FastAPI se ej
 
 **Estado de este documento:** contrato de API disponible para integración; las pruebas de interfaz Flutter con los foros siguen pendientes de coordinación con el equipo.
 
+**Corte de integración (29/11/2026):** Flutter ya consume catálogo y realizó pruebas reales de login y panel según `/auth/me` (PR #87 y #100). Permanecen pendientes pruebas de extremo a extremo del carrito, pedidos, estados y consumo de los foros desde la interfaz. Esta distinción evita confundir la disponibilidad de endpoints FastAPI con pantallas Flutter integradas.
+
 | Método | Ruta | Propósito |
 |---|---|---|
 | GET | `/health` | Salud de la API |
