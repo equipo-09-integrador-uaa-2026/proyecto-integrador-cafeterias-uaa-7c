@@ -30,6 +30,13 @@ from cafeterias_api.schemas.foros import (
     RespuestaCrearSolicitud,
     RespuestaForoRespuesta,
 )
+from cafeterias_api.security.auditoria import (
+    EventoSeguridad,
+    OperacionSeguridad,
+    ResultadoSeguridad,
+    registrar_evento,
+    registrar_operacion_fallida,
+)
 from cafeterias_api.security.tokens import (
     obtener_usuario_autenticado,
 )
@@ -145,6 +152,8 @@ def publicar_pregunta(
     id_usuario: UsuarioDep,
     servicio: PublicacionesDep,
 ) -> PreguntaRespuesta:
+    operacion = OperacionSeguridad.PUBLICAR_PREGUNTA
+
     try:
         pregunta = servicio.crear_pregunta(
             id_usuario=id_usuario,
@@ -154,37 +163,62 @@ def publicar_pregunta(
         )
 
     except UsuarioForoNoEncontrado as error:
+        registrar_operacion_fallida(
+            operacion, None, 401
+        )
         raise HTTPException(
             status_code=401,
             detail="Cuenta autenticada no disponible",
         ) from error
 
     except ForoNoEncontrado as error:
+        registrar_operacion_fallida(
+            operacion, id_usuario, 404
+        )
         raise HTTPException(
             status_code=404,
             detail="Foro no encontrado",
         ) from error
 
     except ClasificacionCampusInvalida as error:
+        registrar_operacion_fallida(
+            operacion, id_usuario, 422
+        )
         raise HTTPException(
             status_code=422,
             detail="Solo el foro general admite campus",
         ) from error
 
     except (ForeignKeyViolation, CheckViolation) as error:
+        registrar_operacion_fallida(
+            operacion, id_usuario, 422
+        )
         raise HTTPException(
             status_code=422,
             detail="Datos de la pregunta invalidos",
         ) from error
 
     except (SerializationFailure, DeadlockDetected) as error:
+        registrar_operacion_fallida(
+            operacion, id_usuario, 503
+        )
         raise HTTPException(
             status_code=503,
             detail="Conflicto transaccional temporal",
             headers={"Retry-After": "1"},
         ) from error
 
-    return PreguntaRespuesta.model_validate(pregunta)
+    respuesta = PreguntaRespuesta.model_validate(pregunta)
+
+    registrar_evento(
+        EventoSeguridad.PREGUNTA_PUBLICADA,
+        ResultadoSeguridad.EXITOSO,
+        operacion=operacion,
+        id_usuario=id_usuario,
+        codigo_http=201,
+    )
+
+    return respuesta
 
 
 @router.post(
@@ -198,6 +232,8 @@ def publicar_respuesta(
     id_usuario: UsuarioDep,
     servicio: PublicacionesDep,
 ) -> RespuestaForoRespuesta:
+    operacion = OperacionSeguridad.PUBLICAR_RESPUESTA
+
     try:
         respuesta = servicio.crear_respuesta(
             id_usuario=id_usuario,
@@ -206,34 +242,61 @@ def publicar_respuesta(
         )
 
     except UsuarioForoNoEncontrado as error:
+        registrar_operacion_fallida(
+            operacion, None, 401
+        )
         raise HTTPException(
             status_code=401,
             detail="Cuenta autenticada no disponible",
         ) from error
 
     except PreguntaNoEncontrada as error:
+        registrar_operacion_fallida(
+            operacion, id_usuario, 404
+        )
         raise HTTPException(
             status_code=404,
             detail="Pregunta no encontrada",
         ) from error
 
     except PermisoDenegado as error:
+        registrar_operacion_fallida(
+            operacion, id_usuario, 403
+        )
         raise HTTPException(
             status_code=403,
             detail="No tiene permiso para responder",
         ) from error
 
     except (ForeignKeyViolation, CheckViolation) as error:
+        registrar_operacion_fallida(
+            operacion, id_usuario, 422
+        )
         raise HTTPException(
             status_code=422,
             detail="Datos de la respuesta invalidos",
         ) from error
 
     except (SerializationFailure, DeadlockDetected) as error:
+        registrar_operacion_fallida(
+            operacion, id_usuario, 503
+        )
         raise HTTPException(
             status_code=503,
             detail="Conflicto transaccional temporal",
             headers={"Retry-After": "1"},
         ) from error
 
-    return RespuestaForoRespuesta.model_validate(respuesta)
+    resultado = RespuestaForoRespuesta.model_validate(
+        respuesta
+    )
+
+    registrar_evento(
+        EventoSeguridad.RESPUESTA_PUBLICADA,
+        ResultadoSeguridad.EXITOSO,
+        operacion=operacion,
+        id_usuario=id_usuario,
+        codigo_http=201,
+    )
+
+    return resultado

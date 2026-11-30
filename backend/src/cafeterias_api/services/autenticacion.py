@@ -9,6 +9,12 @@ import jwt
 from pwdlib import PasswordHash
 from pwdlib.exceptions import HashVerificationError, UnknownHashError
 
+from cafeterias_api.security.auditoria import (
+    EventoSeguridad,
+    OperacionSeguridad,
+    ResultadoSeguridad,
+    registrar_evento,
+)
 from cafeterias_api.security.tokens import (
     ALGORITMO,
     AUDIENCIA,
@@ -50,6 +56,17 @@ def verificar_contrasena(
         return False
 
 
+def registrar_login_fallido() -> None:
+    """Auditar un intento fallido sin revelar credenciales."""
+
+    registrar_evento(
+        EventoSeguridad.LOGIN_FALLIDO,
+        ResultadoSeguridad.FALLIDO,
+        operacion=OperacionSeguridad.LOGIN,
+        codigo_http=401,
+    )
+
+
 class ServicioAutenticacion:
     def __init__(
         self,
@@ -66,6 +83,9 @@ class ServicioAutenticacion:
 
         if usuario is None:
             verificar_contrasena(contrasena, HASH_SIMULADO)
+
+            registrar_login_fallido()
+
             raise CredencialesInvalidas(
                 "Correo o contrasena incorrectos"
             )
@@ -81,6 +101,8 @@ class ServicioAutenticacion:
             if not hash_almacenado.startswith("$argon2id$"):
                 verificar_contrasena(contrasena, HASH_SIMULADO)
 
+            registrar_login_fallido()
+
             raise CredencialesInvalidas(
                 "Correo o contrasena incorrectos"
             )
@@ -95,8 +117,18 @@ class ServicioAutenticacion:
             "exp": ahora + timedelta(minutes=30),
         }
 
-        return jwt.encode(
+        token = jwt.encode(
             datos,
             obtener_clave_jwt(),
             algorithm=ALGORITMO,
         )
+
+        registrar_evento(
+            EventoSeguridad.LOGIN_EXITOSO,
+            ResultadoSeguridad.EXITOSO,
+            operacion=OperacionSeguridad.LOGIN,
+            id_usuario=id_usuario,
+            codigo_http=200,
+        )
+
+        return token

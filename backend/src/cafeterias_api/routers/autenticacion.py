@@ -12,6 +12,13 @@ from cafeterias_api.schemas.autenticacion import (
     PerfilUsuarioRespuesta,
     TokenRespuesta,
 )
+from cafeterias_api.security.auditoria import (
+    EventoSeguridad,
+    OperacionSeguridad,
+    ResultadoSeguridad,
+    registrar_evento,
+    registrar_operacion_fallida,
+)
 from cafeterias_api.security.tokens import (
     error_autenticacion,
     obtener_usuario_autenticado,
@@ -92,14 +99,32 @@ def obtener_mi_perfil(
     respuesta.headers["Cache-Control"] = "no-store"
     respuesta.headers["Pragma"] = "no-cache"
 
+    operacion = OperacionSeguridad.CONSULTAR_PERFIL
+
     perfil = servicio.obtener(id_usuario)
 
     if perfil is None:
+        registrar_operacion_fallida(
+            operacion,
+            None,
+            401,
+        )
+
         raise error_autenticacion()
 
-    return PerfilUsuarioRespuesta(
+    resultado = PerfilUsuarioRespuesta(
         id_usuario=perfil.id_usuario,
         nombre=perfil.nombre,
         roles=list(perfil.roles),
         establecimientos=list(perfil.establecimientos),
     )
+
+    registrar_evento(
+        EventoSeguridad.PERFIL_CONSULTADO,
+        ResultadoSeguridad.EXITOSO,
+        operacion=operacion,
+        id_usuario=id_usuario,
+        codigo_http=200,
+    )
+
+    return resultado

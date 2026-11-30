@@ -11,7 +11,11 @@ from cafeterias_api.routers import (
     pedidos,
     productos,
 )
+from cafeterias_api.security.auditoria import configurar_auditoria
 from cafeterias_api.security.cors import configurar_cors
+from cafeterias_api.security.manejadores_auditoria import (
+    configurar_manejadores_auditoria,
+)
 
 app = FastAPI(
     title="API Cafeterías UAA",
@@ -19,6 +23,8 @@ app = FastAPI(
     version="0.1.0",
 )
 
+configurar_auditoria()
+configurar_manejadores_auditoria(app)
 configurar_cors(app)
 
 app.include_router(health.router)
