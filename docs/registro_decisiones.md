@@ -2300,3 +2300,294 @@ No constituyen por sí mismos un mecanismo de cifrado ni una verificación de in
 **Commit de implementación:** 552be40.
 
 **Pull Request:** #104.
+
+## DEC-029 — Enmascaramiento de datos personales mediante vistas protegidas
+
+**Fecha:** 29/11/2026
+
+**Responsable:** Vanessa Carolina Torres Rojas (@carii-tr)
+
+**Materia:** Ingeniería de Datos I
+
+**Rúbrica:** DAT-27
+
+**Issue:** #106
+
+**Estado:** Implementada y validada localmente; PR #109 pendiente de integración.
+
+### Contexto
+
+El proyecto requiere proteger los datos personales utilizados en consultas, pruebas y procesos analíticos.
+
+DAT-24 permitió establecer una separación de cuentas y privilegios en PostgreSQL y MongoDB.
+
+DAT-25 y DAT-26 permitieron demostrar mecanismos de cifrado en tránsito y en reposo, respectivamente.
+
+Sin embargo, estos mecanismos no impiden por sí mismos que un usuario autorizado consulte información personal innecesaria.
+
+Se revisó el modelo relacional vigente para identificar los campos que requieren protección y se evaluó la implementación de mecanismos de enmascaramiento sin modificar los datos originales.
+
+### Identificación de información sensible
+
+| Campo | Clasificación | Tratamiento |
+|---|---|---|
+| id_usuario | Identificador | Excluir de la vista |
+| nombre | Dato personal | Enmascarar |
+| correo | Dato personal | Enmascarar |
+| password_hash | Información de autenticación | Excluir de la vista |
+| campus | Información analítica | Conservar |
+| Matrícula | No presente en el modelo revisado | No aplica |
+
+No se agregó una columna de matrícula porque no forma parte del modelo relacional vigente revisado.
+
+### Alternativas consideradas
+
+1. Modificar directamente los datos personales originales.
+2. Generar identificadores seudónimos.
+3. Implementar vistas enmascaradas con restricciones de acceso y datos sintéticos.
+
+### Decisión
+
+Se seleccionó la alternativa 3.
+
+Se implementaron vistas protegidas en PostgreSQL y MongoDB que muestran únicamente la primera letra de los nombres y correos, seguida de asteriscos.
+
+Se excluyeron los identificadores originales y los campos de autenticación.
+
+Se conservó el campus para permitir consultas estadísticas.
+
+Se utilizaron estructuras independientes de laboratorio para evitar modificaciones sobre los usuarios originales del proyecto.
+
+### Justificación
+
+Las vistas protegidas permiten separar los datos originales de la información disponible para consultas analíticas.
+
+El enmascaramiento reduce la exposición directa de información personal sin modificar los registros almacenados.
+
+La aplicación del principio de mínimo privilegio impide que las cuentas restringidas consulten directamente los datos originales.
+
+El uso de información sintética permite realizar pruebas reproducibles sin exponer información personal real.
+
+### Infraestructura utilizada
+
+| Componente | Identificación |
+|---|---|
+| PostgreSQL | 18 |
+| Base PostgreSQL | cafeterias_uaa_dev |
+| Esquema de pruebas | dat27_lab |
+| Rol PostgreSQL | cafeterias_analitica |
+| MongoDB | 8.0.38 |
+| Contenedor MongoDB | cafeterias-analitica-mongodb-1 |
+| Base MongoDB | cafeterias_dat27_lab |
+| Rol MongoDB | lector_protegido_dat27 |
+| Usuario MongoDB | cafeterias_dat27_lector |
+
+### Datos sintéticos
+
+Se generaron tres registros PostgreSQL y tres documentos MongoDB.
+
+Se utilizaron nombres ficticios y correos pertenecientes al dominio reservado example.com.
+
+Los valores HASH_FICTICIO utilizados en PostgreSQL son marcadores de prueba, no hashes válidos de autenticación.
+
+### Ejemplo de enmascaramiento
+
+| Campo | Original sintético | Información protegida |
+|---|---|---|
+| Nombre | Ana Prueba | A***** |
+| Correo | ana.prueba@example.com | a*****@***** |
+| Campus | Central | Central |
+| Identificador | UUID o _id | Excluido |
+| Hash de autenticación | HASH_FICTICIO_01 | Excluido |
+
+La información original permaneció almacenada sin modificaciones.
+
+### Implementación PostgreSQL
+
+Se creó el esquema independiente dat27_lab.
+
+Se implementaron los siguientes objetos:
+
+- dat27_lab.usuarios_sinteticos.
+- dat27_lab.usuarios_protegidos.
+
+Se reutilizó el rol cafeterias_analitica implementado en DAT-24.
+
+Se revocaron los privilegios sobre las estructuras de prueba y se concedieron exclusivamente los permisos necesarios para acceder al esquema y consultar la vista protegida.
+
+### Matriz de privilegios PostgreSQL
+
+| Privilegio | Resultado |
+|---|---|
+| USAGE sobre dat27_lab | Autorizado |
+| SELECT sobre usuarios_protegidos | Autorizado |
+| SELECT sobre usuarios_sinteticos | Denegado |
+| UPDATE sobre usuarios_sinteticos | Denegado |
+| SELECT sobre password_hash | Denegado |
+
+Las pruebas se realizaron mediante SET ROLE y RESET ROLE.
+
+### Implementación MongoDB
+
+Se comprobó que la base cafeterias_uaa_analitica no contenía colecciones durante el diagnóstico.
+
+Se creó una base independiente denominada cafeterias_dat27_lab.
+
+Se implementaron los siguientes objetos:
+
+- usuarios_sinteticos.
+- usuarios_protegidos.
+
+La vista protegida se creó mediante un pipeline de agregación.
+
+Se creó el rol lector_protegido_dat27 con la acción find exclusivamente sobre la vista protegida.
+
+Se creó la cuenta cafeterias_dat27_lector, utilizando una contraseña introducida de forma interactiva.
+
+No se modificaron las cuentas existentes ni sus credenciales.
+
+### Matriz de privilegios MongoDB
+
+| Operación | Resultado |
+|---|---|
+| Autenticación del lector | Satisfactoria |
+| Agregación sobre la vista protegida | Autorizada |
+| Lectura de documentos originales | Denegada |
+| Modificación de documentos originales | Denegada |
+
+### Pruebas esenciales
+
+| ID | Prueba | Resultado |
+|---|---|---|
+| P01 | Identificación de datos personales | Satisfactoria |
+| P02 | Generación de datos sintéticos | Satisfactoria |
+| P03 | Enmascaramiento PostgreSQL | Satisfactoria |
+| P04 | Restricciones PostgreSQL | Satisfactoria |
+| P05 | Protección MongoDB | Satisfactoria |
+| P06 | Integridad y utilidad analítica | Satisfactoria |
+
+Resultado general: 6/6 grupos de pruebas satisfactorios.
+
+### Pruebas negativas
+
+| Motor | Operación | Resultado |
+|---|---|---|
+| PostgreSQL | Lectura de tabla original | SQLSTATE 42501 |
+| PostgreSQL | Lectura de correo original | SQLSTATE 42501 |
+| PostgreSQL | Lectura de password_hash | SQLSTATE 42501 |
+| PostgreSQL | Modificación de datos originales | SQLSTATE 42501 |
+| MongoDB | Lectura de documentos originales | Unauthorized |
+| MongoDB | Modificación de documentos originales | Unauthorized |
+
+Se rechazaron seis operaciones no autorizadas.
+
+Las pruebas de escritura utilizaron condiciones que evitaban modificar registros existentes accidentalmente.
+
+### Utilidad analítica
+
+Se realizaron consultas de agrupación por campus utilizando exclusivamente las vistas protegidas.
+
+| Campus | Total de usuarios sintéticos por motor |
+|---|---:|
+| Central | 1 |
+| Posta Zootecnica | 1 |
+| Sur | 1 |
+
+Se comprobó que la información protegida conserva utilidad para consultas estadísticas sin requerir nombres ni correos completos.
+
+### Integridad de los datos
+
+| Comprobación | Inicial | Final | Resultado |
+|---|---|---|---|
+| Registros PostgreSQL | 3 | 3 | Coincidente |
+| SHA-256 PostgreSQL | Calculado | Calculado | Coincidente |
+| Documentos MongoDB | 3 | 3 | Coincidente |
+| Hash de colección MongoDB | Calculado | Calculado | Coincidente |
+| MD5 de dbHash | Calculado | Calculado | Coincidente |
+| UUID de colección MongoDB | Original | Original | Coincidente |
+| Registros public.usuario | 0 | 0 | Sin cambios |
+
+Hash inicial y final de la colección MongoDB:
+
+4499e4aaf753030dbdd8b96c322fdcba
+
+MD5 inicial y final de dbHash:
+
+917d4b56ec56d4ed2057074e4ac955e9
+
+UUID de la colección MongoDB:
+
+42a03f5c-38dd-4ade-9317-c7dc565290d4
+
+Los hashes permiten comprobar la coincidencia de los datos de prueba originales.
+
+No constituyen un mecanismo de cifrado ni garantizan anonimización.
+
+### Incidente de autenticación MongoDB
+
+Durante el diagnóstico se presentaron dos intentos fallidos de autenticación administrativa.
+
+El acceso se recuperó utilizando las variables de entorno existentes del contenedor.
+
+No se modificaron contraseñas ni se reconstruyó el contenedor.
+
+### Seguridad y conservación
+
+- Se utilizaron exclusivamente datos sintéticos.
+- No se publicaron contraseñas ni secretos.
+- No se utilizaron hashes reales de autenticación como datos de prueba.
+- No se modificaron los usuarios originales.
+- No se realizaron escrituras sobre public.usuario.
+- No se modificaron las credenciales existentes.
+- Se conservaron los permisos de servicio fuera de las estructuras de prueba.
+- Se restringió el acceso directo a los datos sintéticos originales.
+- Se excluyeron los identificadores y campos de autenticación de las vistas.
+- Se conservaron los datos originales en ambos motores.
+
+### Consecuencias y limitaciones
+
+- El enmascaramiento se implementó sobre estructuras sintéticas de laboratorio.
+- No se aplicó directamente sobre todas las tablas, colecciones o nodos del proyecto.
+- Se implementó enmascaramiento, no seudonimización.
+- Las iniciales y el campus pueden permitir inferencias sobre la identidad.
+- No se garantiza anonimización irreversible.
+- PostgreSQL utilizó SET ROLE, por lo que no se verificó autenticación independiente.
+- MongoDB sí verificó autenticación real del lector restringido.
+- No se comprobó la integración completa con FastAPI.
+- No se verificó el acceso de todos los roles de aplicación.
+- No se realizó una auditoría exhaustiva de exposición indirecta de metadatos.
+- No se conservó una captura específica de find sobre la vista MongoDB con el lector restringido, aunque su agregación autorizada sí está documentada.
+- Las capturas del diagnóstico PostgreSQL no muestran individualmente todas las consultas de columnas y atributos de roles.
+- La ausencia de colecciones analíticas originales se registró mediante salida de terminal.
+- Los scripts consolidados no se ejecutaron independientemente.
+- No se acredita una revisión independiente de otra integrante.
+- El mecanismo no sustituye el cifrado en tránsito, el cifrado en reposo ni la autorización de la API.
+
+### Trazabilidad
+
+**Issue:** #106 — DAT-27.
+
+**Antecedentes:**
+
+- Issue #97 — DAT-24.
+- Issue #99 — DAT-25.
+- Issue #103 — DAT-26.
+
+**Rama:** feature/dat27-enmascaramiento-datos.
+
+**Implementación:**
+
+- database/postgresql/seguridad/enmascaramiento_dat27.sql
+- database/postgresql/seguridad/pruebas_enmascaramiento_dat27.sql
+- database/mongodb/seguridad/enmascaramiento_dat27.js
+- database/mongodb/seguridad/pruebas_enmascaramiento_dat27.js
+
+**Documentación:** docs/ingenieria/enmascaramiento_dat27.md.
+
+**Evidencias:** docs/ingenieria/evidencias_ingenieria/issue_106/ — 36 capturas PNG.
+
+**Bitácora IA:** docs/bitacora_ia.md.
+
+**Commit de implementación:** 11d09ca.
+
+**Pull Request:** #109.
