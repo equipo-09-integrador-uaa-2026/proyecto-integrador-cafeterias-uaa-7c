@@ -4412,7 +4412,24 @@ No se incorporaron archivos de índices de evidencias adicionales.
 
 **Pull Request:** #120.
 
-## DEC-035 — Alimentación analítica MongoDB independiente de las transacciones PostgreSQL
+## DEC-035: Administración centralizada y acotada de responsables de establecimientos
+
+- **Fecha:** 2026-11-30
+- **Responsable(s):** Valeria Bernal Salcedo (propuesta Python); revisión de Ingeniería de Datos y Flutter pendiente.
+- **Estado:** Propuesta, hasta aprobación del equipo.
+- **Contexto:** El registro público de usuarios del Issue #116 crea exclusivamente `USUARIO_GENERAL`. Los negocios necesitan responsables asignables por establecimiento; las tablas `usuario_rol`, `usuario_establecimiento` e `historial_roles` y el trigger de máximo tres ya existen.
+- **Alternativas consideradas:**
+  1. Permitir que un usuario se registre como administrador: inseguro por elevación de privilegios desde el cliente.
+  2. Administrar roles editando tablas con la cuenta SQL general: amplía permisos y dificulta auditoría.
+  3. Preparar un `ADMIN_GENERAL` fuera de Flutter y usar endpoints autenticados conectados a funciones restringidas: opción elegida para el laboratorio.
+- **Decisión propuesta:** La primera cuenta `ADMIN_GENERAL` se prepara con un script de inicialización local, contraseña Argon2id y roles 1 y 3; no se permite crear rol 3 desde el registro público. Las operaciones de consulta, asignación y revocación se exponen solo para `ADMIN_GENERAL` con JWT y verificación actual del rol en PostgreSQL. La API utiliza `DATABASE_URL_RESPONSABLES` con una cuenta de permisos mínimos y funciones `SECURITY DEFINER` propiedad de un rol sin `LOGIN`. Cada usuario puede administrar varios establecimientos, con máximo tres responsables por establecimiento. La revocación elimina solamente el vínculo indicado y retira rol 2 únicamente al quedar sin asociaciones.
+- **Justificación con datos del sistema:** Se reutilizan `usuario`, `usuario_rol`, `usuario_establecimiento`, `historial_roles` y `trg_validar_limite_administradores`. El Issue #124 reportó 422 pruebas automatizadas aprobadas en local y pruebas de Swagger realizadas por la responsable.
+- **Consecuencias y riesgos:** El actor llega a SQL como UUID extraído del JWT por FastAPI; la cuenta SQL técnica no valida criptográficamente `p_actor` y su secreto requiere protección estricta. `historial_roles` refleja cambios del rol 2, no todas las asociaciones particulares por establecimiento. Faltan controles operativos de producción (HTTPS, rotación y recuperación de secretos, límites de frecuencia) y prueba end-to-end Flutter. La revisión independiente de SQL y concurrencia queda coordinada con Ingeniería de Datos.
+- **Archivos relacionados:** `database/postgresql/seguridad/permisos_responsables.sql`, `backend/scripts/crear_admin_general_inicial.py`, `backend/src/cafeterias_api/repositories/responsables.py`, `backend/src/cafeterias_api/services/responsables.py`, `backend/src/cafeterias_api/routers/responsables.py` y `docs/python/administracion_responsables.md`.
+- **Trazabilidad:** Issue #124; PR pendiente.
+
+
+## DEC-036 — Alimentación analítica MongoDB independiente de las transacciones PostgreSQL
 
 **Fecha:** 01/12/2026.
 
