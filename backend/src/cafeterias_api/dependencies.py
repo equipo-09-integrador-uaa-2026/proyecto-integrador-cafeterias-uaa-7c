@@ -39,6 +39,10 @@ from cafeterias_api.repositories.postgresql import (
 from cafeterias_api.repositories.publicaciones_foro import (
     RepositorioPublicacionesForoPostgres,
 )
+from cafeterias_api.repositories.registro import RepositorioRegistroPostgres
+from cafeterias_api.repositories.responsables import (
+    RepositorioResponsablesPostgres,
+)
 from cafeterias_api.security.tokens import obtener_usuario_autenticado
 from cafeterias_api.services.administracion import (
     ServicioAdministracionCatalogo,
@@ -56,6 +60,8 @@ from cafeterias_api.services.perfil import ServicioPerfil
 from cafeterias_api.services.publicaciones_foro import (
     ServicioPublicacionesForo,
 )
+from cafeterias_api.services.registro import ServicioRegistro
+from cafeterias_api.services.responsables import ServicioResponsables
 
 
 def _origen_datos() -> tuple[str, str | None]:
@@ -246,4 +252,33 @@ def crear_servicio_publicaciones_foro() -> ServicioPublicacionesForo:
 
     return ServicioPublicacionesForo(
         RepositorioPublicacionesForoPostgres(dsn)
+    )
+
+def crear_servicio_registro() -> ServicioRegistro:
+    """Crear servicio con una cuenta SQL restringida."""
+
+    dsn = os.getenv("DATABASE_URL_REGISTRO")
+
+    if not dsn:
+        raise RuntimeError(
+            "DATABASE_URL_REGISTRO es obligatoria para registrarse"
+        )
+
+    return ServicioRegistro(
+        RepositorioRegistroPostgres(dsn)
+    )
+    
+def crear_servicio_responsables() -> ServicioResponsables:
+    """Usar exclusivamente la cuenta SQL de responsables."""
+
+    dsn = os.getenv("DATABASE_URL_RESPONSABLES")
+
+    if not dsn:
+        raise RuntimeError(
+            "DATABASE_URL_RESPONSABLES es obligatoria "
+            "para administrar responsables"
+        )
+
+    return ServicioResponsables(
+        RepositorioResponsablesPostgres(dsn)
     )

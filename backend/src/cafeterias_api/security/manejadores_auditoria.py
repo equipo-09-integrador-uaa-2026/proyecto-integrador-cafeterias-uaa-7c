@@ -33,6 +33,18 @@ OPERACIONES_AUDITADAS = {
     "obtener_mi_pedido": (
         OperacionSeguridad.CONSULTAR_DETALLE_PEDIDO
     ),
+        "buscar_usuario_admin": (
+        OperacionSeguridad.BUSCAR_USUARIO_ADMIN
+    ),
+    "listar_responsables_admin": (
+        OperacionSeguridad.LISTAR_RESPONSABLES
+    ),
+    "asignar_responsable_admin": (
+        OperacionSeguridad.ASIGNAR_RESPONSABLE
+    ),
+    "revocar_responsable_admin": (
+        OperacionSeguridad.REVOCAR_RESPONSABLE
+    ),
 }
 
 
@@ -61,6 +73,24 @@ async def auditar_error_validacion(
             ResultadoSeguridad.FALLIDO,
             operacion=operacion,
             codigo_http=422,
+        )
+
+    ruta = request.scope.get("route")
+    nombre_ruta = getattr(ruta, "name", None)
+
+    if nombre_ruta in {"registrar_usuario", "iniciar_sesion"}:
+        errores = [
+            {
+                "loc": list(error["loc"]),
+                "msg": error["msg"],
+                "type": error["type"],
+            }
+            for error in exc.errors()
+        ]
+
+        return JSONResponse(
+            status_code=422,
+            content={"detail": errores},
         )
 
     return await request_validation_exception_handler(

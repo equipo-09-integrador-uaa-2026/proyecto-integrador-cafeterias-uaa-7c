@@ -10,6 +10,7 @@ from cafeterias_api.routers import (
     organizacion,
     pedidos,
     productos,
+    responsables,
 )
 from cafeterias_api.security.auditoria import configurar_auditoria
 from cafeterias_api.security.cors import configurar_cors
@@ -35,3 +36,4 @@ app.include_router(administracion.router)
 app.include_router(categorias.router)
 app.include_router(pedidos.router)
 app.include_router(foros.router)
+app.include_router(responsables.router)
