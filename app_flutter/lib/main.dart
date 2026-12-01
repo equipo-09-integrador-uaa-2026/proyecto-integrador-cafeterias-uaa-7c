@@ -15,6 +15,10 @@ import 'tema/tema_app.dart';
 import 'repositorios/administracion_repositorio.dart';
 import 'repositorios/administracion_repositorio_api.dart';
 import 'repositorios/administracion_repositorio_prueba.dart';
+import 'estado/proveedor_pedidos.dart';
+import 'repositorios/pedidos_repositorio.dart';
+import 'repositorios/pedidos_repositorio_api.dart';
+import 'repositorios/pedidos_repositorio_prueba.dart';
 
 // Dirección de la API. Se indica al ejecutar con:
 // flutter run --dart-define=URL_API=http://127.0.0.1:8000
@@ -42,6 +46,13 @@ AdministracionRepositorio crearRepositorioAdministracion() {
   return AdministracionRepositorioApi(urlBase: urlApi);
 }
 
+PedidosRepositorio crearRepositorioPedidos() {
+  if (urlApi.isEmpty) {
+    return const PedidosRepositorioPrueba();
+  }
+  return PedidosRepositorioApi(urlBase: urlApi);
+}
+
 void main() {
   runApp(const CafeteriasApp());
 }
@@ -59,6 +70,7 @@ class _CafeteriasAppState extends State<CafeteriasApp> {
   final CatalogoRepositorio _repositorio = crearRepositorio();
   final AdministracionRepositorio _administracion =
       crearRepositorioAdministracion();
+  final PedidosRepositorio _pedidos = crearRepositorioPedidos();
 
   @override
   void dispose() {
@@ -73,13 +85,16 @@ class _CafeteriasAppState extends State<CafeteriasApp> {
       sesion: _sesion,
       child: ProveedorCarrito(
         carrito: _carrito,
-        child: MaterialApp(
-          title: 'Cafeterías UAA',
-          debugShowCheckedModeBanner: false,
-          theme: TemaApp.claro,
-          home: PantallaInicio(
-            repositorio: _repositorio,
-            administracion: _administracion,
+        child: ProveedorPedidos(
+          repositorio: _pedidos,
+          child: MaterialApp(
+            title: 'Cafeterías UAA',
+            debugShowCheckedModeBanner: false,
+            theme: TemaApp.claro,
+            home: PantallaInicio(
+              repositorio: _repositorio,
+              administracion: _administracion,
+            ),
           ),
         ),
       ),
