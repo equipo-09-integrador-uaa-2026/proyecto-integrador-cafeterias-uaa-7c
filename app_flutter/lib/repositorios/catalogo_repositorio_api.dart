@@ -6,10 +6,8 @@ import 'package:http/http.dart' as http;
 import '../modelos/cafeteria.dart';
 import '../modelos/campus.dart';
 import '../modelos/establecimiento.dart';
-import '../modelos/pregunta.dart';
 import '../modelos/producto.dart';
 import 'catalogo_repositorio.dart';
-import 'catalogo_repositorio_prueba.dart';
 import 'error_datos.dart';
 
 class CatalogoRepositorioApi implements CatalogoRepositorio {
@@ -18,15 +16,8 @@ class CatalogoRepositorioApi implements CatalogoRepositorio {
   final String urlBase;
   final http.Client _cliente;
 
-  // La API todavía no tiene foros; mientras tanto se usan datos de prueba.
-  final CatalogoRepositorio _foros;
-
-  CatalogoRepositorioApi({
-    required this.urlBase,
-    http.Client? cliente,
-    CatalogoRepositorio? foros,
-  }) : _cliente = cliente ?? http.Client(),
-       _foros = foros ?? CatalogoRepositorioPrueba();
+  CatalogoRepositorioApi({required this.urlBase, http.Client? cliente})
+    : _cliente = cliente ?? http.Client();
 
   Future<List<dynamic>> _obtenerLista(
     String ruta, [
@@ -131,13 +122,4 @@ class CatalogoRepositorioApi implements CatalogoRepositorio {
         .map((elemento) => Producto.desdeJson(elemento as Map<String, dynamic>))
         .toList();
   }
-
-  @override
-  Future<List<Pregunta>> obtenerPreguntasGlobales() =>
-      _foros.obtenerPreguntasGlobales();
-
-  @override
-  Future<List<Pregunta>> obtenerPreguntasDeEstablecimiento(
-    String idEstablecimiento,
-  ) => _foros.obtenerPreguntasDeEstablecimiento(idEstablecimiento);
 }

@@ -1,7 +1,6 @@
 import '../modelos/cafeteria.dart';
 import '../modelos/campus.dart';
 import '../modelos/establecimiento.dart';
-import '../modelos/pregunta.dart';
 import '../modelos/producto.dart';
 
 abstract class CatalogoRepositorio {
@@ -17,10 +16,4 @@ abstract class CatalogoRepositorio {
     required int idCampus,
     required String idEstablecimiento,
   });
-
-  Future<List<Pregunta>> obtenerPreguntasGlobales();
-
-  Future<List<Pregunta>> obtenerPreguntasDeEstablecimiento(
-    String idEstablecimiento,
-  );
 }

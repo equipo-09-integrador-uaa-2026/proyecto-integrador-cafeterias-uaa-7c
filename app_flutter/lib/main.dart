@@ -2,23 +2,27 @@ import 'package:flutter/material.dart';
 
 import 'estado/carrito.dart';
 import 'estado/proveedor_carrito.dart';
+import 'estado/proveedor_foros.dart';
+import 'estado/proveedor_pedidos.dart';
 import 'estado/proveedor_sesion.dart';
 import 'estado/sesion.dart';
 import 'pantallas/pantalla_inicio.dart';
+import 'repositorios/administracion_repositorio.dart';
+import 'repositorios/administracion_repositorio_api.dart';
+import 'repositorios/administracion_repositorio_prueba.dart';
 import 'repositorios/autenticacion_repositorio.dart';
 import 'repositorios/autenticacion_repositorio_api.dart';
 import 'repositorios/autenticacion_repositorio_prueba.dart';
 import 'repositorios/catalogo_repositorio.dart';
 import 'repositorios/catalogo_repositorio_api.dart';
 import 'repositorios/catalogo_repositorio_prueba.dart';
-import 'tema/tema_app.dart';
-import 'repositorios/administracion_repositorio.dart';
-import 'repositorios/administracion_repositorio_api.dart';
-import 'repositorios/administracion_repositorio_prueba.dart';
-import 'estado/proveedor_pedidos.dart';
+import 'repositorios/foros_repositorio.dart';
+import 'repositorios/foros_repositorio_api.dart';
+import 'repositorios/foros_repositorio_prueba.dart';
 import 'repositorios/pedidos_repositorio.dart';
 import 'repositorios/pedidos_repositorio_api.dart';
 import 'repositorios/pedidos_repositorio_prueba.dart';
+import 'tema/tema_app.dart';
 
 // Dirección de la API. Se indica al ejecutar con:
 // flutter run --dart-define=URL_API=http://127.0.0.1:8000
@@ -53,6 +57,13 @@ PedidosRepositorio crearRepositorioPedidos() {
   return PedidosRepositorioApi(urlBase: urlApi);
 }
 
+ForosRepositorio crearRepositorioForos() {
+  if (urlApi.isEmpty) {
+    return const ForosRepositorioPrueba();
+  }
+  return ForosRepositorioApi(urlBase: urlApi);
+}
+
 void main() {
   runApp(const CafeteriasApp());
 }
@@ -71,6 +82,7 @@ class _CafeteriasAppState extends State<CafeteriasApp> {
   final AdministracionRepositorio _administracion =
       crearRepositorioAdministracion();
   final PedidosRepositorio _pedidos = crearRepositorioPedidos();
+  final ForosRepositorio _foros = crearRepositorioForos();
 
   @override
   void dispose() {
@@ -87,13 +99,16 @@ class _CafeteriasAppState extends State<CafeteriasApp> {
         carrito: _carrito,
         child: ProveedorPedidos(
           repositorio: _pedidos,
-          child: MaterialApp(
-            title: 'Cafeterías UAA',
-            debugShowCheckedModeBanner: false,
-            theme: TemaApp.claro,
-            home: PantallaInicio(
-              repositorio: _repositorio,
-              administracion: _administracion,
+          child: ProveedorForos(
+            repositorio: _foros,
+            child: MaterialApp(
+              title: 'Cafeterías UAA',
+              debugShowCheckedModeBanner: false,
+              theme: TemaApp.claro,
+              home: PantallaInicio(
+                repositorio: _repositorio,
+                administracion: _administracion,
+              ),
             ),
           ),
         ),
