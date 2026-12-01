@@ -63,6 +63,24 @@ async def auditar_error_validacion(
             codigo_http=422,
         )
 
+    ruta = request.scope.get("route")
+    nombre_ruta = getattr(ruta, "name", None)
+
+    if nombre_ruta in {"registrar_usuario", "iniciar_sesion"}:
+        errores = [
+            {
+                "loc": list(error["loc"]),
+                "msg": error["msg"],
+                "type": error["type"],
+            }
+            for error in exc.errors()
+        ]
+
+        return JSONResponse(
+            status_code=422,
+            content={"detail": errores},
+        )
+
     return await request_validation_exception_handler(
         request,
         exc,

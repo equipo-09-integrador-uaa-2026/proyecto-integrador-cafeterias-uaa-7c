@@ -20,6 +20,7 @@ URL local de desarrollo: `http://127.0.0.1:8000` (cuando Flutter y FastAPI se ej
 | GET | `/api/v1/productos` | Consultar productos |
 | GET | `/api/v1/categorias` | Consultar categorías (UUID y nombre) |
 | POST | `/api/v1/auth/login` | Iniciar sesión y obtener JWT |
+| POST | `/api/v1/auth/registro` | Registrar una cuenta nueva con rol USUARIO_GENERAL (público) |
 | GET | `/api/v1/auth/me` | Consultar perfil, roles y establecimientos activos administrables (JWT) |
 | POST | `/api/v1/pedidos` | Registrar pedido autenticado |
 | GET | `/api/v1/pedidos/mios` | Listar pedidos propios |
@@ -67,6 +68,7 @@ Para comenzar con una base vacía, se utiliza el esquema del proyecto `database/
 |---|---|---|
 | `DATABASE_URL` | `cafeterias_api` | Lectura de catálogo en modo PostgreSQL |
 | `DATABASE_URL_AUTH` | `cafeterias_auth` | Verificación de credenciales |
+| `DATABASE_URL_REGISTRO` | `cafeterias_registro` | Registro público mediante función SQL restringida |
 | `DATABASE_URL_PEDIDOS` | `cafeterias_pedidos` | Registro y consultas privadas de pedidos |
 | `DATABASE_URL_WRITE` | `cafeterias_writer` | Administración de catálogo y cambios de estado |
 | `DATABASE_URL_FOROS` | `cafeterias_foros` | Lectura pública de foros, preguntas y respuestas |
@@ -83,6 +85,7 @@ La configuración de roles y privilegios de pedidos, perfil y foros se reproduce
 - `database/postgresql/seguridad/permisos_perfil_usuario.sql`
 - `database/postgresql/seguridad/permisos_foros.sql`
 - `database/postgresql/seguridad/permisos_publicaciones_foros.sql`
+- `database/postgresql/seguridad/permisos_registro_usuarios.sql`
 
 Ejecutar cada script como administrador en una base de desarrollo compatible. Los scripts de permisos no sustituyen la instalación del esquema, de las funciones ni del trigger de actualización de totales. Los roles y contraseñas de conexión deben prepararse por separado en cada computadora.
 
@@ -151,6 +154,78 @@ En `http://127.0.0.1:8000/docs`, ejecutar `POST /api/v1/auth/login` con una cuen
 Para el control visual del panel FL-30, solicitar `GET /api/v1/auth/me` con `Authorization: Bearer <token>`. La respuesta incluye `id_usuario` (UUID), `nombre`, `roles` (nombres como `USUARIO_GENERAL` y `ADMIN_ESTABLECIMIENTO`) y `establecimientos` (UUID de establecimientos activos que puede administrar).
 
 La respuesta de `/auth/me` no incluye hashes, contraseñas ni el token. El rol de Flutter solo controla la **visibilidad** del panel: las operaciones de administración siguen verificando permisos en FastAPI/PostgreSQL. Sin JWT válido corresponde HTTP 401.
+
+## Registro público de usuarios desde Flutter
+
+**Implementación Python:** Issue #116.
+
+**Documentación completa:** [Registro de usuarios con PostgreSQL](registro_usuarios_postgresql.md).
+
+El backend dispone de `POST /api/v1/auth/registro`, que permite crear cuentas de consumidores sin iniciar sesión previamente.
+
+### Solicitud
+
+```json
+{
+  "nombre": "Usuario DEMO",
+  "correo": "usuario.demo@example.invalid",
+  "contrasena": "ContrasenaDeEjemplo123!",
+  "id_campus_origen": 1
+}
+```
+
+`id_campus_origen` es opcional y admite `null`.
+
+El nombre se normaliza, el correo se convierte a minúsculas y la contraseña debe tener entre 12 y 128 caracteres.
+
+Flutter no debe enviar el hash de contraseña, el identificador del usuario ni roles administrativos.
+
+### Respuesta HTTP 201
+
+```json
+{
+  "id_usuario": "3033e504-fff9-4337-ad7a-d1e4ef32d0cf",
+  "nombre": "Usuario DEMO",
+  "correo": "usuario.demo@example.invalid"
+}
+```
+
+El UUID del ejemplo es ilustrativo.
+
+La respuesta no contiene contraseña, hash ni JWT.
+
+### Errores
+
+- HTTP 409: correo ya registrado.
+- HTTP 422: datos inválidos, campos no permitidos o campus inexistente.
+- HTTP 500: error interno no esperado.
+
+Las validaciones HTTP 422 no deben exponer los valores originales de las contraseñas.
+
+### Integración requerida en Flutter
+
+1. Crear una pantalla de registro con nombre, correo, contraseña, confirmación de contraseña y campus opcional.
+2. Validar que las dos contraseñas coincidan antes de enviar la solicitud.
+3. Enviar el JSON mediante POST a `/api/v1/auth/registro`.
+4. Mostrar los errores 409 y 422 mediante mensajes comprensibles.
+5. Después de recibir HTTP 201, dirigir al usuario a la pantalla de inicio de sesión.
+6. Reutilizar `/api/v1/auth/login` y `/api/v1/auth/me` para obtener la sesión y los permisos.
+
+La confirmación de contraseña es una validación de Flutter: no se envía al backend.
+
+Todas las cuentas registradas públicamente reciben únicamente `USUARIO_GENERAL`.
+
+El usuario no puede elegir su rol. La creación del administrador general y la asignación posterior de responsables de establecimientos se desarrollarán por separado.
+
+### Estado de integración
+
+FastAPI y PostgreSQL fueron validados localmente mediante Swagger.
+
+Se verificó el registro (201), inicio de sesión (200), consulta de perfil (200), rechazo de correo duplicado (409), rechazo de campos administrativos (422) y rollback por campus inexistente.
+
+La pantalla de registro de Flutter y su prueba extremo a extremo siguen pendientes de implementación por la responsable de móvil.
+
+El registro público no debe exponerse en producción sin HTTPS, protección contra abuso y revisión de seguridad.
 
 ## Integración de pedidos con Flutter
 
@@ -238,7 +313,7 @@ En `main` se observó que `app_flutter/lib/modelos/pregunta.dart` utiliza `int i
 - Cada integrante debe preparar su esquema, roles, permisos, cuentas y datos locales de PostgreSQL; no se sincronizan automáticamente.
 - Las pruebas y ejemplos usan datos sintéticos, no información oficial de la UAA.
 - Las operaciones de autenticación, pedidos y foros requieren PostgreSQL. Solo algunas consultas de catálogo soportan datos demo.
-- El pago es simulado; no hay cobros reales ni registro público de cuentas.
+- El pago es simulado; no hay cobros reales. El registro público está implementado y probado en el backend local, pero su pantalla Flutter y los controles requeridos para producción siguen pendientes.
 - Pedidos: sin paginación, idempotencia de reintentos ni marcado automático `NO_RECOGIDO`.
 - Foros: sin edición, eliminación, moderación, paginación ni control de frecuencia de publicaciones; la política de respuestas debe validarse con el equipo antes de producción.
 - Los nombres de autores se exponen en las consultas públicas de foros; el equipo debe decidir cómo gestionar privacidad y moderación si incorpora cuentas reales.
