@@ -41,10 +41,7 @@ class PantallaMenu extends StatelessWidget {
                   descripcion:
                       '${campus.nombre} › '
                       '${cafeteria.nombre} › ${establecimiento.nombre}',
-                  cargarPreguntas: () =>
-                      repositorio.obtenerPreguntasDeEstablecimiento(
-                        establecimiento.idEstablecimiento,
-                      ),
+                  idEstablecimiento: establecimiento.idEstablecimiento,
                 ),
               ),
             ),

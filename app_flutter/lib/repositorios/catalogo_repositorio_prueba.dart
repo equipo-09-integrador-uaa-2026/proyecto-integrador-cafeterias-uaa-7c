@@ -1,7 +1,6 @@
 import '../modelos/cafeteria.dart';
 import '../modelos/campus.dart';
 import '../modelos/establecimiento.dart';
-import '../modelos/pregunta.dart';
 import '../modelos/producto.dart';
 import 'catalogo_repositorio.dart';
 import 'error_datos.dart';
@@ -229,48 +228,6 @@ class CatalogoRepositorioPrueba implements CatalogoRepositorio {
     ),
   ];
 
-  static const List<Pregunta> _preguntas = [
-    // Foro global
-    Pregunta(
-      idPregunta: 1,
-      autor: 'Ana',
-      texto: '¿Puedo pagar con tarjeta?',
-      respuestas: [
-        Respuesta(
-          autor: 'Administración',
-          texto:
-              'El pago se hace en el mostrador; las formas de pago '
-              'dependen de cada establecimiento.',
-        ),
-      ],
-    ),
-    Pregunta(
-      idPregunta: 2,
-      autor: 'Luis',
-      texto: '¿Las cafeterías abren en vacaciones?',
-    ),
-    // Foro de Antojitos (Edificio 47)
-    Pregunta(
-      idPregunta: 3,
-      idEstablecimiento: '10',
-      autor: 'Mariana',
-      texto: '¿Los molletes llevan chorizo?',
-      respuestas: [
-        Respuesta(
-          autor: 'Antojitos',
-          texto: 'No, solo llevan frijoles y queso.',
-        ),
-      ],
-    ),
-    // Foro de Café y postres (Edificio 47)
-    Pregunta(
-      idPregunta: 4,
-      idEstablecimiento: '11',
-      autor: 'Diego',
-      texto: '¿Tienen leche deslactosada?',
-    ),
-  ];
-
   @override
   Future<List<Campus>> obtenerCampus() async => _campus;
 
@@ -305,16 +262,5 @@ class CatalogoRepositorioPrueba implements CatalogoRepositorio {
         (p) =>
             p.idCampus == idCampus && p.idEstablecimiento == idEstablecimiento,
       )
-      .toList();
-
-  @override
-  Future<List<Pregunta>> obtenerPreguntasGlobales() async =>
-      _preguntas.where((p) => p.esGlobal).toList();
-
-  @override
-  Future<List<Pregunta>> obtenerPreguntasDeEstablecimiento(
-    String idEstablecimiento,
-  ) async => _preguntas
-      .where((p) => p.idEstablecimiento == idEstablecimiento)
       .toList();
 }

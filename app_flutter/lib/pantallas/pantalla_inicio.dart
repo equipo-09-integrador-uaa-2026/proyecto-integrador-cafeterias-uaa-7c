@@ -70,7 +70,6 @@ class PantallaInicio extends StatelessWidget {
                 builder: (_) => PantallaForo(
                   titulo: 'Foro general',
                   descripcion: 'Preguntas sobre todas las cafeterías.',
-                  cargarPreguntas: repositorio.obtenerPreguntasGlobales,
                 ),
               ),
             ),
