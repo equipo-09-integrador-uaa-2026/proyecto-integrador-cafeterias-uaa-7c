@@ -33,6 +33,18 @@ OPERACIONES_AUDITADAS = {
     "obtener_mi_pedido": (
         OperacionSeguridad.CONSULTAR_DETALLE_PEDIDO
     ),
+        "buscar_usuario_admin": (
+        OperacionSeguridad.BUSCAR_USUARIO_ADMIN
+    ),
+    "listar_responsables_admin": (
+        OperacionSeguridad.LISTAR_RESPONSABLES
+    ),
+    "asignar_responsable_admin": (
+        OperacionSeguridad.ASIGNAR_RESPONSABLE
+    ),
+    "revocar_responsable_admin": (
+        OperacionSeguridad.REVOCAR_RESPONSABLE
+    ),
 }
 
 

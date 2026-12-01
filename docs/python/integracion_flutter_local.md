@@ -31,6 +31,10 @@ URL local de desarrollo: `http://127.0.0.1:8000` (cuando Flutter y FastAPI se ej
 | POST | `/api/v1/foros/{id_foro}/preguntas` | Publicar pregunta (JWT) |
 | GET | `/api/v1/preguntas/{id_pregunta}/respuestas` | Leer respuestas (público) |
 | POST | `/api/v1/preguntas/{id_pregunta}/respuestas` | Responder con autorización administrativa (JWT) |
+| GET | `/api/v1/admin/usuarios?correo=...` | Buscar una cuenta registrada (ADMIN_GENERAL) |
+| GET | `/api/v1/admin/establecimientos/{id_establecimiento}/administradores` | Listar responsables del establecimiento |
+| POST | `/api/v1/admin/establecimientos/{id_establecimiento}/administradores` | Asignar responsable (ADMIN_GENERAL) |
+| DELETE | `/api/v1/admin/establecimientos/{id_establecimiento}/administradores/{id_usuario}` | Revocar responsable (ADMIN_GENERAL) |
 
 Existen además endpoints para administrar productos y menús bajo `/api/v1/admin`.
 
@@ -75,6 +79,7 @@ Para comenzar con una base vacía, se utiliza el esquema del proyecto `database/
 | `DATABASE_URL_FOROS_WRITE` | `cafeterias_foros_writer` | Publicaciones autenticadas de preguntas y respuestas |
 | `CAFETERIAS_JWT_SECRET` | Secreto local de al menos 32 bytes | Firma y validación de JWT |
 | `CAFETERIAS_CORS_ORIGINS` | `http://localhost:8080` | Origen autorizado de Flutter web |
+| `DATABASE_URL_RESPONSABLES` | `cafeterias_responsables` | Gestión restringida de responsables de establecimientos |
 
 Las variables de conexión se establecen en la **misma terminal de PowerShell desde la que se inicia Uvicorn**. Nunca se deben subir contraseñas, secretos, JWT ni cadenas de conexión completas a Git.
 
@@ -86,6 +91,7 @@ La configuración de roles y privilegios de pedidos, perfil y foros se reproduce
 - `database/postgresql/seguridad/permisos_foros.sql`
 - `database/postgresql/seguridad/permisos_publicaciones_foros.sql`
 - `database/postgresql/seguridad/permisos_registro_usuarios.sql`
+- `database/postgresql/seguridad/permisos_responsables.sql`
 
 Ejecutar cada script como administrador en una base de desarrollo compatible. Los scripts de permisos no sustituyen la instalación del esquema, de las funciones ni del trigger de actualización de totales. Los roles y contraseñas de conexión deben prepararse por separado en cada computadora.
 
@@ -215,7 +221,7 @@ La confirmación de contraseña es una validación de Flutter: no se envía al b
 
 Todas las cuentas registradas públicamente reciben únicamente `USUARIO_GENERAL`.
 
-El usuario no puede elegir su rol. La creación del administrador general y la asignación posterior de responsables de establecimientos se desarrollarán por separado.
+El usuario no puede elegir su rol. La creación inicial del administrador general y la gestión de responsables de establecimientos están implementadas y probadas localmente en el backend Python mediante el Issue #124. La integración de las pantallas Flutter correspondientes sigue pendiente de validación con el equipo.
 
 ### Estado de integración
 
@@ -226,6 +232,84 @@ Se verificó el registro (201), inicio de sesión (200), consulta de perfil (200
 La pantalla de registro de Flutter y su prueba extremo a extremo siguen pendientes de implementación por la responsable de móvil.
 
 El registro público no debe exponerse en producción sin HTTPS, protección contra abuso y revisión de seguridad.
+
+## Administración de responsables de establecimientos desde Flutter
+
+**Implementación backend:** Python Issue #124.
+**Documentación técnica:** [`administracion_responsables.md`](administracion_responsables.md).
+
+Se dispone de cuatro endpoints para la administración de responsables. Estas rutas requieren `Authorization: Bearer <JWT>` y un usuario cuyo rol **actual** en PostgreSQL sea `ADMIN_GENERAL`. No se puede otorgar el rol `ADMIN_GENERAL` desde Flutter ni mediante el registro público.
+
+| Método | Endpoint | Respuesta |
+|---|---|---|
+| GET | `/api/v1/admin/usuarios?correo=usuario@example.invalid` | 200: usuario encontrado; 404: no encontrado. |
+| GET | `/api/v1/admin/establecimientos/{id_establecimiento}/administradores` | 200: lista de responsables, posiblemente vacía. |
+| POST | `/api/v1/admin/establecimientos/{id_establecimiento}/administradores` | 201: responsable asignado; 409: duplicado o máximo tres. |
+| DELETE | `/api/v1/admin/establecimientos/{id_establecimiento}/administradores/{id_usuario}` | 204: asignación revocada; 404: asociación inexistente. |
+
+### Ejemplo de búsqueda
+
+`GET /api/v1/admin/usuarios?correo=responsable.demo.124@example.invalid`
+
+Respuesta HTTP 200:
+
+```json
+{
+  "id_usuario": "28f38e4b-1c88-43f3-b005-7379bf2f4c4e",
+  "nombre": "Responsable DEMO 124",
+  "correo": "responsable.demo.124@example.invalid"
+}
+```
+
+### Ejemplo de asignación
+
+El UUID del establecimiento aparece en el catálogo PostgreSQL y debe elegirse de la lista real de establecimientos activos. Ejemplo de laboratorio: `20000000-0000-4000-8000-000000000101`.
+
+`POST /api/v1/admin/establecimientos/20000000-0000-4000-8000-000000000101/administradores`
+
+Cuerpo:
+
+```json
+{
+  "id_usuario": "28f38e4b-1c88-43f3-b005-7379bf2f4c4e"
+}
+```
+
+Respuesta HTTP 201:
+
+```json
+{
+  "id_usuario": "28f38e4b-1c88-43f3-b005-7379bf2f4c4e",
+  "nombre": "Responsable DEMO 124",
+  "correo": "responsable.demo.124@example.invalid",
+  "id_establecimiento": "20000000-0000-4000-8000-000000000101"
+}
+```
+
+El backend fija internamente `ADMIN_ESTABLECIMIENTO` (`id_rol=2`); **Flutter no envía `id_rol`, `asignado_por`, contraseñas ni hashes**. El actor se obtiene del JWT validado y PostgreSQL revalida que tenga rol 3.
+
+### Listado y revocación
+
+Para mostrar responsables, consumir `GET /api/v1/admin/establecimientos/{id_establecimiento}/administradores`. Devuelve una lista con objetos del mismo formato del POST. Después de revocar mediante `DELETE /api/v1/admin/establecimientos/{id_establecimiento}/administradores/{id_usuario}`, la respuesta correcta es HTTP 204 sin cuerpo.
+
+Si una cuenta administra más de un establecimiento, revocar una asociación **no** retira las demás. El rol `ADMIN_ESTABLECIMIENTO` desaparece cuando ya no quedan establecimientos asignados.
+
+### Errores y acciones en Flutter
+
+| Código | Acción recomendada en la interfaz |
+|---:|---|
+| 401 | Solicitar nueva autenticación. |
+| 403 | Ocultar/bloquear la acción y refrescar `/api/v1/auth/me`. |
+| 404 | Informar que usuario/establecimiento/asignación no existe o ya fue retirada. |
+| 409 | Mostrar duplicado o máximo tres responsables; actualizar el listado. |
+| 422 | Solicitar corrección de UUID o datos enviados. |
+| 503 | Indicar indisponibilidad temporal y ofrecer reintento controlado. |
+
+Se deben refrescar las listas tras asignar/revocar y volver a consultar `/api/v1/auth/me` al actualizar la sesión del usuario afectado. El panel se muestra solo para `ADMIN_GENERAL`, pero su visibilidad en Flutter **no** sustituye la autorización en el backend.
+
+### Estado y límites
+
+FastAPI, PostgreSQL y Swagger se validaron localmente con cuentas sintéticas. **La pantalla Flutter de administración y su prueba extremo a extremo quedan pendientes de coordinación con la responsable móvil.** Nunca incluir usuarios SQL, `DATABASE_URL_RESPONSABLES`, claves JWT ni contraseñas en el cliente Flutter. Antes de producción se requieren HTTPS, gestión segura de secretos y protección contra abuso.
 
 ## Integración de pedidos con Flutter
 
