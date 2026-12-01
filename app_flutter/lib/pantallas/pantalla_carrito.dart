@@ -2,12 +2,102 @@ import 'package:flutter/material.dart';
 
 import '../estado/carrito.dart';
 import '../estado/proveedor_carrito.dart';
+import '../estado/proveedor_pedidos.dart';
+import '../estado/proveedor_sesion.dart';
+import '../repositorios/error_datos.dart';
 import '../widgets/selector_cantidad.dart';
+import 'pantalla_inicio_sesion.dart';
 
-class PantallaCarrito extends StatelessWidget {
+class PantallaCarrito extends StatefulWidget {
   const PantallaCarrito({super.key});
 
+  @override
+  State<PantallaCarrito> createState() => _PantallaCarritoState();
+}
+
+class _PantallaCarritoState extends State<PantallaCarrito> {
+  bool _enviando = false;
+
   String _formatear(int centavos) => '\$${(centavos / 100).toStringAsFixed(2)}';
+
+  Future<void> _pedirInicioSesion() async {
+    final iniciar = await showDialog<bool>(
+      context: context,
+      builder: (contexto) => AlertDialog(
+        title: const Text('Inicia sesión'),
+        content: const Text(
+          'Para hacer un pedido necesitas iniciar sesión con tu cuenta.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(contexto).pop(false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(contexto).pop(true),
+            child: const Text('Iniciar sesión'),
+          ),
+        ],
+      ),
+    );
+
+    if (iniciar == true && mounted) {
+      Navigator.of(
+        context,
+      ).push(MaterialPageRoute(builder: (_) => const PantallaInicioSesion()));
+    }
+  }
+
+  Future<void> _hacerPedido(Carrito carrito) async {
+    final token = ProveedorSesion.deOpcional(context)?.token;
+    if (token == null) {
+      await _pedirInicioSesion();
+      return;
+    }
+
+    final repositorio = ProveedorPedidos.de(context);
+    final mensajero = ScaffoldMessenger.of(context);
+
+    setState(() => _enviando = true);
+
+    try {
+      final pedido = await repositorio.registrarPedido(
+        token: token,
+        idEstablecimiento: carrito.articulos.first.producto.idEstablecimiento,
+        articulos: carrito.articulos,
+      );
+      carrito.vaciar();
+      if (!mounted) return;
+
+      await showDialog<void>(
+        context: context,
+        builder: (contexto) => AlertDialog(
+          title: const Text('Pedido registrado'),
+          content: Text(
+            'Estado: ${pedido.estadoLegible}\n'
+            'Total: ${_formatear(pedido.totalCentavos)}\n\n'
+            'Paga en el mostrador al recoger tu pedido.',
+          ),
+          actions: [
+            FilledButton(
+              onPressed: () => Navigator.of(contexto).pop(),
+              child: const Text('Aceptar'),
+            ),
+          ],
+        ),
+      );
+    } on ErrorDatos catch (error) {
+      mensajero.showSnackBar(SnackBar(content: Text(error.mensaje)));
+    } catch (_) {
+      mensajero.showSnackBar(
+        const SnackBar(
+          content: Text('No se pudo registrar el pedido. Inténtalo de nuevo.'),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _enviando = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -94,8 +184,14 @@ class PantallaCarrito extends StatelessWidget {
                   'La aplicación no cobra en línea.',
                 ),
                 const SizedBox(height: 16),
+                FilledButton.icon(
+                  onPressed: _enviando ? null : () => _hacerPedido(carrito),
+                  icon: const Icon(Icons.send),
+                  label: Text(_enviando ? 'Enviando...' : 'Hacer pedido'),
+                ),
+                const SizedBox(height: 8),
                 OutlinedButton.icon(
-                  onPressed: carrito.vaciar,
+                  onPressed: _enviando ? null : carrito.vaciar,
                   icon: const Icon(Icons.remove_shopping_cart),
                   label: const Text('Vaciar carrito'),
                 ),

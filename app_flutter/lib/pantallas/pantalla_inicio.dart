@@ -12,6 +12,7 @@ import 'pantalla_inicio_sesion.dart';
 import 'pantalla_panel_responsable.dart';
 import '../repositorios/administracion_repositorio.dart';
 import '../repositorios/administracion_repositorio_prueba.dart';
+import 'pantalla_mis_pedidos.dart';
 
 class PantallaInicio extends StatelessWidget {
   final CatalogoRepositorio repositorio;
@@ -79,6 +80,14 @@ class PantallaInicio extends StatelessWidget {
               tooltip: 'Panel del responsable',
               icon: const Icon(Icons.admin_panel_settings_outlined),
               onPressed: () => _abrirPanel(context, sesion),
+            ),
+          if (sesion != null && sesion.iniciada)
+            IconButton(
+              tooltip: 'Mis pedidos',
+              icon: const Icon(Icons.receipt_long),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const PantallaMisPedidos()),
+              ),
             ),
           if (sesion != null)
             sesion.iniciada
