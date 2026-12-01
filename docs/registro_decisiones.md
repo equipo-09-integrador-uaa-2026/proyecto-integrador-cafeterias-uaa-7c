@@ -4427,3 +4427,973 @@ No se incorporaron archivos de índices de evidencias adicionales.
 - **Consecuencias y riesgos:** El actor llega a SQL como UUID extraído del JWT por FastAPI; la cuenta SQL técnica no valida criptográficamente `p_actor` y su secreto requiere protección estricta. `historial_roles` refleja cambios del rol 2, no todas las asociaciones particulares por establecimiento. Faltan controles operativos de producción (HTTPS, rotación y recuperación de secretos, límites de frecuencia) y prueba end-to-end Flutter. La revisión independiente de SQL y concurrencia queda coordinada con Ingeniería de Datos.
 - **Archivos relacionados:** `database/postgresql/seguridad/permisos_responsables.sql`, `backend/scripts/crear_admin_general_inicial.py`, `backend/src/cafeterias_api/repositories/responsables.py`, `backend/src/cafeterias_api/services/responsables.py`, `backend/src/cafeterias_api/routers/responsables.py` y `docs/python/administracion_responsables.md`.
 - **Trazabilidad:** Issue #124; PR pendiente.
+
+
+## DEC-036 — Alimentación analítica MongoDB independiente de las transacciones PostgreSQL
+
+**Fecha:** 01/12/2026.
+
+**Periodo de ejecución:** 30/11/2026–01/12/2026.
+
+**Responsable:** Vanessa Carolina Torres Rojas (@carii-tr).
+
+**Materia:** Ingeniería de Datos I.
+
+**Rúbrica:** DAT-29.
+
+**Categoría:** Analítica.
+
+**Entrega:** Tercera (2026-11-27).
+
+**Issue:** #125.
+
+**Estado:** Implementada y validada localmente; PR #127 pendiente de integración.
+
+### Contexto
+
+El proyecto Cafeterías UAA utiliza PostgreSQL como motor principal para almacenar información operacional y relacional.
+
+MongoDB se utiliza como componente complementario destinado al almacenamiento de eventos analíticos semiestructurados.
+
+Mediante el Issue #67 y PR #70, el componente Python implementó un proceso de alimentación analítica mediante archivos CSV, pandas, Pydantic y PyMongo, acompañado de consultas analíticas y generación de gráficas mediante Matplotlib.
+
+Mediante DAT-28, correspondiente al Issue #118, PR #120 y DEC-034, se implementaron dos colecciones documentales experimentales, validadores JSON Schema, índices y ejemplos sintéticos.
+
+Mediante DAT-30, correspondiente al Issue #110 y PR #111, se comprobó la carga de 100 000 documentos sintéticos.
+
+DAT-29 requiere definir cómo llegan registros a MongoDB para análisis sin alterar las transacciones operacionales.
+
+Se identificó la necesidad de comprobar el proceso de alimentación analítica existente y su independencia respecto a PostgreSQL, evitando duplicar implementaciones y modificar innecesariamente el backend Python.
+
+### Alternativas consideradas
+
+1. Incorporar escrituras MongoDB directamente dentro de las transacciones operacionales PostgreSQL.
+2. Desarrollar un nuevo ETL independiente sin reutilizar el componente Python.
+3. Implementar un proceso de captura automática mediante colas de eventos.
+4. Reutilizar el ETL existente y ejecutar la alimentación analítica como un proceso independiente en una base experimental.
+5. Utilizar directamente las colecciones de las actividades DAT-28 y DAT-30 como destino de las pruebas.
+
+### Decisión
+
+Se seleccionó la reutilización del ETL existente de Python mediante un proceso de alimentación analítica independiente de las transacciones PostgreSQL.
+
+Se creó una base de datos experimental denominada cafeterias_dat29_lab.
+
+Se utilizó la colección eventos_consulta como destino de los registros analíticos.
+
+Se creó una cuenta denominada dat29_etl, con el rol readWrite limitado a dicha base experimental.
+
+Se utilizaron veinte eventos sintéticos deterministas y se prepararon scripts complementarios para comprobar:
+
+- Alimentación analítica.
+- Validación de archivos.
+- Idempotencia.
+- Independencia transaccional.
+- Indisponibilidad de MongoDB.
+- Recuperación e integridad.
+
+No se modificaron los componentes existentes del backend Python.
+
+No se modificó el esquema relacional PostgreSQL.
+
+### Justificación
+
+La reutilización del ETL existente evita duplicar componentes y conserva la compatibilidad con el contrato documental implementado por Python.
+
+La ejecución independiente permite separar la alimentación analítica de las operaciones transaccionales del sistema.
+
+Una falla durante la importación MongoDB no debe modificar directamente los registros operacionales almacenados en PostgreSQL.
+
+La utilización de una base experimental independiente reduce el riesgo de interferir con los documentos y colecciones de actividades anteriores.
+
+La utilización de identificadores únicos y operaciones upsert permite repetir importaciones con contenido idéntico sin generar documentos duplicados.
+
+La implementación experimental permite verificar el proceso solicitado por DAT-29 sin introducir una dependencia obligatoria de MongoDB en las transacciones operacionales.
+
+### Separación de responsabilidades
+
+#### PostgreSQL
+
+Permanece como fuente principal de información operacional.
+
+- Campus.
+- Cafeterías.
+- Establecimientos.
+- Productos.
+- Menús.
+- Ingredientes.
+- Usuarios.
+- Roles.
+- Pedidos.
+- Pagos simulados.
+- Foros.
+
+#### MongoDB
+
+Funciona como componente complementario para almacenar registros analíticos.
+
+- Eventos de consulta.
+- Identificadores de referencia.
+- Fechas de eventos.
+- Tipos de eventos.
+- Duraciones.
+- Resultados de consultas.
+
+La alimentación analítica experimental no realiza escrituras sobre las tablas operacionales PostgreSQL.
+
+### Infraestructura utilizada
+
+| Recurso | Identificación |
+|---|---|
+| MongoDB | 8.0.38 |
+| Imagen Docker | mongo:8.0.38-noble |
+| Contenedor MongoDB | cafeterias-analitica-mongodb-1 |
+| Proyecto Docker Compose | cafeterias-analitica |
+| Servicio | mongodb |
+| Puerto local | 127.0.0.1:27018 |
+| Volumen persistente | cafeterias-analitica_mongo_datos_analiticos |
+| Destino del montaje | /data/db |
+| Base experimental | cafeterias_dat29_lab |
+| Colección | eventos_consulta |
+| Cuenta analítica | dat29_etl |
+| PostgreSQL | 18.7 |
+| Nodo PostgreSQL | cafeterias-dat18-n1r |
+| Base PostgreSQL | dat18_lab |
+| Usuario PostgreSQL | dat18 |
+| Tabla de referencia | prueba_resincronizacion_dat18 |
+| Python | 3.13.15 |
+| Entorno virtual | .venv |
+
+Se reutilizó la infraestructura existente de las actividades anteriores.
+
+### Entorno Python
+
+Se identificó un entorno virtual localizado en la raíz del repositorio.
+
+Inicialmente se obtuvo un error ModuleNotFoundError al intentar importar PyMongo utilizando el intérprete global.
+
+La activación del entorno virtual resolvió el problema.
+
+No fue necesario instalar dependencias adicionales.
+
+### Dependencias verificadas
+
+| Biblioteca | Versión |
+|---|---|
+| PyMongo | 4.20.2 |
+| pandas | 2.3.3 |
+| Pydantic | 2.14.4 |
+| Matplotlib | 3.11.2 |
+| Psycopg | 3.3.9 |
+
+Se verificó la importación del paquete cafeterias_api desde backend/src/cafeterias_api/.
+
+### Componentes reutilizados
+
+- backend/mongodb/compose.yaml
+- backend/src/cafeterias_api/etl/analitica_mongodb.py
+- backend/src/cafeterias_api/etl/generador_sintetico.py
+- backend/src/cafeterias_api/repositories/mongodb.py
+- backend/src/cafeterias_api/schemas/eventos.py
+- docs/python/analitica_mongodb.md
+
+Los scripts DAT-29 importan directamente las funciones y clases existentes.
+
+No se desarrolló un segundo ETL completo.
+
+### Separación de bases de datos
+
+| Base | Propósito |
+|---|---|
+| cafeterias_uaa_analitica | Analítica implementada por Python |
+| cafeterias_dat28_lab | Modelo documental semiestructurado |
+| cafeterias_dat29_lab | Alimentación analítica e independencia transaccional |
+| cafeterias_dat30_lab | Carga de volumen significativo |
+| dat18_lab | Laboratorio PostgreSQL de resincronización |
+
+Las escrituras analíticas de DAT-29 se limitaron a cafeterias_dat29_lab.
+
+### Cuenta analítica
+
+Se creó el usuario dat29_etl con el siguiente alcance:
+
+| Usuario | Rol | Base |
+|---|---|---|
+| dat29_etl | readWrite | cafeterias_dat29_lab |
+
+Se identificaron los mecanismos de autenticación SCRAM-SHA-1 y SCRAM-SHA-256.
+
+La contraseña se introdujo mediante un prompt.
+
+No se almacenó la contraseña en los scripts ni en el repositorio.
+
+No se modificaron las cuentas de actividades anteriores.
+
+El rol asignado se limita a la base experimental.
+
+No se realizó una prueba específica de acceso denegado a otras bases con esta cuenta.
+
+### Proceso de alimentación analítica
+
+El origen experimental corresponde a un archivo CSV temporal generado mediante veinte registros sintéticos deterministas.
+
+Se estableció el siguiente proceso:
+
+1. Generar los registros sintéticos.
+2. Construir el archivo CSV.
+3. Validar los encabezados.
+4. Verificar campos obligatorios.
+5. Verificar tipos de datos.
+6. Validar fechas UTC.
+7. Validar tipos de eventos y resultados permitidos.
+8. Detectar identificadores duplicados en el archivo.
+9. Transformar los registros en documentos.
+10. Procesar los documentos por lotes.
+11. Validar los documentos mediante Pydantic.
+12. Almacenar los documentos mediante PyMongo.
+13. Ejecutar consultas analíticas.
+14. Comprobar la integridad de los resultados.
+
+Se utilizaron lotes de cinco documentos.
+
+La validación completa del archivo se realiza antes de iniciar la escritura de los lotes.
+
+### Contrato documental
+
+Se reutilizó el contrato de ocho campos implementado por Python.
+
+| Campo | Representación |
+|---|---|
+| id_evento | Entero positivo |
+| fecha_hora_utc | Fecha BSON |
+| id_campus | Entero positivo |
+| id_establecimiento | Entero positivo |
+| id_producto | Entero positivo |
+| tipo_evento | Tipo permitido |
+| duracion_ms | Entero no negativo |
+| resultado | ok/error |
+
+Los identificadores son exclusivamente sintéticos.
+
+No se utilizó la extensión UUID implementada experimentalmente en DAT-28.
+
+No se comprobó integridad referencial entre PostgreSQL y MongoDB.
+
+### Índices e idempotencia
+
+Se reutilizaron los índices definidos por el repositorio MongoDB de Python.
+
+| Índice | Claves | Propósito |
+|---|---|---|
+| id_evento_unico | id_evento | Control de identificadores duplicados |
+| campus_tipo_evento | id_campus, tipo_evento | Facilitar agrupaciones y consultas |
+
+El repositorio utiliza operaciones UpdateOne con upsert=True.
+
+La operación permite insertar documentos cuando el identificador no existe y actualizar documentos existentes cuando corresponde.
+
+La importación repetida del mismo contenido no genera documentos duplicados.
+
+Un identificador existente con contenido diferente puede provocar la actualización del documento.
+
+No se garantiza inmutabilidad absoluta de los eventos ni entrega exactamente una vez.
+
+### P01 — Diagnóstico de infraestructura
+
+Se comprobó:
+
+- Existencia del contenedor MongoDB.
+- Existencia del volumen persistente original.
+- Disponibilidad de PostgreSQL.
+- Identificación del nodo N1-R como primario.
+- Disponibilidad de la réplica N1.
+- Replicación física asíncrona en estado streaming.
+- Conservación de cuatro registros DAT-18.
+- Disponibilidad del entorno virtual Python.
+- Disponibilidad de las bibliotecas necesarias.
+- Comunicación con MongoDB mediante PyMongo.
+- Autenticación de la cuenta analítica DAT-29.
+
+#### Conteos iniciales
+
+| Colección | Documentos |
+|---|---:|
+| DAT-28 eventos_consulta | 6 |
+| DAT-28 eventos_interaccion | 6 |
+| DAT-29 eventos_consulta | 0 |
+| DAT-30 eventos_sinteticos | 100000 |
+
+Resultado P01: satisfactorio.
+
+### P02 — Alimentación analítica
+
+Se ejecutó el script:
+
+database/mongodb/alimentacion_dat29/01_alimentacion.py
+
+Se generaron veinte eventos sintéticos con identificadores del 1 al 20.
+
+Se utilizaron archivos CSV temporales.
+
+La primera importación devolvió:
+
+(20, 20, 0)
+
+| Indicador | Resultado |
+|---|---:|
+| Eventos procesados | 20 |
+| Documentos nuevos | 20 |
+| Documentos existentes | 0 |
+| Documentos almacenados | 20 |
+
+Se comprobó la coincidencia de los identificadores esperados.
+
+Resultado P02: satisfactorio.
+
+### P03 — Validación de registros
+
+Se prepararon tres archivos inválidos mediante la modificación de la última fila del conjunto original.
+
+| Archivo de prueba | Incidencia | Resultado |
+|---|---|---|
+| tipo_invalido | Tipo de evento desconocido | Rechazado |
+| duplicado | Identificador repetido dentro del CSV | Rechazado |
+| campo_vacio | Campo obligatorio id_producto vacío | Rechazado |
+
+Los tres archivos fueron rechazados por la validación previa del ETL.
+
+Después de cada rechazo se compararon los documentos almacenados con su referencia inicial.
+
+Se comprobó que los campos de negocio permanecieron sin cambios.
+
+Resultado P03: satisfactorio.
+
+### P04 — Idempotencia
+
+Se repitió la importación del mismo archivo sintético.
+
+El resultado fue:
+
+(20, 0, 20)
+
+| Indicador | Resultado |
+|---|---:|
+| Eventos procesados | 20 |
+| Documentos nuevos | 0 |
+| Documentos existentes | 20 |
+| Total final | 20 |
+| Duplicados generados | 0 |
+
+Se comprobó la conservación del contenido de los documentos, excluyendo el identificador interno _id en esta prueba.
+
+El script 01 terminó con código de salida 0.
+
+Resultado P04: satisfactorio.
+
+### Resultados analíticos
+
+#### Eventos por tipo
+
+| Tipo de evento | Total | Duración promedio sintética ms |
+|---|---:|---:|
+| consulta_menu | 7 | 100 |
+| consulta_producto | 7 | 110 |
+| consulta_disponibilidad | 6 | 105 |
+| Total | 20 | |
+
+#### Resultados por campus de laboratorio
+
+| Campus | Eventos | Éxitos | Errores sintéticos |
+|---|---:|---:|---:|
+| 1 | 7 | 6 | 1 |
+| 2 | 7 | 5 | 2 |
+| 3 | 6 | 5 | 1 |
+| Total | 20 | 16 | 4 |
+
+Los cuatro eventos con resultado error forman parte de los datos sintéticos.
+
+No representan errores de ejecución del ETL.
+
+Las duraciones almacenadas son valores sintéticos y no mediciones de rendimiento del motor.
+
+### P05 — Independencia transaccional
+
+Se ejecutó:
+
+database/mongodb/alimentacion_dat29/02_independencia_recuperacion.py
+
+Inicialmente se compararon los veinte documentos MongoDB con los registros CSV reconstruidos.
+
+Se verificó el estado primario del nodo PostgreSQL N1-R.
+
+Se obtuvo una referencia completa de los cuatro registros existentes en prueba_resincronizacion_dat18.
+
+Se realizó una nueva importación analítica.
+
+Resultado:
+
+(20, 0, 20)
+
+Se verificó:
+
+- Conservación de los documentos MongoDB.
+- Conservación de los identificadores PostgreSQL.
+- Conservación de las descripciones PostgreSQL.
+- Conservación de las fechas de creación PostgreSQL.
+- Ausencia de modificaciones sobre los cuatro registros de referencia.
+
+Resultado P05: satisfactorio.
+
+### P06 — Indisponibilidad del componente analítico
+
+Se detuvo temporalmente el contenedor MongoDB en un entorno local controlado.
+
+Se verificó que el contenedor permaneciera detenido.
+
+Se intentó ejecutar nuevamente el proceso de importación analítica.
+
+La importación presentó el error esperado:
+
+ServerSelectionTimeoutError.
+
+Mientras MongoDB permanecía detenido, se ejecutó una transacción independiente sobre PostgreSQL.
+
+La transacción comprendió:
+
+- BEGIN.
+- Creación de una tabla temporal.
+- INSERT.
+- COMMIT.
+- Consulta del registro insertado.
+
+La tabla temporal utilizó ON COMMIT PRESERVE ROWS.
+
+Se confirmó la existencia del registro temporal después del COMMIT.
+
+La tabla temporal desapareció al finalizar la sesión.
+
+Se comprobó que los cuatro registros históricos DAT-18 permanecieron sin cambios.
+
+Resultado P06: satisfactorio.
+
+### Incidencia durante la recuperación MongoDB
+
+El script 02 intentó restaurar el contenedor MongoDB mediante docker start dentro de un bloque finally.
+
+Sin embargo, la conexión posterior no pudo establecerse.
+
+Se obtuvieron:
+
+- ServerSelectionTimeoutError.
+- WinError 10061.
+- Contenedor MongoDB en estado exited.
+
+Inicialmente se consideró la posibilidad de un tiempo insuficiente de espera para el arranque.
+
+Se propuso una versión alternativa del script con un periodo de espera mayor.
+
+Dicha versión no fue ejecutada.
+
+La revisión posterior de los logs permitió identificar un problema distinto.
+
+El motor MongoDB reportó:
+
+Failed to unlink socket file.
+
+Archivo afectado:
+
+/tmp/mongodb-27017.sock
+
+Error:
+
+Operation not permitted.
+
+Fatal assertion:
+
+40486.
+
+La causa inmediata del fallo de arranque fue la imposibilidad de eliminar el socket temporal.
+
+No se determinó el propietario del archivo ni la causa raíz del problema de permisos.
+
+El aumento del tiempo de espera no solucionaba esta incidencia.
+
+### Decisión de recuperación
+
+Se decidió recuperar MongoDB mediante la recreación exclusiva de su contenedor, conservando el volumen persistente existente.
+
+Antes de ejecutar la recreación se comprobó:
+
+- Existencia del volumen original.
+- Montaje del volumen en /data/db.
+- Existencia del archivo .env.
+- Configuración original de Docker Compose.
+- Identificación del proyecto cafeterias-analitica.
+- Identificación del servicio mongodb.
+- Disponibilidad de la imagen MongoDB local.
+
+Se utilizó el siguiente comando desde backend/mongodb:
+
+docker compose up -d --force-recreate --no-deps --pull never mongodb
+
+La operación recreó el contenedor utilizando la configuración existente.
+
+Se conservó el volumen:
+
+cafeterias-analitica_mongo_datos_analiticos.
+
+No se ejecutaron operaciones de eliminación de volúmenes.
+
+No se eliminaron las bases anteriores.
+
+No se modificó el archivo compose.yaml.
+
+Posteriormente se verificaron:
+
+- Estado running del contenedor.
+- Conservación del montaje /data/db.
+- Respuesta satisfactoria al comando ping.
+- Disponibilidad de las colecciones.
+- Conservación de los conteos.
+- Reconexión mediante PyMongo.
+
+### P07 — Recuperación e integridad
+
+Se decidió completar la prueba de recuperación mediante un script independiente, evitando detener nuevamente MongoDB.
+
+Se implementó:
+
+database/mongodb/alimentacion_dat29/03_verificar_recuperacion.py
+
+El script reutiliza funciones de los scripts anteriores sin ejecutar sus funciones main.
+
+Se reconstruyeron los veinte registros originales mediante los mismos valores deterministas.
+
+Se comprobó:
+
+- Conexión autenticada mediante PyMongo.
+- Coincidencia de los veinte documentos recuperados con los registros de origen.
+- Conservación del índice único id_evento.
+- Conservación de los cuatro registros PostgreSQL respecto a la referencia anterior al fallo.
+- Permanencia de N1-R como nodo primario.
+- Reintento satisfactorio de la importación.
+- Conservación de los documentos completos antes y después del reintento.
+- Ausencia de documentos duplicados.
+
+#### Resultado del reintento
+
+(20, 0, 20)
+
+| Indicador | Resultado |
+|---|---:|
+| Eventos procesados | 20 |
+| Documentos nuevos | 0 |
+| Documentos existentes | 20 |
+| Total final | 20 |
+| Duplicados | 0 |
+| Registros PostgreSQL conservados | 4 |
+| Código de salida | 0 |
+
+Resultado P07: satisfactorio.
+
+### Conservación de datos MongoDB
+
+| Actividad | Colección | Conteo inicial | Conteo final |
+|---|---|---:|---:|
+| DAT-28 | eventos_consulta | 6 | 6 |
+| DAT-28 | eventos_interaccion | 6 | 6 |
+| DAT-29 | eventos_consulta | 0 | 20 |
+| DAT-30 | eventos_sinteticos | 100000 | 100000 |
+| Total | | 100012 | 100032 |
+
+La conservación de DAT-28 y DAT-30 se comprobó mediante conteos.
+
+No se calculó un hash completo de estas colecciones.
+
+La conservación de los campos de negocio DAT-29 se comprobó respecto a los registros de origen.
+
+Los documentos completos DAT-29, incluyendo _id, se compararon antes y después del reintento posterior a la recuperación.
+
+No se comprobó la identidad de los ObjectId anteriores al fallo respecto a los posteriores.
+
+### Resumen de pruebas esenciales
+
+| ID | Prueba | Resultado |
+|---|---|---|
+| P01 | Diagnóstico | Satisfactorio |
+| P02 | Alimentación analítica | Satisfactorio |
+| P03 | Validación de registros | Satisfactorio |
+| P04 | Idempotencia | Satisfactorio |
+| P05 | Independencia transaccional | Satisfactorio |
+| P06 | Indisponibilidad analítica | Satisfactorio |
+| P07 | Recuperación e integridad | Satisfactorio |
+
+Se cubrieron siete grupos de pruebas dentro del alcance experimental documentado.
+
+El script 02 no terminó satisfactoriamente como ejecución integral debido a la incidencia de recuperación.
+
+P05 y P06 quedaron comprobadas mediante su ejecución.
+
+P07 se completó mediante el procedimiento manual y el script 03.
+
+### Incidencias adicionales
+
+#### Entorno virtual
+
+La importación de PyMongo falló inicialmente por utilizar el intérprete global.
+
+La activación de .venv solucionó el problema.
+
+#### Interpretación de comandos MongoDB
+
+Un comando con --eval presentó problemas de interpretación de comillas entre PowerShell y sh.
+
+Se sustituyó por consultas interactivas mediante mongosh.
+
+#### Conexión PostgreSQL
+
+Los primeros intentos de conexión utilizaron variables de entorno y usuarios incorrectos.
+
+Se consultaron los archivos originales de DAT-18.
+
+Se estableció correctamente la conexión mediante el usuario dat18 y la base dat18_lab.
+
+#### Archivos temporales
+
+Los CSV utilizados durante las pruebas se generaron mediante TemporaryDirectory.
+
+Los archivos fueron eliminados automáticamente al finalizar los scripts.
+
+Para P07 se reconstruyeron los mismos veinte registros mediante valores deterministas.
+
+### Seguridad y conservación
+
+- Se utilizaron exclusivamente datos sintéticos.
+- No se almacenaron contraseñas en los scripts.
+- No se publicaron credenciales explícitas.
+- Se mantuvo excluido de Git el archivo .env.
+- Se creó una cuenta analítica limitada a DAT-29.
+- No se modificaron las cuentas anteriores.
+- No se modificó el backend Python.
+- No se modificó el esquema PostgreSQL.
+- No se eliminaron volúmenes persistentes.
+- No se eliminaron bases de datos de actividades anteriores.
+- Se conservaron los cuatro registros PostgreSQL de referencia.
+- Se verificaron los conteos de DAT-28 y DAT-30.
+- Se recuperó el servicio MongoDB.
+- No se volvió a provocar una interrupción innecesaria.
+
+### Consecuencias
+
+El proyecto dispone de un proceso reproducible de alimentación analítica mediante la reutilización del ETL existente.
+
+La validación previa permite rechazar archivos inválidos antes de iniciar las escrituras analíticas.
+
+La utilización de índices únicos y operaciones upsert permite repetir importaciones con contenido idéntico sin generar duplicados.
+
+Las pruebas demuestran que una indisponibilidad del componente MongoDB no impidió ejecutar una transacción independiente en el laboratorio PostgreSQL.
+
+Se comprobó que los cuatro registros históricos PostgreSQL permanecieron sin cambios.
+
+La incidencia de recuperación permitió identificar y documentar un procedimiento adicional de restauración del contenedor conservando el volumen persistente.
+
+Una futura integración con eventos reales deberá coordinar el contrato documental, los identificadores UUID, los permisos y el mecanismo de captura con los componentes Python y Flutter.
+
+### Limitaciones
+
+- Las pruebas se realizaron en infraestructura local.
+- Los eventos utilizados son sintéticos.
+- No se acredita captura automática de eventos desde Flutter o FastAPI.
+- No se acredita integración con transacciones reales de pedidos.
+- No se acredita sincronización automática entre PostgreSQL y MongoDB.
+- No se implementaron colas de eventos.
+- No se acredita una transacción distribuida entre ambos motores.
+- No se garantiza entrega exactamente una vez.
+- No se garantiza atomicidad completa de la importación ante fallos durante las escrituras por lotes.
+- La idempotencia se comprobó utilizando contenido idéntico.
+- Un identificador existente con contenido diferente puede actualizarse.
+- No se acredita la instalación de los validadores JSON Schema de DAT-28 en la colección DAT-29.
+- No se comprobó integridad referencial entre motores.
+- No se utilizó la extensión documental UUID de DAT-28.
+- No se comprobó experimentalmente el acceso denegado de dat29_etl a otras bases.
+- La conservación de DAT-28 y DAT-30 se comprobó mediante conteos.
+- No se calculó un hash completo de dichas colecciones.
+- No se comprobó la identidad de los ObjectId DAT-29 antes y después de la interrupción.
+- No se determinó la causa raíz del problema de permisos del socket.
+- El script 02 no concluyó satisfactoriamente como ejecución integral.
+- La recuperación final requirió una intervención manual.
+- No se acredita aislamiento absoluto respecto a recursos compartidos.
+- No se realizaron mediciones de rendimiento.
+- No se acredita un despliegue en producción.
+- No se acredita una revisión independiente de otra integrante.
+
+### Organización de evidencias
+
+Se incorporaron 25 capturas PNG correspondientes al Issue #125.
+
+| Evidencias | Contenido |
+|---|---|
+| 01–12 | Diagnóstico y configuración |
+| 13 | Alimentación, validación e idempotencia |
+| 14 | Independencia transaccional, indisponibilidad y fallo de recuperación |
+| 15 | MongoDB detenido |
+| 16–18 | Recreación y conservación del volumen |
+| 19–21 | Reconexión y conteos |
+| 22–23 | Revisión de archivos y código |
+| 24–25 | Resultados finales de P07 |
+
+Las evidencias se organizaron según la secuencia de actividades.
+
+Las capturas 24 y 25 corresponden a la misma ejecución satisfactoria de P07.
+
+No se contabilizaron como pruebas independientes.
+
+El detalle del log del socket y algunas incidencias iniciales se documentaron mediante las salidas de consola compartidas durante el desarrollo.
+
+No se incorporaron archivos indice.md.
+
+### Trazabilidad
+
+**Issue:** #125 — DAT-29.
+
+**Antecedentes:**
+
+- Issue #38 — Arquitectura distribuida.
+- Issue #67 — Integración MongoDB y analítica Python.
+- PR #70 — Implementación analítica Python.
+- Issue #69 — DAT-18: Resincronización PostgreSQL.
+- Issue #97 — DAT-24: Roles y privilegios.
+- Issue #106 — DAT-27: Protección de datos personales.
+- Issue #110 — DAT-30: Carga de datos sintéticos.
+- PR #111 — Implementación DAT-30.
+- Issue #115 — DAT-33: Promoción y resincronización PostgreSQL.
+- PR #117 — Implementación DAT-33.
+- Issue #118 — DAT-28: Modelo documental MongoDB.
+- PR #120 — Implementación DAT-28.
+- DEC-030 — Carga y distribución de datos sintéticos.
+- DEC-033 — Consolidación de promoción y resincronización PostgreSQL.
+- DEC-034 — Modelo documental MongoDB.
+
+**Rama:** feature/dat29-alimentacion-analitica-mongodb.
+
+**Implementación y pruebas:**
+
+- database/mongodb/alimentacion_dat29/01_alimentacion.py
+- database/mongodb/alimentacion_dat29/02_independencia_recuperacion.py
+- database/mongodb/alimentacion_dat29/03_verificar_recuperacion.py
+- database/mongodb/alimentacion_dat29/README.md
+
+**Documentación técnica:** docs/ingenieria/alimentacion_analitica_dat29.md.
+
+**Diagrama:** docs/ingenieria/diagramas/flujo_alimentacion_analitica_dat29.svg.
+
+**Evidencias:** docs/ingenieria/evidencias_ingenieria/issue_125/ — 25 capturas PNG.
+
+**Bitácora IA:** docs/bitacora_ia.md.
+
+**Commit de implementación:** 23c29ce.
+
+**Pull Request:** #127.
+
+## DEC-036 — Validación consolidada de consultas distribuidas PostgreSQL
+
+**Fecha:** 01/12/2026.
+
+**Responsable:** Vanessa Carolina Torres Rojas (@carii-tr).
+
+**Materia:** Ingeniería de Datos I.
+
+**Rúbrica:** DAT-31.
+
+**Categoría:** Validación.
+
+**Entrega:** Final (2026-12-04).
+
+**Issue:** #128.
+
+**Estado:** Implementada y validada localmente; PR #129 pendiente de integración.
+
+### Contexto
+
+DAT-31 requiere documentar casos de prueba y resultados de lectura local y global, disponibilidad y conciliación de datos según el alcance del proyecto Cafeterías UAA.
+
+Las actividades anteriores proporcionaron fragmentación horizontal de pedidos, fragmentación derivada de detalles, directorio centralizado de fragmentos, consultas dirigidas, carga significativa de eventos sintéticos, replicación física asíncrona, partición de red, failover manual y resincronización. Se identificó que duplicar estos laboratorios no aportaría una validación adicional proporcional al esfuerzo ni al riesgo de alterar los datos existentes.
+
+### Alternativas consideradas
+
+1. Crear un laboratorio distribuido nuevo y repetir las cargas, fallos y recuperaciones.
+2. Consolidar únicamente resultados históricos, sin verificar el estado actual.
+3. Reutilizar los laboratorios existentes, ejecutar verificaciones complementarias de lectura y una interrupción controlada de un fragmento, y documentar los antecedentes históricos pertinentes.
+4. Incorporar un coordinador SQL distribuido nativo o réplicas por campus como ampliación de alcance.
+
+### Decisión
+
+Se seleccionó la tercera alternativa. Se reutilizan los laboratorios PostgreSQL de fragmentación DAT-11/DAT-32 y resincronización DAT-18, con DAT-17 como antecedente histórico. La coordinación de consultas se realiza mediante PowerShell, Docker y psql. La reconstrucción global no se presenta como una consulta SQL distribuida nativa ni como una instantánea transaccional global.
+
+Se utiliza N0 como directorio y referencia de los 100 000 eventos DAT-30. Se consultan los fragmentos físicos N1, N2 y N3 y se comparan los conteos e identificadores únicos, así como hashes de contenido por campus. La copia de N0 no se suma como eventos independientes.
+
+Ante la indisponibilidad de un fragmento, las consultas dirigidas a nodos disponibles pueden continuar de forma independiente. La reconstrucción global debe fallar explícitamente si no puede acceder a un fragmento, en lugar de presentar un resultado incompleto como satisfactorio. No se utiliza la referencia N0 como sustituto de un fragmento caído.
+
+### Justificación
+
+- Reutilizar implementaciones y evidencias ya versionadas.
+- Comprobar el estado actual de los datos y la infraestructura.
+- Diferenciar lectura local, reconstrucción global y conciliación.
+- Demostrar la disponibilidad parcial sin afirmar disponibilidad global completa.
+- Reducir el riesgo de alterar esquemas, datos y volúmenes existentes.
+- Mantener la reproducibilidad mediante scripts y documentación técnica.
+- Distinguir las pruebas nuevas de las históricas y las limitaciones del laboratorio.
+
+### Infraestructura utilizada
+
+| Nodo | Contenedor | Base de datos | Función |
+|---|---|---|---|
+| N0 | cafeterias-dat11-n0 | cafeterias_n0 | Directorio y referencia DAT-30 |
+| N1 | cafeterias-dat11-n1 | cafeterias_n1 | Campus Central |
+| N2 | cafeterias-dat11-n2 | cafeterias_n2 | Posta Zootécnica |
+| N3 | cafeterias-dat11-n3 | cafeterias_n3 | Campus Sur |
+| N1-R (DAT-18) | cafeterias-dat18-n1r | dat18_lab | Primario recuperado |
+| N1 (DAT-18) | cafeterias-dat18-n1 | dat18_lab | Réplica física |
+
+Los cuatro nodos de fragmentación utilizan instancias independientes y volúmenes propios `cafeterias-uaa-dat11_dat11_n0` a `cafeterias-uaa-dat11_dat11_n3`, montados en `/var/lib/postgresql`. DAT-18 constituye un laboratorio separado. DAT-17 permaneció detenido durante DAT-31. No se modificó MongoDB.
+
+### Casos de prueba y resultados
+
+| ID | Prueba | Modalidad | Resultado observado | Evidencias |
+|---|---|---|---|---|
+| P01 | Diagnóstico de infraestructura | Actual | Cuatro nodos disponibles y seis fragmentos registrados | 01–06 |
+| P02 | Lecturas locales | Actual | Campus 1, 2 y 3 correctos; campus 99 rechazado con código 2 | 07–10 |
+| P03 | Lectura global | Actual | Tres pedidos y tres detalles, total 270.00, sin huérfanos | 11–13 |
+| P04 | Conciliación inicial | Actual | 100 000 eventos, tres hashes coincidentes | 14–16 |
+| P05 | Disponibilidad parcial | Actual | N2 y reconstrucción global fallan; N1 y N3 disponibles | 17–21 |
+| P06 | Recuperación y conciliación | Actual | N2 recuperado, consultas y hashes conservados | 22–28 |
+| P07 | Partición de red | Histórica | Disponibilidad local, desfase y convergencia DAT-17 | Issue #66 |
+| P08 | Conciliación de réplicas | Actual | Cuatro registros coincidentes, 20 verificaciones aprobadas | 29–31 |
+
+Resultado: ocho grupos cubiertos satisfactoriamente dentro del alcance experimental, siete actuales y uno histórico. No se contabilizan evidencias históricas como nuevas ejecuciones.
+
+### Lectura local y reconstrucción global
+
+El directorio `public.directorio_fragmentos` de N0 conservó seis entradas: tres de `pedido` y tres de `detalle_pedido`. Las consultas dirigidas devolvieron un pedido y un detalle por campus, dos unidades a 45.00 y un importe de 90.00 por pedido. Los tres pedidos estaban en estado PENDIENTE.
+
+El script de reconstrucción confirmó completitud, disyunción y ubicación correcta de los tres pedidos, con código de salida 0. Las consultas complementarias confirmaron tres detalles, seis unidades, importe y subtotal global de 270.00, cero detalles huérfanos y cero pedidos fuera del fragmento.
+
+La consulta del campus 99 devolvió código 2 sin consultar los nodos de campus.
+
+### Conciliación de datos DAT-30
+
+| Campus | Conteo inicial y final en N0 y fragmento | MD5 inicial y final |
+|---|---:|---|
+| 1 — Central | 33334 | `4b985d81380a2a18f42e19286e8ae13d` |
+| 2 — Posta Zootécnica | 33333 | `fcf2f366e74992f89032ffbf109ebde7` |
+| 3 — Sur | 33333 | `6049839a2521759e03b7c1d898d06b90` |
+
+N0 conservó 100 000 identificadores únicos. Los fragmentos sumaron 100 000 eventos, con cero duplicados locales y correspondencia exclusiva por campus. Se comparó MD5 de JSON ordenado por `id_evento` con zona horaria UTC. Los conteos y hashes coincidieron antes y después de la interrupción. La unicidad global se infiere de la coincidencia con N0, no de una unión explícita de identificadores de los tres nodos. MD5 se utiliza como comparación experimental, no como garantía criptográfica contra alteraciones maliciosas.
+
+### Disponibilidad parcial y recuperación
+
+Se detuvo exclusivamente `cafeterias-dat11-n2` mediante `docker stop`. N2 presentó Exited (0); N0, N1 y N3 permanecieron saludables. El directorio conservó los metadatos de N2, pero la consulta a su contenedor falló.
+
+| Operación durante la interrupción | Código | Resultado |
+|---|---:|---|
+| Consulta dirigida N2 | 1 | Fallo esperado |
+| Consulta dirigida N1 | 0 | Disponible |
+| Consulta dirigida N3 | 0 | Disponible |
+| Reconstrucción global | 1 | Fallo esperado |
+
+La reconstrucción se detuvo al consultar N2; no consultó N3 ni devolvió resultados parciales como completos. N3 fue comprobado por separado.
+
+Se restableció N2 mediante `docker start`, conservando su volumen original. Se verificó la recuperación de consultas locales y globales, tres pedidos y su importe global, seis entradas del directorio, los conteos y hashes DAT-30 y los cuatro nodos saludables al final. No se midió el tiempo de recuperación. No se demostró recuperación automática de fragmentos mediante réplicas.
+
+### Partición de red histórica
+
+Se reutilizó DAT-17 (Issue #66, DEC-019), sin repetir la interrupción de red.
+
+| Indicador histórico | Antes | Durante | Después |
+|---|---:|---:|---:|
+| Registros en primario | 2 | 3 | 3 |
+| Registros en réplica | 2 | 2 | 3 |
+| Diferencia WAL observada | 0 bytes | 776 bytes | 0 bytes |
+
+La réplica conservó lecturas locales, presentó desfase temporal y rechazó escrituras; al restablecer la comunicación se observó convergencia. Las 15 verificaciones históricas fueron satisfactorias. Las mediciones WAL corresponden al escenario observado y no implican disponibilidad o consistencia fuerte general.
+
+### Conciliación de réplicas
+
+En DAT-18 se verificaron N1-R como primario y N1 como réplica, ambos saludables, timeline 2 y streaming asíncrono. Coincidieron los cuatro registros de prueba, incluidos identificadores, descripciones y fechas. El verificador `03_verificar_resincronizacion.ps1` confirmó 20 verificaciones aprobadas, cero fallidas y código 0, incluyendo roles, identidad del clúster, permisos previamente revocados, ausencia del registro 5 y alcance del WAL de referencia.
+
+La consulta manual utilizó `BEGIN READ ONLY`, por lo que ambos nodos mostraron `transaction_read_only = on` dentro de esa transacción. El verificador independiente confirmó que el primario permite escritura y la réplica permanece de solo lectura. No se realizó nuevo failover ni nueva escritura de prueba.
+
+### Scripts complementarios y validaciones
+
+| Archivo | Resultado | Evidencias |
+|---|---|---|
+| `01_verificar_integridad.sql` | Ejecutado satisfactoriamente en los tres nodos | 32–33 |
+| `02_verificar_conciliacion.ps1` | Código 1 inicial; código 0 tras corrección, seis comparaciones satisfactorias | 34, 38 |
+| `03_verificar_disponibilidad.ps1` | Escenario Normal satisfactorio, código 0 | 34–37 |
+
+El escenario `N2Detenido` del script 03 no se ejecutó independientemente. La prueba de indisponibilidad está respaldada por la ejecución de los scripts originales durante P05.
+
+### Incidencia INC-01 — Falso negativo de conciliación
+
+El script 02 inicialmente informó una diferencia en N1 aunque la fila y el hash coincidían con N0. La emisión de un único campus desde una expresión condicional de PowerShell podía convertir el resultado en un escalar y alterar la clave de comparación.
+
+Se sustituyó la asignación original por la siguiente expresión, garantizando un arreglo:
+
+```powershell
+$campuses = @(if ($n -eq 0) { '1'; '2'; '3' } else { [string]$n })
+```
+
+La segunda ejecución confirmó los seis grupos comparados, los 100 000 eventos y código de salida 0. No se observó afectación a los datos. Las capturas 34 y 38 documentan el fallo y la ejecución corregida; no existe una captura independiente de la edición del código.
+
+### Consecuencias y limitaciones
+
+**Positivas:**
+
+- Se demuestra lectura local y reconstrucción lógica global en el laboratorio.
+- Se distingue la disponibilidad parcial de la disponibilidad global.
+- Se comprueba la conservación de los eventos mediante conteos y hashes por campus.
+- Se reutiliza la infraestructura y se mantienen las evidencias anteriores sin duplicarlas.
+- Se documentan procedimientos reproducibles y la incidencia resuelta.
+
+**Limitaciones:**
+
+- Los laboratorios se ejecutan en una sola computadora y son independientes.
+- No se acredita una réplica integrada por cada campus, un coordinador SQL distribuido nativo ni postgres_fdw.
+- No se garantiza una instantánea global, consistencia fuerte permanente, RPO cero ni recuperación automática.
+- No se acredita resolución de conflictos entre primarios, integración distribuida con FastAPI o Flutter ni disponibilidad de producción.
+- La disponibilidad mediante docker exec no acredita disponibilidad para todos los clientes.
+- La conservación de pedidos y detalles se comprueba mediante los campos y conteos consultados, no hashes completos de esas tablas.
+- No se midió tiempo de recuperación ni se ejecutó independientemente el escenario N2Detenido del nuevo script 03.
+
+### Seguridad y conservación
+
+Se utilizaron exclusivamente datos sintéticos e infraestructura experimental. No se modificaron las tablas operativas ni el backend Python, Flutter o MongoDB. No se eliminaron volúmenes ni se recrearon contenedores; no se generaron nuevos eventos ni se repitió la carga inicial. Se utilizaron consultas de lectura, se restableció N2 y se verificó la integridad posterior. No se incorporaron credenciales a los archivos técnicos.
+
+### Evidencias
+
+`docs/ingenieria/evidencias_ingenieria/issue_128/` contiene 38 capturas PNG originales renombradas según la convención del proyecto: 31 de pruebas esenciales actuales y siete de validaciones complementarias. Las capturas de una misma ejecución no constituyen pruebas independientes. P07 reutiliza las evidencias de `docs/ingenieria/evidencias_ingenieria/issue_66/` sin duplicarlas. No se incorpora indice.md. No existe una captura independiente de creación de rama, aunque se conserva la salida de terminal compartida.
+
+### Trazabilidad
+
+**Issue:** #128 — DAT-31.
+
+**Antecedentes:** Issues #38, #44, #51, #54, #66, #69, #72, #110, #113, #115 y #125; PR #49, #59, #77, #78, #111, #114, #117 y #127; DEC-016, DEC-018, DEC-019, DEC-020, DEC-021, DEC-030, DEC-032, DEC-033 y DEC-035.
+
+**Rama:** `feature/dat31-consultas-distribuidas`.
+
+**Implementación y pruebas:**
+
+- `database/postgresql/consultas_distribuidas_dat31/01_verificar_integridad.sql`
+- `database/postgresql/consultas_distribuidas_dat31/02_verificar_conciliacion.ps1`
+- `database/postgresql/consultas_distribuidas_dat31/03_verificar_disponibilidad.ps1`
+- `database/postgresql/consultas_distribuidas_dat31/README.md`
+
+**Documentación técnica:** `docs/ingenieria/consultas_distribuidas_dat31.md`.
+
+**Evidencias:** `docs/ingenieria/evidencias_ingenieria/issue_128/` — 38 capturas PNG.
+
+**Bitácora IA:** `docs/bitacora_ia.md`.
+
+**Commit de implementación:** `d2d439d`.
+
+**Pull Request:** #129.
