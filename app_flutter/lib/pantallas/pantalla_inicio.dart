@@ -10,11 +10,18 @@ import 'pantalla_cafeterias.dart';
 import 'pantalla_foro.dart';
 import 'pantalla_inicio_sesion.dart';
 import 'pantalla_panel_responsable.dart';
+import '../repositorios/administracion_repositorio.dart';
+import '../repositorios/administracion_repositorio_prueba.dart';
 
 class PantallaInicio extends StatelessWidget {
   final CatalogoRepositorio repositorio;
+  final AdministracionRepositorio administracion;
 
-  const PantallaInicio({super.key, required this.repositorio});
+  const PantallaInicio({
+    super.key,
+    required this.repositorio,
+    this.administracion = const AdministracionRepositorioPrueba(),
+  });
 
   Future<void> _abrirPanel(BuildContext context, Sesion sesion) async {
     final perfil = sesion.perfil;
@@ -30,6 +37,7 @@ class PantallaInicio extends StatelessWidget {
         MaterialPageRoute(
           builder: (_) => PantallaPanelResponsable(
             repositorio: repositorio,
+            administracion: administracion,
             establecimiento: establecimiento,
           ),
         ),

@@ -5,15 +5,19 @@ import '../repositorios/catalogo_repositorio.dart';
 import '../widgets/tarjeta_opcion.dart';
 import 'pantalla_foro.dart';
 import 'pantalla_productos_responsable.dart';
+import '../repositorios/administracion_repositorio.dart';
+import '../repositorios/administracion_repositorio_prueba.dart';
 
 class PantallaPanelResponsable extends StatelessWidget {
   final CatalogoRepositorio repositorio;
+  final AdministracionRepositorio administracion;
   final Establecimiento establecimiento;
 
   const PantallaPanelResponsable({
     super.key,
     required this.repositorio,
     required this.establecimiento,
+    this.administracion = const AdministracionRepositorioPrueba(),
   });
 
   @override
@@ -48,6 +52,7 @@ class PantallaPanelResponsable extends StatelessWidget {
               MaterialPageRoute(
                 builder: (_) => PantallaProductosResponsable(
                   repositorio: repositorio,
+                  administracion: administracion,
                   establecimiento: establecimiento,
                 ),
               ),
