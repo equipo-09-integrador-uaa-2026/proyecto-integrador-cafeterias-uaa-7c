@@ -5177,3 +5177,206 @@ No se incorporaron archivos indice.md.
 **Commit de implementación:** 23c29ce.
 
 **Pull Request:** #127.
+
+## DEC-036 — Validación consolidada de consultas distribuidas PostgreSQL
+
+**Fecha:** 01/12/2026.
+
+**Responsable:** Vanessa Carolina Torres Rojas (@carii-tr).
+
+**Materia:** Ingeniería de Datos I.
+
+**Rúbrica:** DAT-31.
+
+**Categoría:** Validación.
+
+**Entrega:** Final (2026-12-04).
+
+**Issue:** #128.
+
+**Estado:** Implementada y validada localmente; PR #129 pendiente de integración.
+
+### Contexto
+
+DAT-31 requiere documentar casos de prueba y resultados de lectura local y global, disponibilidad y conciliación de datos según el alcance del proyecto Cafeterías UAA.
+
+Las actividades anteriores proporcionaron fragmentación horizontal de pedidos, fragmentación derivada de detalles, directorio centralizado de fragmentos, consultas dirigidas, carga significativa de eventos sintéticos, replicación física asíncrona, partición de red, failover manual y resincronización. Se identificó que duplicar estos laboratorios no aportaría una validación adicional proporcional al esfuerzo ni al riesgo de alterar los datos existentes.
+
+### Alternativas consideradas
+
+1. Crear un laboratorio distribuido nuevo y repetir las cargas, fallos y recuperaciones.
+2. Consolidar únicamente resultados históricos, sin verificar el estado actual.
+3. Reutilizar los laboratorios existentes, ejecutar verificaciones complementarias de lectura y una interrupción controlada de un fragmento, y documentar los antecedentes históricos pertinentes.
+4. Incorporar un coordinador SQL distribuido nativo o réplicas por campus como ampliación de alcance.
+
+### Decisión
+
+Se seleccionó la tercera alternativa. Se reutilizan los laboratorios PostgreSQL de fragmentación DAT-11/DAT-32 y resincronización DAT-18, con DAT-17 como antecedente histórico. La coordinación de consultas se realiza mediante PowerShell, Docker y psql. La reconstrucción global no se presenta como una consulta SQL distribuida nativa ni como una instantánea transaccional global.
+
+Se utiliza N0 como directorio y referencia de los 100 000 eventos DAT-30. Se consultan los fragmentos físicos N1, N2 y N3 y se comparan los conteos e identificadores únicos, así como hashes de contenido por campus. La copia de N0 no se suma como eventos independientes.
+
+Ante la indisponibilidad de un fragmento, las consultas dirigidas a nodos disponibles pueden continuar de forma independiente. La reconstrucción global debe fallar explícitamente si no puede acceder a un fragmento, en lugar de presentar un resultado incompleto como satisfactorio. No se utiliza la referencia N0 como sustituto de un fragmento caído.
+
+### Justificación
+
+- Reutilizar implementaciones y evidencias ya versionadas.
+- Comprobar el estado actual de los datos y la infraestructura.
+- Diferenciar lectura local, reconstrucción global y conciliación.
+- Demostrar la disponibilidad parcial sin afirmar disponibilidad global completa.
+- Reducir el riesgo de alterar esquemas, datos y volúmenes existentes.
+- Mantener la reproducibilidad mediante scripts y documentación técnica.
+- Distinguir las pruebas nuevas de las históricas y las limitaciones del laboratorio.
+
+### Infraestructura utilizada
+
+| Nodo | Contenedor | Base de datos | Función |
+|---|---|---|---|
+| N0 | cafeterias-dat11-n0 | cafeterias_n0 | Directorio y referencia DAT-30 |
+| N1 | cafeterias-dat11-n1 | cafeterias_n1 | Campus Central |
+| N2 | cafeterias-dat11-n2 | cafeterias_n2 | Posta Zootécnica |
+| N3 | cafeterias-dat11-n3 | cafeterias_n3 | Campus Sur |
+| N1-R (DAT-18) | cafeterias-dat18-n1r | dat18_lab | Primario recuperado |
+| N1 (DAT-18) | cafeterias-dat18-n1 | dat18_lab | Réplica física |
+
+Los cuatro nodos de fragmentación utilizan instancias independientes y volúmenes propios `cafeterias-uaa-dat11_dat11_n0` a `cafeterias-uaa-dat11_dat11_n3`, montados en `/var/lib/postgresql`. DAT-18 constituye un laboratorio separado. DAT-17 permaneció detenido durante DAT-31. No se modificó MongoDB.
+
+### Casos de prueba y resultados
+
+| ID | Prueba | Modalidad | Resultado observado | Evidencias |
+|---|---|---|---|---|
+| P01 | Diagnóstico de infraestructura | Actual | Cuatro nodos disponibles y seis fragmentos registrados | 01–06 |
+| P02 | Lecturas locales | Actual | Campus 1, 2 y 3 correctos; campus 99 rechazado con código 2 | 07–10 |
+| P03 | Lectura global | Actual | Tres pedidos y tres detalles, total 270.00, sin huérfanos | 11–13 |
+| P04 | Conciliación inicial | Actual | 100 000 eventos, tres hashes coincidentes | 14–16 |
+| P05 | Disponibilidad parcial | Actual | N2 y reconstrucción global fallan; N1 y N3 disponibles | 17–21 |
+| P06 | Recuperación y conciliación | Actual | N2 recuperado, consultas y hashes conservados | 22–28 |
+| P07 | Partición de red | Histórica | Disponibilidad local, desfase y convergencia DAT-17 | Issue #66 |
+| P08 | Conciliación de réplicas | Actual | Cuatro registros coincidentes, 20 verificaciones aprobadas | 29–31 |
+
+Resultado: ocho grupos cubiertos satisfactoriamente dentro del alcance experimental, siete actuales y uno histórico. No se contabilizan evidencias históricas como nuevas ejecuciones.
+
+### Lectura local y reconstrucción global
+
+El directorio `public.directorio_fragmentos` de N0 conservó seis entradas: tres de `pedido` y tres de `detalle_pedido`. Las consultas dirigidas devolvieron un pedido y un detalle por campus, dos unidades a 45.00 y un importe de 90.00 por pedido. Los tres pedidos estaban en estado PENDIENTE.
+
+El script de reconstrucción confirmó completitud, disyunción y ubicación correcta de los tres pedidos, con código de salida 0. Las consultas complementarias confirmaron tres detalles, seis unidades, importe y subtotal global de 270.00, cero detalles huérfanos y cero pedidos fuera del fragmento.
+
+La consulta del campus 99 devolvió código 2 sin consultar los nodos de campus.
+
+### Conciliación de datos DAT-30
+
+| Campus | Conteo inicial y final en N0 y fragmento | MD5 inicial y final |
+|---|---:|---|
+| 1 — Central | 33334 | `4b985d81380a2a18f42e19286e8ae13d` |
+| 2 — Posta Zootécnica | 33333 | `fcf2f366e74992f89032ffbf109ebde7` |
+| 3 — Sur | 33333 | `6049839a2521759e03b7c1d898d06b90` |
+
+N0 conservó 100 000 identificadores únicos. Los fragmentos sumaron 100 000 eventos, con cero duplicados locales y correspondencia exclusiva por campus. Se comparó MD5 de JSON ordenado por `id_evento` con zona horaria UTC. Los conteos y hashes coincidieron antes y después de la interrupción. La unicidad global se infiere de la coincidencia con N0, no de una unión explícita de identificadores de los tres nodos. MD5 se utiliza como comparación experimental, no como garantía criptográfica contra alteraciones maliciosas.
+
+### Disponibilidad parcial y recuperación
+
+Se detuvo exclusivamente `cafeterias-dat11-n2` mediante `docker stop`. N2 presentó Exited (0); N0, N1 y N3 permanecieron saludables. El directorio conservó los metadatos de N2, pero la consulta a su contenedor falló.
+
+| Operación durante la interrupción | Código | Resultado |
+|---|---:|---|
+| Consulta dirigida N2 | 1 | Fallo esperado |
+| Consulta dirigida N1 | 0 | Disponible |
+| Consulta dirigida N3 | 0 | Disponible |
+| Reconstrucción global | 1 | Fallo esperado |
+
+La reconstrucción se detuvo al consultar N2; no consultó N3 ni devolvió resultados parciales como completos. N3 fue comprobado por separado.
+
+Se restableció N2 mediante `docker start`, conservando su volumen original. Se verificó la recuperación de consultas locales y globales, tres pedidos y su importe global, seis entradas del directorio, los conteos y hashes DAT-30 y los cuatro nodos saludables al final. No se midió el tiempo de recuperación. No se demostró recuperación automática de fragmentos mediante réplicas.
+
+### Partición de red histórica
+
+Se reutilizó DAT-17 (Issue #66, DEC-019), sin repetir la interrupción de red.
+
+| Indicador histórico | Antes | Durante | Después |
+|---|---:|---:|---:|
+| Registros en primario | 2 | 3 | 3 |
+| Registros en réplica | 2 | 2 | 3 |
+| Diferencia WAL observada | 0 bytes | 776 bytes | 0 bytes |
+
+La réplica conservó lecturas locales, presentó desfase temporal y rechazó escrituras; al restablecer la comunicación se observó convergencia. Las 15 verificaciones históricas fueron satisfactorias. Las mediciones WAL corresponden al escenario observado y no implican disponibilidad o consistencia fuerte general.
+
+### Conciliación de réplicas
+
+En DAT-18 se verificaron N1-R como primario y N1 como réplica, ambos saludables, timeline 2 y streaming asíncrono. Coincidieron los cuatro registros de prueba, incluidos identificadores, descripciones y fechas. El verificador `03_verificar_resincronizacion.ps1` confirmó 20 verificaciones aprobadas, cero fallidas y código 0, incluyendo roles, identidad del clúster, permisos previamente revocados, ausencia del registro 5 y alcance del WAL de referencia.
+
+La consulta manual utilizó `BEGIN READ ONLY`, por lo que ambos nodos mostraron `transaction_read_only = on` dentro de esa transacción. El verificador independiente confirmó que el primario permite escritura y la réplica permanece de solo lectura. No se realizó nuevo failover ni nueva escritura de prueba.
+
+### Scripts complementarios y validaciones
+
+| Archivo | Resultado | Evidencias |
+|---|---|---|
+| `01_verificar_integridad.sql` | Ejecutado satisfactoriamente en los tres nodos | 32–33 |
+| `02_verificar_conciliacion.ps1` | Código 1 inicial; código 0 tras corrección, seis comparaciones satisfactorias | 34, 38 |
+| `03_verificar_disponibilidad.ps1` | Escenario Normal satisfactorio, código 0 | 34–37 |
+
+El escenario `N2Detenido` del script 03 no se ejecutó independientemente. La prueba de indisponibilidad está respaldada por la ejecución de los scripts originales durante P05.
+
+### Incidencia INC-01 — Falso negativo de conciliación
+
+El script 02 inicialmente informó una diferencia en N1 aunque la fila y el hash coincidían con N0. La emisión de un único campus desde una expresión condicional de PowerShell podía convertir el resultado en un escalar y alterar la clave de comparación.
+
+Se sustituyó la asignación original por la siguiente expresión, garantizando un arreglo:
+
+```powershell
+$campuses = @(if ($n -eq 0) { '1'; '2'; '3' } else { [string]$n })
+```
+
+La segunda ejecución confirmó los seis grupos comparados, los 100 000 eventos y código de salida 0. No se observó afectación a los datos. Las capturas 34 y 38 documentan el fallo y la ejecución corregida; no existe una captura independiente de la edición del código.
+
+### Consecuencias y limitaciones
+
+**Positivas:**
+
+- Se demuestra lectura local y reconstrucción lógica global en el laboratorio.
+- Se distingue la disponibilidad parcial de la disponibilidad global.
+- Se comprueba la conservación de los eventos mediante conteos y hashes por campus.
+- Se reutiliza la infraestructura y se mantienen las evidencias anteriores sin duplicarlas.
+- Se documentan procedimientos reproducibles y la incidencia resuelta.
+
+**Limitaciones:**
+
+- Los laboratorios se ejecutan en una sola computadora y son independientes.
+- No se acredita una réplica integrada por cada campus, un coordinador SQL distribuido nativo ni postgres_fdw.
+- No se garantiza una instantánea global, consistencia fuerte permanente, RPO cero ni recuperación automática.
+- No se acredita resolución de conflictos entre primarios, integración distribuida con FastAPI o Flutter ni disponibilidad de producción.
+- La disponibilidad mediante docker exec no acredita disponibilidad para todos los clientes.
+- La conservación de pedidos y detalles se comprueba mediante los campos y conteos consultados, no hashes completos de esas tablas.
+- No se midió tiempo de recuperación ni se ejecutó independientemente el escenario N2Detenido del nuevo script 03.
+
+### Seguridad y conservación
+
+Se utilizaron exclusivamente datos sintéticos e infraestructura experimental. No se modificaron las tablas operativas ni el backend Python, Flutter o MongoDB. No se eliminaron volúmenes ni se recrearon contenedores; no se generaron nuevos eventos ni se repitió la carga inicial. Se utilizaron consultas de lectura, se restableció N2 y se verificó la integridad posterior. No se incorporaron credenciales a los archivos técnicos.
+
+### Evidencias
+
+`docs/ingenieria/evidencias_ingenieria/issue_128/` contiene 38 capturas PNG originales renombradas según la convención del proyecto: 31 de pruebas esenciales actuales y siete de validaciones complementarias. Las capturas de una misma ejecución no constituyen pruebas independientes. P07 reutiliza las evidencias de `docs/ingenieria/evidencias_ingenieria/issue_66/` sin duplicarlas. No se incorpora indice.md. No existe una captura independiente de creación de rama, aunque se conserva la salida de terminal compartida.
+
+### Trazabilidad
+
+**Issue:** #128 — DAT-31.
+
+**Antecedentes:** Issues #38, #44, #51, #54, #66, #69, #72, #110, #113, #115 y #125; PR #49, #59, #77, #78, #111, #114, #117 y #127; DEC-016, DEC-018, DEC-019, DEC-020, DEC-021, DEC-030, DEC-032, DEC-033 y DEC-035.
+
+**Rama:** `feature/dat31-consultas-distribuidas`.
+
+**Implementación y pruebas:**
+
+- `database/postgresql/consultas_distribuidas_dat31/01_verificar_integridad.sql`
+- `database/postgresql/consultas_distribuidas_dat31/02_verificar_conciliacion.ps1`
+- `database/postgresql/consultas_distribuidas_dat31/03_verificar_disponibilidad.ps1`
+- `database/postgresql/consultas_distribuidas_dat31/README.md`
+
+**Documentación técnica:** `docs/ingenieria/consultas_distribuidas_dat31.md`.
+
+**Evidencias:** `docs/ingenieria/evidencias_ingenieria/issue_128/` — 38 capturas PNG.
+
+**Bitácora IA:** `docs/bitacora_ia.md`.
+
+**Commit de implementación:** `d2d439d`.
+
+**Pull Request:** #129.
