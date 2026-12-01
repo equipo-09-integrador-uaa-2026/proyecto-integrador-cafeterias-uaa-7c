@@ -30,6 +30,8 @@ class EventoSeguridad(StrEnum):
     PERFIL_CONSULTADO = "perfil_consultado"
     HISTORIAL_PEDIDOS_CONSULTADO = "historial_pedidos_consultado"
     DETALLE_PEDIDO_CONSULTADO = "detalle_pedido_consultado"
+    RESPONSABLE_ASIGNADO = "responsable_asignado"
+    RESPONSABLE_REVOCADO = "responsable_revocado"
 
 
 class ResultadoSeguridad(StrEnum):
@@ -55,6 +57,10 @@ class OperacionSeguridad(StrEnum):
     CONSULTAR_PERFIL = "consultar_perfil"
     CONSULTAR_HISTORIAL_PEDIDOS = "consultar_historial_pedidos"
     CONSULTAR_DETALLE_PEDIDO = "consultar_detalle_pedido"
+    BUSCAR_USUARIO_ADMIN = "buscar_usuario_admin"
+    LISTAR_RESPONSABLES = "listar_responsables"
+    ASIGNAR_RESPONSABLE = "asignar_responsable"
+    REVOCAR_RESPONSABLE = "revocar_responsable"
 
 
 def registrar_evento(
