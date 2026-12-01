@@ -12,6 +12,9 @@ import 'repositorios/catalogo_repositorio.dart';
 import 'repositorios/catalogo_repositorio_api.dart';
 import 'repositorios/catalogo_repositorio_prueba.dart';
 import 'tema/tema_app.dart';
+import 'repositorios/administracion_repositorio.dart';
+import 'repositorios/administracion_repositorio_api.dart';
+import 'repositorios/administracion_repositorio_prueba.dart';
 
 // Dirección de la API. Se indica al ejecutar con:
 // flutter run --dart-define=URL_API=http://127.0.0.1:8000
@@ -32,6 +35,13 @@ AutenticacionRepositorio crearRepositorioAutenticacion() {
   return AutenticacionRepositorioApi(urlBase: urlApi);
 }
 
+AdministracionRepositorio crearRepositorioAdministracion() {
+  if (urlApi.isEmpty) {
+    return const AdministracionRepositorioPrueba();
+  }
+  return AdministracionRepositorioApi(urlBase: urlApi);
+}
+
 void main() {
   runApp(const CafeteriasApp());
 }
@@ -47,6 +57,8 @@ class _CafeteriasAppState extends State<CafeteriasApp> {
   final Carrito _carrito = Carrito();
   final Sesion _sesion = Sesion(crearRepositorioAutenticacion());
   final CatalogoRepositorio _repositorio = crearRepositorio();
+  final AdministracionRepositorio _administracion =
+      crearRepositorioAdministracion();
 
   @override
   void dispose() {
@@ -65,7 +77,10 @@ class _CafeteriasAppState extends State<CafeteriasApp> {
           title: 'Cafeterías UAA',
           debugShowCheckedModeBanner: false,
           theme: TemaApp.claro,
-          home: PantallaInicio(repositorio: _repositorio),
+          home: PantallaInicio(
+            repositorio: _repositorio,
+            administracion: _administracion,
+          ),
         ),
       ),
     );
