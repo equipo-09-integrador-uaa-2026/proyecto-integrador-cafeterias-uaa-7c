@@ -3844,3 +3844,570 @@ No se duplicaron evidencias ni se incorporaron archivos de índices adicionales.
 **Commit documental:** 049c8f2.
 
 **Pull Request:** #117.
+
+## DEC-034 — Modelo documental MongoDB para eventos analíticos semiestructurados
+
+**Fecha:** 30/11/2026.
+
+**Responsable:** Vanessa Carolina Torres Rojas (@carii-tr).
+
+**Materia:** Ingeniería de Datos I.
+
+**Rúbrica:** DAT-28.
+
+**Entrega:** Tercera.
+
+**Issue:** #118.
+
+**Estado:** Implementada y validada localmente; PR #120 pendiente de integración.
+
+### Contexto
+
+El proyecto Cafeterías UAA utiliza PostgreSQL como motor principal para almacenar información operacional y relacional.
+
+MongoDB se utiliza como componente complementario para almacenar eventos analíticos semiestructurados y facilitar su procesamiento posterior.
+
+Mediante el Issue #67 y PR #70, el componente Python implementó un repositorio MongoDB, un contrato documental validado mediante Pydantic, procesamiento con pandas y generación de gráficas mediante Matplotlib.
+
+Mediante DAT-30, correspondiente al Issue #110 y PR #111, se comprobó la carga de 100 000 documentos sintéticos en MongoDB.
+
+La decisión DEC-030 documentó la carga, distribución y replicación de datos sintéticos.
+
+DAT-28 requiere definir colecciones y ejemplos sintéticos para la analítica vinculada a cafeterías y productos.
+
+Se identificó la necesidad de conservar la compatibilidad estructural con Python y representar referencias acordes con los identificadores utilizados por PostgreSQL.
+
+### Alternativas consideradas
+
+1. Utilizar exclusivamente la colección documental existente de Python.
+2. Modificar directamente el contrato documental de Python para incorporar cafeterías, UUID y campos adicionales.
+3. Crear una nueva instancia MongoDB independiente.
+4. Reutilizar la infraestructura existente y crear una base experimental con dos modelos documentales complementarios.
+5. Duplicar completamente el esquema relacional PostgreSQL en MongoDB.
+
+### Decisión
+
+Se seleccionó la reutilización de la infraestructura MongoDB existente mediante una base experimental independiente denominada cafeterias_dat28_lab.
+
+Se implementaron dos colecciones:
+
+- eventos_consulta.
+- eventos_interaccion.
+
+La colección eventos_consulta conserva los ocho campos obligatorios del contrato documental implementado por Python.
+
+La colección eventos_interaccion representa un modelo experimental complementario que incorpora referencias a cafeterías, establecimientos y productos mediante UUID representados como cadenas, campos opcionales y documentos anidados.
+
+Se decidió implementar validadores directamente en MongoDB mediante JSON Schema, además de índices únicos y compuestos.
+
+Se conservaron sin modificaciones las implementaciones existentes de Python y PostgreSQL.
+
+### Justificación
+
+La separación de responsabilidades entre PostgreSQL y MongoDB evita duplicar innecesariamente la información operacional del sistema.
+
+PostgreSQL conserva las entidades relacionales, restricciones transaccionales y relaciones entre registros.
+
+MongoDB permite representar eventos analíticos con estructuras documentales flexibles.
+
+La conservación del modelo documental existente de Python evita introducir cambios incompatibles con el esquema Pydantic y el repositorio PyMongo.
+
+La creación de un modelo complementario permite demostrar el almacenamiento de información semiestructurada sin modificar el contrato existente.
+
+La utilización de una base experimental independiente reduce el riesgo de interferir con otras actividades del proyecto.
+
+### Infraestructura reutilizada
+
+| Recurso | Identificación |
+|---|---|
+| Motor | MongoDB 8.0.38 |
+| Imagen Docker | mongo:8.0.38-noble |
+| Contenedor | cafeterias-analitica-mongodb-1 |
+| Volumen persistente | cafeterias-analitica_mongo_datos_analiticos |
+| Puerto local | 27018 |
+| Herramienta de administración | mongosh |
+| Base experimental | cafeterias_dat28_lab |
+| Primera colección | eventos_consulta |
+| Segunda colección | eventos_interaccion |
+
+No se creó una nueva instancia MongoDB.
+
+Se reutilizaron el contenedor y volumen persistente existentes.
+
+### Diagnóstico de infraestructura
+
+El contenedor analítico se encontró inicialmente detenido con estado Exited (255).
+
+No se determinó la causa exacta de la terminación.
+
+Se comprobó la conservación del volumen persistente montado en /data/db.
+
+Se verificó la existencia del archivo .env local y su exclusión mediante Git.
+
+Posteriormente se inició el contenedor existente.
+
+Se comprobó:
+
+- Conexión satisfactoria mediante mongosh.
+- Respuesta satisfactoria al comando ping.
+- Versión MongoDB 8.0.38.
+- Conservación de las bases experimentales anteriores.
+- Existencia de los usuarios de aplicación y lectura.
+- Conteo inicial de 100 000 documentos DAT-30.
+
+### Separación de bases de datos
+
+| Base de datos | Propósito |
+|---|---|
+| cafeterias_uaa_analitica | Analítica implementada por Python |
+| cafeterias_dat28_lab | Modelo documental experimental DAT-28 |
+| cafeterias_dat30_lab | Pruebas de carga de volumen significativo |
+| cafeterias_dat27_lab | Pruebas de protección de datos personales |
+| cafeterias_uaa_prueba_dat23 | Pruebas originales de respaldo |
+| cafeterias_uaa_recovery_dat23 | Pruebas de restauración |
+
+La implementación DAT-28 no utiliza las colecciones anteriores como destino de escritura.
+
+### Compatibilidad con el modelo PostgreSQL
+
+Se revisó el archivo database/postgresql/crear_bd.sql.
+
+| Entidad | Identificador PostgreSQL | Representación experimental MongoDB |
+|---|---|---|
+| Campus | SMALLINT | int |
+| Cafetería | UUID | String con formato UUID |
+| Establecimiento | UUID | String con formato UUID |
+| Producto | UUID | String con formato UUID |
+
+Los identificadores UUID empleados durante DAT-28 son ficticios.
+
+La comprobación de su formato no implica la existencia de registros correspondientes en PostgreSQL.
+
+No se implementaron claves foráneas entre los motores.
+
+### Compatibilidad con Python
+
+Se revisaron los siguientes archivos existentes:
+
+- backend/mongodb/compose.yaml
+- backend/mongodb/init/01-crear-usuario.js
+- backend/src/cafeterias_api/schemas/eventos.py
+- backend/src/cafeterias_api/repositories/mongodb.py
+- backend/src/cafeterias_api/etl/generador_sintetico.py
+- backend/src/cafeterias_api/etl/analitica_mongodb.py
+- docs/python/analitica_mongodb.md
+
+El contrato documental existente utiliza ocho campos obligatorios y restringe propiedades adicionales mediante Pydantic.
+
+Los identificadores de establecimientos y productos utilizados por el generador sintético Python son enteros.
+
+Se decidió conservar dicho contrato en eventos_consulta.
+
+Las extensiones documentales se incorporaron exclusivamente en eventos_interaccion.
+
+La compatibilidad acreditada es estructural.
+
+No se ejecutó una nueva prueba de integración mediante PyMongo sobre la base experimental DAT-28.
+
+### Modelo documental
+
+| Campo | eventos_consulta | eventos_interaccion |
+|---|---|---|
+| _id | ObjectId | ObjectId |
+| id_evento | int/long positivo | String con patrón DAT28-[0-9]+ |
+| fecha_hora_utc | date | date |
+| id_campus | int/long positivo | int, valores 1, 2 o 3 |
+| id_cafeteria | No admitido | UUID como string obligatorio |
+| id_establecimiento | int/long positivo | UUID como string obligatorio |
+| id_producto | int/long positivo obligatorio | UUID como string opcional |
+| tipo_evento | enum | enum |
+| duracion_ms | int/long no negativo | int/long no negativo |
+| resultado | ok/error | ok/error |
+| sintetico | No admitido | true obligatorio |
+| contexto | No admitido | Objeto opcional |
+
+La colección eventos_consulta contiene ocho campos de negocio obligatorios.
+
+La colección eventos_interaccion contiene nueve campos de negocio obligatorios.
+
+El identificador _id es generado por MongoDB.
+
+### Tipos de eventos
+
+Se conservaron los tres tipos establecidos en el contrato de Python:
+
+- consulta_menu.
+- consulta_producto.
+- consulta_disponibilidad.
+
+No se incorporaron nuevos tipos de eventos incompatibles con dicho contrato.
+
+### Documentos semiestructurados
+
+La colección eventos_interaccion admite el campo opcional contexto.
+
+Cuando este se encuentra presente, requiere el campo plataforma.
+
+Los valores permitidos son:
+
+- movil.
+- web.
+- escritorio.
+
+Dentro de contexto se admite el objeto opcional filtros.
+
+| Campo | Tipo BSON | Restricción |
+|---|---|---|
+| disponible | bool | Valor booleano |
+| precio_maximo | int/long/double/decimal | Mayor o igual a cero |
+
+La presencia de campos opcionales permite representar diferentes contextos de interacción sin exigir una estructura idéntica para todos los documentos.
+
+Los validadores restringen propiedades adicionales no autorizadas.
+
+### Validación documental
+
+Se implementaron validadores mediante JSON Schema directamente en MongoDB.
+
+| Indicador | eventos_consulta | eventos_interaccion |
+|---|---|---|
+| Validador | JSON Schema | JSON Schema |
+| validationLevel | strict | strict |
+| validationAction | error | error |
+| Restricción de campos adicionales | Sí | Sí |
+| Campos obligatorios | 8 | 9 |
+| Campos de negocio opcionales | No | Sí |
+
+Se establecieron restricciones relacionadas con:
+
+- Campos obligatorios.
+- Tipos BSON.
+- Identificadores positivos.
+- Duraciones no negativas.
+- Tipos de eventos permitidos.
+- Resultados permitidos.
+- Formato UUID.
+- Identificación de datos sintéticos.
+- Estructuras documentales anidadas.
+
+Los identificadores únicos se controlaron mediante índices únicos.
+
+### Índices
+
+| Índice | Claves | eventos_consulta | eventos_interaccion |
+|---|---|---|---|
+| _id_ | _id | Sí | Sí |
+| id_evento_unico | id_evento | Único | Único |
+| campus_tipo_evento | id_campus, tipo_evento | Sí | Sí |
+| cafeteria_establecimiento_producto | id_cafeteria, id_establecimiento, id_producto | No | Sí |
+
+Se obtuvieron siete índices en total.
+
+Dos corresponden a los índices automáticos _id_.
+
+Los índices adicionales se definieron para garantizar identificadores únicos y facilitar consultas por las dimensiones analíticas consideradas.
+
+No se ejecutaron pruebas explain ni mediciones comparativas de rendimiento.
+
+### Ejemplos sintéticos
+
+Se almacenaron doce documentos de prueba.
+
+| Colección | Documentos |
+|---|---:|
+| eventos_consulta | 6 |
+| eventos_interaccion | 6 |
+| Total | 12 |
+
+La colección eventos_interaccion incluye documentos con y sin referencias a productos y documentos con y sin contexto.
+
+Se representaron los tres campus del sistema mediante identificadores sintéticos de laboratorio.
+
+| Campus | Identificador de laboratorio | Eventos |
+|---|---:|---:|
+| Campus Central | 1 | 2 |
+| Posta Zootécnica | 2 | 2 |
+| Campus Sur | 3 | 2 |
+
+Los valores no representan estadísticas reales de las cafeterías universitarias.
+
+### Consultas analíticas
+
+Se ejecutaron agregaciones mediante MongoDB para obtener:
+
+- Total de documentos.
+- Eventos por campus.
+- Eventos por cafetería.
+- Eventos por establecimiento.
+- Eventos por producto.
+- Eventos por tipo.
+- Cantidad de resultados exitosos.
+- Duración promedio.
+- Tipos BSON almacenados.
+
+### Resultados por campus
+
+| Colección | Campus | Total | Éxitos | Duración promedio ms |
+|---|---:|---:|---:|---:|
+| eventos_consulta | 1 | 3 | 3 | 300 |
+| eventos_consulta | 2 | 3 | 2 | 400 |
+| eventos_interaccion | 1 | 2 | 2 | 150 |
+| eventos_interaccion | 2 | 2 | 2 | 350 |
+| eventos_interaccion | 3 | 2 | 1 | 550 |
+
+### Resultados por tipo de evento
+
+Los siguientes resultados se observaron en ambas colecciones.
+
+| Tipo de evento | Total | Éxitos | Duración promedio ms |
+|---|---:|---:|---:|
+| consulta_menu | 2 | 2 | 250 |
+| consulta_producto | 2 | 2 | 350 |
+| consulta_disponibilidad | 2 | 1 | 450 |
+
+Las duraciones corresponden a valores sintéticos almacenados en los documentos.
+
+No representan mediciones del rendimiento del motor MongoDB.
+
+### Resultados de flexibilidad documental
+
+La colección eventos_interaccion contiene:
+
+- Tres campus representados.
+- Tres cafeterías.
+- Tres establecimientos.
+- Dos eventos por cafetería.
+- Cuatro documentos con referencia a producto.
+- Dos documentos sin referencia a producto.
+- Cuatro documentos con contexto.
+- Dos documentos sin contexto.
+
+La presencia y ausencia de campos opcionales se comprobó mediante consultas y verificaciones de integridad.
+
+### Pruebas negativas
+
+Se comprobaron los siguientes rechazos:
+
+| Verificación | eventos_consulta | eventos_interaccion |
+|---|---|---|
+| Campo obligatorio ausente | Rechazado | Rechazado |
+| Tipo BSON incorrecto | Rechazado | Rechazado |
+| Tipo de evento no permitido | Rechazado | Rechazado |
+| Campo adicional no autorizado | Rechazado | Rechazado |
+| Identificador duplicado | Rechazado | Rechazado |
+| Formato UUID incorrecto | No aplica | Rechazado |
+
+Las pruebas de validación esperaban el código de error 121.
+
+Las pruebas de duplicidad esperaban el código de error 11000.
+
+Las pruebas negativas utilizaron identificadores ObjectId independientes.
+
+El verificador contempla retirar exclusivamente el documento inválido de prueba si una inserción que debía rechazarse fuera aceptada.
+
+No se realizaron eliminaciones de documentos válidos.
+
+### Verificación de integridad
+
+Se ejecutó el comando validate con la opción full sobre ambas colecciones.
+
+Se confirmó:
+
+- Seis documentos válidos por colección.
+- Validación completa satisfactoria.
+- Ausencia de documentos inválidos.
+- Rechazo de estructuras incompatibles.
+- Rechazo de identificadores duplicados.
+- Conservación de los documentos válidos.
+- Presencia y ausencia de campos opcionales.
+- Representación de los tres campus en eventos_interaccion.
+
+La conservación de los documentos válidos se comprobó mediante la comparación de sus representaciones EJSON antes y después de las pruebas negativas.
+
+### Conservación de DAT-30
+
+Se verificó el conteo de documentos de:
+
+cafeterias_dat30_lab.eventos_sinteticos
+
+| Momento | Documentos |
+|---|---:|
+| Antes de DAT-28 | 100000 |
+| Después de DAT-28 | 100000 |
+
+Se comprobó la conservación de la cantidad de documentos.
+
+No se calculó un hash completo del contenido de DAT-30.
+
+### Resultado automatizado
+
+| Grupo de verificaciones | Aprobadas |
+|---|---:|
+| eventos_consulta | 8 |
+| eventos_interaccion | 11 |
+| Conservación del conteo DAT-30 | 1 |
+| Total | 20 |
+
+- Verificaciones aprobadas: 20.
+- Verificaciones fallidas: 0.
+- Código de salida: 0.
+
+### Resumen de pruebas esenciales
+
+| ID | Prueba | Resultado |
+|---|---|---|
+| P01 | Diagnóstico MongoDB | Satisfactorio |
+| P02 | Compatibilidad documental | Satisfactorio dentro del alcance estructural |
+| P03 | Creación de colecciones | Satisfactorio |
+| P04 | Validación documental | Satisfactorio |
+| P05 | Ejemplos sintéticos | Satisfactorio |
+| P06 | Consultas analíticas | Satisfactorio |
+| P07 | Pruebas negativas e integridad | Satisfactorio |
+
+Se cubrieron siete grupos de pruebas dentro del alcance experimental documentado.
+
+### Incidencias de autenticación
+
+Durante el diagnóstico se obtuvieron errores de autenticación al introducir manualmente la contraseña administrativa.
+
+Se logró establecer la conexión utilizando las variables de entorno existentes del contenedor.
+
+No se publicaron sus valores.
+
+No se modificaron usuarios, contraseñas ni privilegios.
+
+No se reinicializó la instancia MongoDB.
+
+### Incidencias de ejecución
+
+Durante los primeros intentos de ejecución de los scripts JavaScript se obtuvieron los errores:
+
+- TypeError: assert.commandWorked is not a function.
+- TypeError: assert.eq is not a function.
+
+Los errores correspondieron a funciones de comprobación incompatibles con el entorno mongosh utilizado.
+
+Se sustituyeron mediante comparaciones y errores explícitos en la versión definitiva de los scripts.
+
+Se verificó la ausencia de referencias a assert en los archivos finales.
+
+Los cuatro scripts definitivos terminaron con código de salida 0.
+
+Las capturas 17 y 18 corresponden al error assert.commandWorked en distintos intentos.
+
+El error assert.eq se documentó mediante la salida de consola compartida durante el desarrollo.
+
+No se eliminaron las bases anteriores para solucionar las incidencias.
+
+### Seguridad y conservación
+
+- Se utilizó infraestructura local de laboratorio.
+- Los documentos contienen exclusivamente información sintética.
+- Se mantuvo el archivo .env excluido de Git.
+- No se publicaron contraseñas explícitas.
+- Se conservaron los usuarios y roles existentes.
+- No se modificó el backend Python.
+- No se modificó el esquema PostgreSQL.
+- Se reutilizó el volumen persistente existente.
+- No se eliminaron bases de datos anteriores.
+- Las escrituras de DAT-28 se limitaron a la base experimental.
+- Las pruebas negativas utilizaron documentos independientes.
+- Se comprobó la conservación de los documentos válidos.
+- Se comprobó el conteo de los documentos DAT-30.
+
+Las pruebas de creación y validación se ejecutaron utilizando la cuenta administrativa del laboratorio.
+
+No se concedieron nuevos privilegios sobre DAT-28 a las cuentas existentes de aplicación y lectura.
+
+### Consecuencias
+
+El proyecto dispone de un modelo documental experimental que conserva la estructura del contrato de Python y permite representar eventos semiestructurados relacionados con cafeterías y productos.
+
+La definición de campos opcionales y documentos anidados demuestra una capacidad complementaria respecto al modelo relacional.
+
+Los validadores documentales permiten rechazar estructuras incompatibles directamente en MongoDB.
+
+Los índices únicos permiten controlar la duplicidad de identificadores.
+
+Las consultas de agregación permiten obtener indicadores analíticos a partir de los documentos almacenados.
+
+La separación experimental evita interferir con las colecciones utilizadas por otras actividades.
+
+Una futura integración con datos reales deberá coordinar el contrato documental, la representación de identificadores y los permisos de acceso con el componente Python.
+
+### Limitaciones
+
+- Las pruebas corresponden a infraestructura local.
+- Los datos utilizados son sintéticos.
+- Los UUID representan identificadores ficticios.
+- No se comprobó la existencia de los UUID en PostgreSQL.
+- No existen claves foráneas nativas entre ambos motores.
+- No se exige una referencia a producto condicionada al tipo de evento.
+- La validación de fechas BSON no comprueba la zona horaria original de entrada.
+- No se acredita integración efectiva mediante PyMongo con el nuevo laboratorio.
+- No se acredita captura automática de eventos reales desde Flutter o FastAPI.
+- No se realizó una segunda ejecución de importación para verificar idempotencia.
+- No se ejecutó una prueba negativa específica sobre los filtros anidados.
+- No se calculó un hash completo de DAT-30.
+- No se volvió a consultar al final la base analítica original de Python.
+- No se realizaron mediciones de rendimiento.
+- No se comprobó mediante explain la utilización de índices.
+- No se acredita replicación MongoDB.
+- No se acredita un despliegue en producción.
+- No se acredita una revisión independiente de otra integrante.
+- No se determinó la causa exacta del estado Exited (255).
+
+### Organización de evidencias
+
+Se incorporaron 32 capturas PNG correspondientes al Issue #118.
+
+| Grupo | Evidencias |
+|---|---|
+| Diagnóstico inicial | 01–13 |
+| Preparación e incidencias | 14–19 |
+| Colecciones, validadores e índices | 20–24 |
+| Ejemplos sintéticos | 25–27 |
+| Consultas analíticas y tipos BSON | 28–31 |
+| Verificación automatizada final | 32 |
+
+Se conservaron las capturas originales mediante nombres descriptivos.
+
+No se incorporaron archivos de índices de evidencias adicionales.
+
+### Trazabilidad
+
+**Issue:** #118 — DAT-28.
+
+**Antecedentes:**
+
+- Issue #38 — Arquitectura distribuida.
+- Issue #67 — Integración MongoDB y analítica Python.
+- PR #70 — Implementación analítica Python.
+- Issue #79 — DAT-20.
+- Issue #82 — DAT-22.
+- Issue #92 — DAT-23.
+- Issue #97 — DAT-24.
+- Issue #106 — DAT-27.
+- Issue #110 — DAT-30.
+- PR #111 — Implementación DAT-30.
+- DEC-030 — Carga, distribución y replicación de datos sintéticos.
+
+**Rama:** feature/dat28-modelo-analitico-mongodb.
+
+**Implementación:**
+
+- database/mongodb/analitica_dat28/01_crear_colecciones.js
+- database/mongodb/analitica_dat28/02_insertar_ejemplos.js
+- database/mongodb/analitica_dat28/03_consultas_analiticas.js
+- database/mongodb/analitica_dat28/04_verificar_integridad.js
+- database/mongodb/analitica_dat28/README.md
+
+**Documentación técnica:** docs/ingenieria/modelo_documental_mongodb_dat28.md.
+
+**Evidencias:** docs/ingenieria/evidencias_ingenieria/issue_118/ — 32 capturas PNG.
+
+**Bitácora IA:** docs/bitacora_ia.md.
+
+**Commit de implementación:** 05b94e4.
+
+**Pull Request:** #120.
