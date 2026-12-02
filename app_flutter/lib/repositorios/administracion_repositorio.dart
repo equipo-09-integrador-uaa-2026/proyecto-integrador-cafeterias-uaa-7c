@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import '../modelos/categoria.dart';
 
 // Operaciones del responsable de un establecimiento.
@@ -36,5 +37,15 @@ abstract class AdministracionRepositorio {
     required String idProducto,
     int? precioCentavos,
     bool? disponible,
+  });
+
+  // Sube la imagen del producto y devuelve la ruta que guardó la API
+  // (por ejemplo, /media/productos/abc.webp).
+  Future<String> subirImagen({
+    required String token,
+    required String idEstablecimiento,
+    required String idProducto,
+    required Uint8List bytes,
+    required String nombreArchivo,
   });
 }
