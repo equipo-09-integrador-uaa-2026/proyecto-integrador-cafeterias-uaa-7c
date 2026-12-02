@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../dispositivo/selector_imagen.dart';
 import '../estado/proveedor_sesion.dart';
 import '../modelos/categoria.dart';
 import '../modelos/producto.dart';
@@ -16,12 +17,16 @@ class PantallaFormularioProducto extends StatefulWidget {
   // Si se recibe un producto, el formulario funciona en modo edición.
   final Producto? producto;
 
+  // Acceso a la galería y la cámara. En las pruebas se reemplaza.
+  final SelectorImagen selectorImagen;
+
   const PantallaFormularioProducto({
     super.key,
     required this.idEstablecimiento,
     required this.nombreEstablecimiento,
     this.administracion = const AdministracionRepositorioPrueba(),
     this.producto,
+    this.selectorImagen = const SelectorImagenDispositivo(),
   });
 
   @override
@@ -40,6 +45,8 @@ class _PantallaFormularioProductoState
   late Future<List<Categoria>> _categorias;
   bool _guardando = false;
   String? _error;
+  ImagenElegida? _imagen;
+  String? _errorImagen;
 
   bool get _editando => widget.producto != null;
 
@@ -169,6 +176,95 @@ class _PantallaFormularioProductoState
     }
   }
 
+  Future<void> _elegirImagen(OrigenImagen origen) async {
+    setState(() => _errorImagen = null);
+    try {
+      final imagen = await widget.selectorImagen.elegir(origen);
+      // Si el usuario canceló, no se cambia nada.
+      if (imagen == null || !mounted) return;
+
+      final error = validarImagen(imagen.nombre, imagen.bytes.length);
+      setState(() {
+        if (error != null) {
+          _errorImagen = error;
+        } else {
+          _imagen = imagen;
+        }
+      });
+    } on ErrorDatos catch (error) {
+      if (mounted) setState(() => _errorImagen = error.mensaje);
+    }
+  }
+
+  Widget _seccionImagen() {
+    final textos = Theme.of(context).textTheme;
+    final colores = Theme.of(context).colorScheme;
+    final imagen = _imagen;
+    final camaraDisponible = widget.selectorImagen.camaraDisponible;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Imagen del producto', style: textos.titleSmall),
+        const SizedBox(height: 8),
+        if (imagen != null) ...[
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: Image.memory(
+              imagen.bytes,
+              key: const Key('vista_previa_imagen'),
+              height: 160,
+              width: double.infinity,
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, pila) =>
+                  const Text('No se pudo mostrar la imagen.'),
+            ),
+          ),
+          TextButton.icon(
+            onPressed: () => setState(() => _imagen = null),
+            icon: const Icon(Icons.delete_outline),
+            label: const Text('Quitar imagen'),
+          ),
+        ],
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            OutlinedButton.icon(
+              onPressed: () => _elegirImagen(OrigenImagen.galeria),
+              icon: const Icon(Icons.photo_library_outlined),
+              label: const Text('Elegir de la galería'),
+            ),
+            if (camaraDisponible)
+              OutlinedButton.icon(
+                onPressed: () => _elegirImagen(OrigenImagen.camara),
+                icon: const Icon(Icons.photo_camera_outlined),
+                label: const Text('Tomar foto'),
+              ),
+          ],
+        ),
+        if (!camaraDisponible) ...[
+          const SizedBox(height: 4),
+          Text(
+            'La cámara solo está disponible en la app para celular. '
+            'Aquí puedes elegir un archivo de imagen.',
+            style: textos.bodySmall,
+          ),
+        ],
+        if (_errorImagen != null) ...[
+          const SizedBox(height: 4),
+          Text(_errorImagen!, style: TextStyle(color: colores.error)),
+        ],
+        const SizedBox(height: 4),
+        Text(
+          'Por ahora la imagen solo se muestra como vista previa; se guardará '
+          'en el servidor cuando la API lo permita.',
+          style: textos.bodySmall,
+        ),
+      ],
+    );
+  }
+
   Widget _campoCategoria() {
     return FutureBuilder<List<Categoria>>(
       future: _categorias,
@@ -227,76 +323,81 @@ class _PantallaFormularioProductoState
       body: Form(
         key: _formulario,
         autovalidateMode: AutovalidateMode.onUserInteraction,
-        child: ListView(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
-          children: [
-            Text(
-              'Establecimiento: ${widget.nombreEstablecimiento}',
-              style: textos.bodyMedium,
-            ),
-            if (_editando) ...[
-              const SizedBox(height: 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
               Text(
-                'Vuelve a elegir la categoría del producto antes de guardar.',
-                style: textos.bodySmall,
+                'Establecimiento: ${widget.nombreEstablecimiento}',
+                style: textos.bodyMedium,
               ),
-            ],
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _nombre,
-              decoration: const InputDecoration(
-                labelText: 'Nombre *',
-                border: OutlineInputBorder(),
-              ),
-              maxLength: largoMaximoNombre,
-              validator: validarNombre,
-            ),
-            const SizedBox(height: 8),
-            TextFormField(
-              controller: _descripcion,
-              decoration: const InputDecoration(
-                labelText: 'Descripción',
-                border: OutlineInputBorder(),
-              ),
-              maxLength: largoMaximoDescripcion,
-              maxLines: 3,
-              validator: validarDescripcion,
-            ),
-            const SizedBox(height: 8),
-            _campoCategoria(),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _precio,
-              decoration: const InputDecoration(
-                labelText: 'Precio *',
-                prefixText: '\$ ',
-                hintText: '35.50',
-                border: OutlineInputBorder(),
-              ),
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              validator: validarPrecio,
-            ),
-            const SizedBox(height: 8),
-            SwitchListTile(
-              title: const Text('Disponible'),
-              value: _disponible,
-              onChanged: (valor) => setState(() => _disponible = valor),
-            ),
-            const SizedBox(height: 8),
-            Text('* Campos obligatorios', style: textos.bodySmall),
-            if (_error != null) ...[
+              if (_editando) ...[
+                const SizedBox(height: 8),
+                Text(
+                  'Vuelve a elegir la categoría del producto antes de guardar.',
+                  style: textos.bodySmall,
+                ),
+              ],
               const SizedBox(height: 16),
-              Text(_error!, style: TextStyle(color: colores.error)),
+              TextFormField(
+                controller: _nombre,
+                decoration: const InputDecoration(
+                  labelText: 'Nombre *',
+                  border: OutlineInputBorder(),
+                ),
+                maxLength: largoMaximoNombre,
+                validator: validarNombre,
+              ),
+              const SizedBox(height: 8),
+              TextFormField(
+                controller: _descripcion,
+                decoration: const InputDecoration(
+                  labelText: 'Descripción',
+                  border: OutlineInputBorder(),
+                ),
+                maxLength: largoMaximoDescripcion,
+                maxLines: 3,
+                validator: validarDescripcion,
+              ),
+              const SizedBox(height: 8),
+              _campoCategoria(),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _precio,
+                decoration: const InputDecoration(
+                  labelText: 'Precio *',
+                  prefixText: '\$ ',
+                  hintText: '35.50',
+                  border: OutlineInputBorder(),
+                ),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                validator: validarPrecio,
+              ),
+              const SizedBox(height: 8),
+              SwitchListTile(
+                title: const Text('Disponible'),
+                value: _disponible,
+                onChanged: (valor) => setState(() => _disponible = valor),
+              ),
+              const SizedBox(height: 8),
+              _seccionImagen(),
+              const SizedBox(height: 8),
+              Text('* Campos obligatorios', style: textos.bodySmall),
+              if (_error != null) ...[
+                const SizedBox(height: 16),
+                Text(_error!, style: TextStyle(color: colores.error)),
+              ],
+              const SizedBox(height: 16),
+              FilledButton.icon(
+                onPressed: _guardando ? null : _guardar,
+                icon: const Icon(Icons.save),
+                label: Text(_guardando ? 'Guardando...' : 'Guardar producto'),
+              ),
             ],
-            const SizedBox(height: 16),
-            FilledButton.icon(
-              onPressed: _guardando ? null : _guardar,
-              icon: const Icon(Icons.save),
-              label: Text(_guardando ? 'Guardando...' : 'Guardar producto'),
-            ),
-          ],
+          ),
         ),
       ),
     );

@@ -158,7 +158,12 @@ Future<void> llenarDatosValidos(WidgetTester tester) async {
 
 Future<void> guardar(WidgetTester tester) async {
   final boton = find.text('Guardar producto');
-  await tester.ensureVisible(boton);
+  // Baja por el formulario hasta que el botón exista y se vea.
+  await tester.scrollUntilVisible(
+    boton,
+    200,
+    scrollable: find.byType(Scrollable).first,
+  );
   await tester.pumpAndSettle();
   await tester.tap(boton);
   await tester.pumpAndSettle();
