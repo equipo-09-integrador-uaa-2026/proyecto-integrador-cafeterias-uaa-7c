@@ -1492,7 +1492,7 @@ El uso de IA deberá registrarse en docs/bitacora_ia.md.
 
 **Actividad dependiente:** Issue #33 — SEG-10.
 
-**Pull Request complementario:** pendiente de creación.
+**Pull Request complementario:** #154.
 
 ## 22. Conclusión
 

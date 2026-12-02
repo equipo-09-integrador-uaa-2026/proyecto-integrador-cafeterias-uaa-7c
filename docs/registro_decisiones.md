@@ -6307,6 +6307,6 @@ El Issue #24 deberá permanecer abierto mientras no se acrediten los criterios p
 
 **Commit de documentación y evidencias:** `1dcbfea`.
 
-**Pull Request:** pendiente de creación.
+**Pull Request:** #154.
 
 **GitHub Actions:** pendiente de verificación.
