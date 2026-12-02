@@ -1,6 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- La app consume la API REST, así que necesita acceso a internet. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="app_flutter"
+        android:label="Cafeterías UAA"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

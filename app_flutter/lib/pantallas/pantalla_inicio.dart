@@ -5,6 +5,7 @@ import '../estado/sesion.dart';
 import '../modelos/campus.dart';
 import '../repositorios/catalogo_repositorio.dart';
 import '../widgets/carga_asincrona.dart';
+import '../widgets/contenido_centrado.dart';
 import '../widgets/tarjeta_opcion.dart';
 import 'pantalla_cafeterias.dart';
 import 'pantalla_foro.dart';
@@ -106,39 +107,41 @@ class PantallaInicio extends StatelessWidget {
                   ),
         ],
       ),
-      body: CargaAsincrona<List<Campus>>(
-        cargar: repositorio.obtenerCampus,
-        construir: (context, listaCampus) => ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            if (sesion != null && sesion.iniciada) ...[
+      body: ContenidoCentrado(
+        child: CargaAsincrona<List<Campus>>(
+          cargar: repositorio.obtenerCampus,
+          construir: (context, listaCampus) => ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              if (sesion != null && sesion.iniciada) ...[
+                Text(
+                  perfil != null
+                      ? 'Sesión iniciada como ${perfil.nombre}'
+                      : 'Sesión iniciada',
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+                const SizedBox(height: 8),
+              ],
               Text(
-                perfil != null
-                    ? 'Sesión iniciada como ${perfil.nombre}'
-                    : 'Sesión iniciada',
-                style: Theme.of(context).textTheme.bodyMedium,
+                'Elige un campus',
+                style: Theme.of(context).textTheme.titleLarge,
               ),
-              const SizedBox(height: 8),
-            ],
-            Text(
-              'Elige un campus',
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            const SizedBox(height: 12),
-            for (final campus in listaCampus)
-              TarjetaOpcion(
-                icono: Icons.location_city,
-                titulo: campus.nombre,
-                alTocar: () => Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => PantallaCafeterias(
-                      repositorio: repositorio,
-                      campus: campus,
+              const SizedBox(height: 12),
+              for (final campus in listaCampus)
+                TarjetaOpcion(
+                  icono: Icons.location_city,
+                  titulo: campus.nombre,
+                  alTocar: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => PantallaCafeterias(
+                        repositorio: repositorio,
+                        campus: campus,
+                      ),
                     ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );
