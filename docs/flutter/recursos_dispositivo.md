@@ -14,7 +14,7 @@ Se utiliza el paquete oficial `image_picker`. El acceso al recurso está separad
 | Plataforma | Galería | Cámara | Permisos | Estado |
 |---|---|---|---|---|
 | Web (Chrome) | Abre el selector de archivos del sistema, filtrado a imágenes | No se ofrece; se muestra un aviso | El navegador no solicita permisos para elegir un archivo | Probado |
-| Android | Abre el selector de fotos del sistema | Disponible mediante la app de cámara del sistema | El selector de fotos del sistema no requiere permiso de almacenamiento; si el sistema niega el acceso, se muestra un mensaje | Pendiente de probar (FL-20) |
+| Android | Abre el selector de fotos del sistema | Disponible mediante la app de cámara del sistema | El selector de fotos del sistema no requiere permiso de almacenamiento; si el sistema niega el acceso, se muestra un mensaje | Ejecución con la API probada en emulador (Issue #146); selector de imagen pendiente de prueba manual |
 | Windows | Abre la ventana de selección de archivos | No se ofrece; se muestra un aviso | No se solicitan permisos para elegir un archivo | Pendiente de probar (FL-21) |
 
 La disponibilidad de la cámara se decide en `SelectorImagenDispositivo.camaraDisponible`, usando `kIsWeb` y `defaultTargetPlatform`: solo se muestra en Android e iOS.
