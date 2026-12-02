@@ -5516,3 +5516,169 @@ La conservación operativa de los servicios no constituye una verificación exha
 **Evidencias:** `docs/seguridad/evidencias/issue_139/` — 27 capturas PNG originales renombradas.
 
 **Bitácora IA:** `docs/bitacora_ia.md`.
+
+## DEC-038 — Auditoría no destructiva de contenedores Docker y puertos expuestos
+
+- **Fecha:** 2026-12-01.
+- **Responsable(s):** Vanessa Carolina Torres Rojas (@carii-tr).
+- **Estado:** Propuesta técnica validada experimentalmente, pendiente de integración.
+- **Materia:** Seguridad en Sistemas de Cómputo I.
+- **Rúbrica:** SEG-30.
+- **Entrega original:** Segunda entrega (18/11/2026).
+
+### Contexto
+
+El proyecto Cafeterías UAA utiliza contenedores Docker para implementar los laboratorios de fragmentación, replicación, disponibilidad, recuperación y almacenamiento analítico desarrollados durante Ingeniería de Datos.
+
+Se requiere auditar la configuración de los contenedores y sus puertos expuestos, verificando la correspondencia entre los archivos Docker Compose y la infraestructura realmente activa.
+
+SEG-26, Issue #139, PR #141 y DEC-037 proporcionan antecedentes de descubrimiento autorizado de servicios, interfaces de escucha y exposición de puertos.
+
+La auditoría debe conservar las implementaciones anteriores y evitar modificaciones innecesarias sobre los contenedores, redes y volúmenes persistentes.
+
+### Alternativas consideradas
+
+1. **Revisión exclusivamente estática de Docker Compose:** permite identificar la configuración declarada, pero no garantiza que coincida con la configuración efectiva de los contenedores en ejecución.
+
+2. **Reconstrucción de los laboratorios y aplicación inmediata de controles adicionales:** permitiría evaluar nuevas configuraciones de seguridad, pero introduciría riesgos de indisponibilidad, incompatibilidad y afectación de los laboratorios existentes.
+
+3. **Auditoría no destructiva mediante revisión estática y dinámica:** permite contrastar la configuración versionada con el estado efectivo de los contenedores activos, identificar riesgos y documentar recomendaciones sin modificar la infraestructura.
+
+### Decisión tomada
+
+Realizar una auditoría no destructiva mediante Docker Compose, Docker Inspect, Docker Top y herramientas de PowerShell.
+
+La auditoría comprende:
+
+- Inventario inicial de contenedores y redes Docker.
+- Revisión estática de los seis archivos Compose versionados.
+- Validación mediante docker compose config --quiet.
+- Inspección selectiva de los seis contenedores activos.
+- Comparación de publicaciones declaradas y efectivas.
+- Verificación de interfaces de escucha.
+- Revisión de privilegios, capacidades y usuarios efectivos.
+- Inspección de montajes y volúmenes.
+- Revisión de políticas de reinicio y configuración de registros.
+- Conciliación del estado operativo inicial y final.
+
+Se reutilizan los resultados de SEG-26 como antecedentes, sin repetir los escaneos de Nmap ni duplicar sus evidencias.
+
+Los controles identificados como mejorables se documentan como recomendaciones y no se modifican durante SEG-30.
+
+### Justificación con datos del sistema
+
+| Indicador | Resultado observado |
+|---|---:|
+| Contenedores existentes | 16 |
+| Contenedores activos | 6 |
+| Contenedores detenidos | 10 |
+| Redes Docker identificadas | 8 |
+| Archivos Compose revisados | 6/6 |
+| Archivos Compose validados | 6/6 |
+| Contenedores activos inspeccionados | 6/6 |
+| Publicaciones restringidas a localhost | 5 |
+| Contenedores activos sin publicación al host | 1 |
+| Publicaciones Docker en todas las interfaces | 0 |
+| Discrepancias de publicación | 0 |
+| Contenedores privilegiados | 0 |
+| Procesos observados como root | 0 |
+| Montajes identificados | 8 |
+| Incidencias de consulta resueltas | 2/2 |
+| Contenedores conservados | 16/16 |
+| Redes conservadas | 8/8 |
+| Grupos de pruebas satisfactorios | 7/7 |
+
+La configuración declarada de los servicios activos coincidió con sus publicaciones efectivas.
+
+### Controles favorables identificados
+
+- Los cuatro nodos PostgreSQL de fragmentación publican sus puertos exclusivamente en localhost.
+- MongoDB publica su puerto exclusivamente en localhost.
+- La réplica DAT12-N1R no tiene publicación de puertos al host.
+- Ninguno de los seis contenedores activos utiliza el modo privilegiado.
+- No se observaron capacidades adicionales explícitas.
+- No se observó uso explícito de la red ni del espacio PID del host.
+- Los procesos PostgreSQL y MongoDB observados se ejecutaban con UID 999.
+- No se observaron destinos de montaje correspondientes al socket Docker.
+- El script de inicialización de MongoDB se encuentra montado en modo de solo lectura.
+
+### Riesgos y oportunidades de mejora
+
+| Hallazgo | Recomendación |
+|---|---|
+| PostgreSQL nativo escucha en todas las interfaces IPv4 e IPv6 | Revisar la necesidad de exposición y las reglas de firewall durante SEG-11 |
+| Sistemas de archivos raíz modificables | Evaluar configuraciones de solo lectura compatibles con los motores |
+| Sin capacidades eliminadas explícitamente | Revisar las capacidades predeterminadas y aplicar mínimo privilegio cuando sea compatible |
+| Sin opciones adicionales de seguridad explícitas | Evaluar mecanismos complementarios de protección |
+| Sin límites explícitos de rotación de registros | Evaluar max-size y max-file para prevenir crecimiento excesivo |
+| Cinco contenedores sin reinicio automático | Definir políticas de reinicio conforme a las necesidades de disponibilidad |
+| Redes Docker diferenciadas | Complementar con pruebas específicas de comunicación y ACL |
+
+Las recomendaciones deberán evaluarse por separado antes de modificar la infraestructura.
+
+La ausencia de configuraciones adicionales explícitas no implica automáticamente la ausencia de mecanismos de seguridad predeterminados de Docker.
+
+### Consecuencias y riesgos
+
+**Positivas:**
+
+- Se verifica la correspondencia entre configuración declarada y efectiva.
+- Se obtiene una clasificación reproducible de los puertos publicados.
+- Se identifican controles favorables y oportunidades de mejora.
+- Se conservan los laboratorios de Ingeniería de Datos.
+- Se evita duplicar infraestructura y evidencias.
+- Se establecen antecedentes para SEG-11, SEG-12, SEG-13, SEG-18 y SEG-25.
+
+**Limitaciones:**
+
+- La auditoría corresponde a una sola computadora de laboratorio.
+- La inspección dinámica se limita a los seis contenedores activos.
+- Los diez contenedores detenidos se incluyeron únicamente en el inventario.
+- La revisión estática de los archivos Compose fue selectiva.
+- No se realizó una auditoría de vulnerabilidades de las imágenes Docker.
+- No se acredita aislamiento absoluto entre redes.
+- No se comprobó accesibilidad desde dispositivos externos.
+- No se verificó experimentalmente la rotación de registros.
+- No se acredita una política completa de firewall, NAT o ACL.
+- No se acredita seguridad de producción.
+- No se realizó una validación independiente por otra integrante.
+
+### Seguridad y conservación
+
+Se utilizaron consultas de configuración e inventario de solo lectura sobre infraestructura propia y autorizada.
+
+No se iniciaron los laboratorios detenidos, no se interrumpieron los contenedores activos y no se eliminaron contenedores, redes ni volúmenes.
+
+No se modificaron los archivos Docker Compose, las variables de entorno ni las reglas de firewall, NAT o ACL.
+
+Las consultas fueron selectivas para evitar imprimir variables de entorno sensibles.
+
+La conciliación final confirmó la conservación del estado operativo, las publicaciones de puertos y los nombres e identificadores de las redes.
+
+La conservación operativa no constituye una verificación exhaustiva de integridad de los datos almacenados.
+
+### Trazabilidad
+
+**Issue:** #55 — SEG-30.
+
+**Pull Request:** #142.
+
+**Rama:** `feature/seg30-auditoria-contenedores`.
+
+**Antecedentes:** Issues #44, #51, #54, #66, #69, #72, #79, #99, #113, #118, #128 y #139.
+
+**Decisión relacionada:** DEC-037 — Descubrimiento autorizado de red y servicios mediante Nmap.
+
+**PR relacionado:** #141 — SEG-26.
+
+**Actividades relacionadas:** SEG-11, SEG-12, SEG-13, SEG-18, SEG-25 y SEG-26.
+
+**Documentación técnica:** `docs/seguridad/seg30_auditoria_contenedores.md`.
+
+**Evidencias nuevas:** `docs/seguridad/evidencias/issue_55/` — 25 capturas PNG originales renombradas.
+
+**Evidencias reutilizadas:** `docs/seguridad/evidencias/issue_139/`, sin duplicar archivos.
+
+**Bitácora IA:** `docs/bitacora_ia.md`.
+
+**Commit de implementación:** `d0429ea`.
