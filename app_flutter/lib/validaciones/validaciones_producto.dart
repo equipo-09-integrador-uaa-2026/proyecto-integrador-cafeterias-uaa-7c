@@ -47,3 +47,19 @@ String? validarPrecio(String? valor) {
 int convertirPrecioACentavos(String valor) {
   return (double.parse(valor.trim()) * 100).round();
 }
+
+const int tamanoMaximoImagen = 2 * 1024 * 1024; // 2 MB
+const List<String> extensionesImagen = ['jpg', 'jpeg', 'png', 'webp'];
+
+String? validarImagen(String nombreArchivo, int tamanoBytes) {
+  final partes = nombreArchivo.toLowerCase().split('.');
+  final extension = partes.length > 1 ? partes.last : '';
+
+  if (!extensionesImagen.contains(extension)) {
+    return 'Elige una imagen JPG, PNG o WebP.';
+  }
+  if (tamanoBytes > tamanoMaximoImagen) {
+    return 'La imagen no puede pesar más de 2 MB.';
+  }
+  return null;
+}
