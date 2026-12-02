@@ -16,6 +16,8 @@ dependencies = [
     "pwdlib[argon2]>=0.2,<1",
     "pymongo>=4.18,<5",
     "matplotlib>=3.10.6,<4",
+    "python-multipart>=0.0.20,<1",
+    "Pillow>=13.0.0,<14",
 ]
 
 [project.optional-dependencies]

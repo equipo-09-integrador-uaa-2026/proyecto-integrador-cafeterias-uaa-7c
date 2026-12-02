@@ -252,3 +252,58 @@ class RepositorioAdministracionPostgres:
             fila = cursor.fetchone()
 
         return fila is not None
+
+
+    def actualizar_imagen_producto(
+        self,
+        *,
+        id_establecimiento: UUID,
+        id_producto: UUID,
+        imagen_url: str,
+    ) -> bool:
+        """Actualizar solo la imagen de un producto editable."""
+
+        consulta = """
+            UPDATE producto AS p
+            SET imagen_url = %s
+            WHERE p.id_producto = %s
+              AND EXISTS (
+                  SELECT 1
+                  FROM menu AS m
+                  WHERE m.id_producto = p.id_producto
+                    AND m.id_establecimiento = %s
+              )
+              AND NOT EXISTS (
+                  SELECT 1
+                  FROM menu AS otro
+                  WHERE otro.id_producto = p.id_producto
+                    AND otro.id_establecimiento <> %s
+              )
+            RETURNING p.id_producto
+        """
+
+        with (
+            self._conectar() as conexion,
+            conexion.cursor() as cursor,
+        ):
+            # Se revalidan los permisos dentro
+            # de la misma transaccion de escritura.
+            self._verificar_permiso(
+                cursor,
+                id_establecimiento,
+            )
+
+            cursor.execute(
+                consulta,
+                (
+                    imagen_url,
+                    id_producto,
+                    id_establecimiento,
+                    id_establecimiento,
+                ),
+            )
+
+            fila = cursor.fetchone()
+
+        return fila is not None
+

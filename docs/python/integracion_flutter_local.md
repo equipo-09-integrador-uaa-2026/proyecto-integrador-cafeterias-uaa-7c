@@ -35,6 +35,8 @@ URL local de desarrollo: `http://127.0.0.1:8000` (cuando Flutter y FastAPI se ej
 | GET | `/api/v1/admin/establecimientos/{id_establecimiento}/administradores` | Listar responsables del establecimiento |
 | POST | `/api/v1/admin/establecimientos/{id_establecimiento}/administradores` | Asignar responsable (ADMIN_GENERAL) |
 | DELETE | `/api/v1/admin/establecimientos/{id_establecimiento}/administradores/{id_usuario}` | Revocar responsable (ADMIN_GENERAL) |
+| POST | `/api/v1/admin/establecimientos/{id_establecimiento}/productos/{id_producto}/imagen` | Subir imagen JPG, PNG o WebP con JWT |
+| GET | `/media/productos/{nombre}` | Obtener imagen pública en WebP |
 
 Existen además endpoints para administrar productos y menús bajo `/api/v1/admin`.
 
@@ -310,6 +312,44 @@ Se deben refrescar las listas tras asignar/revocar y volver a consultar `/api/v1
 ### Estado y límites
 
 FastAPI, PostgreSQL y Swagger se validaron localmente con cuentas sintéticas. **La pantalla Flutter de administración y su prueba extremo a extremo quedan pendientes de coordinación con la responsable móvil.** Nunca incluir usuarios SQL, `DATABASE_URL_RESPONSABLES`, claves JWT ni contraseñas en el cliente Flutter. Antes de producción se requieren HTTPS, gestión segura de secretos y protección contra abuso.
+
+## Subida de imágenes de productos desde Flutter
+
+**Backend Python:** Issue #138. **Flutter:** Issue #135 (FL-24/FL-25).
+**Documentación técnica:** [`imagenes_producto_postgresql.md`](imagenes_producto_postgresql.md).
+
+El gestor autenticado puede elegir una imagen y subirla mediante:
+
+`POST /api/v1/admin/establecimientos/{id_establecimiento}/productos/{id_producto}/imagen`
+
+- **Autorización:** `Authorization: Bearer <JWT>`; requiere permiso vigente para administrar el establecimiento.
+- **Formato de solicitud:** `multipart/form-data` con un archivo en el campo exacto **`imagen`**; no enviar JSON ni bytes base64.
+- **Formatos:** JPG/JPEG, PNG o WebP (el backend comprueba contenido y MIME).
+- **Tamaño:** hasta 2 MiB por archivo; dimensiones y animaciones también restringidas.
+- **Éxito:** HTTP 200, por ejemplo:
+
+```json
+{
+  "imagen_url": "/media/productos/<nombre-generado>.webp"
+}
+```
+
+La ruta es relativa **al origen de FastAPI**, no al origen web de Flutter. Si `apiBaseUrl = http://127.0.0.1:8000`, mostrar con `apiBaseUrl + imagen_url`. La descarga `GET /media/productos/{nombre}` es pública y devuelve `image/webp`. Se verificaron HTTP 200 y CORS con `Origin: http://localhost:8080` en la prueba local.
+
+| HTTP | Acción recomendada en Flutter |
+|---|---|
+| 200 | Guardar URL recibida y actualizar imagen visible |
+| 401 | Solicitar nueva sesión |
+| 403 | Mostrar que no tiene permiso |
+| 404 | Indicar producto inexistente/ajeno/compartido; refrescar catálogo |
+| 413 | Avisar límite de 2 MiB |
+| 415 | Indicar formato o contenido no permitido |
+| 422 | Corregir identificadores, archivo faltante, dimensiones o animación |
+| 503 | Mostrar indisponibilidad temporal y permitir reintento controlado |
+
+El campo `imagen_url` está en `producto`, no en `menu`. Un producto compartido entre establecimientos no puede cambiar su imagen mediante esta ruta. El PUT de edición general también acepta `imagen_url`, por lo que **si se envía después de subir la imagen, debe conservar la nueva ruta y no sobrescribirla con `null`**. Recomendación: primero guardar el formulario de datos, después subir la imagen.
+
+**Condiciones locales:** FastAPI con `DATABASE_URL_WRITE`, autenticación y JWT configurados; `CAFETERIAS_CORS_ORIGINS` contiene `http://localhost:8080` para Flutter web. La carpeta local de imágenes no se sincroniza automáticamente entre computadoras, y `127.0.0.1` en un teléfono apunta al teléfono, no a la PC. La prueba extremo a extremo desde Flutter queda pendiente de la responsable de móvil.
 
 ## Integración de pedidos con Flutter
 
