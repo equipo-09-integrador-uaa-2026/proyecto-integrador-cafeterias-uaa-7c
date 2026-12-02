@@ -20,6 +20,7 @@ from cafeterias_api.security.auditoria import (
 ALGORITMO = "HS256"
 EMISOR = "cafeterias-uaa-auth"
 AUDIENCIA = "cafeterias-uaa-api"
+DURACION_TOKEN_SEGUNDOS = 30 * 60
 
 esquema_bearer = HTTPBearer(auto_error=False)
 

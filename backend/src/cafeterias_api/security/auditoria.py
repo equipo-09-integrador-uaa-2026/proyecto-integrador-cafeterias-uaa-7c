@@ -33,6 +33,7 @@ class EventoSeguridad(StrEnum):
     RESPONSABLE_ASIGNADO = "responsable_asignado"
     RESPONSABLE_REVOCADO = "responsable_revocado"
     IMAGEN_PRODUCTO_ACTUALIZADA = "imagen_producto_actualizada"
+    LIMITE_LOGIN_EXCEDIDO = "limite_login_excedido"
 
 
 class ResultadoSeguridad(StrEnum):
