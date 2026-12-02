@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart';
 
 import '../modelos/categoria.dart';
 import 'administracion_repositorio.dart';
@@ -31,6 +33,10 @@ class AdministracionRepositorioApi implements AdministracionRepositorio {
         return 'El producto no existe o ya no se puede editar.';
       case 409:
         return 'Ya existe un producto con esos datos.';
+      case 413:
+        return 'La imagen pesa más de 2 MB.';
+      case 415:
+        return 'La imagen debe ser JPG, PNG o WebP.';
       case 422:
         return 'Algún dato no es válido. Revisa el formulario.';
       case 503:
@@ -156,5 +162,52 @@ class AdministracionRepositorioApi implements AdministracionRepositorio {
           'disponible': ?disponible,        }),
       ),
     );
+  }
+
+
+  MediaType _tipoDeImagen(String nombreArchivo) {
+    switch (nombreArchivo.toLowerCase().split('.').last) {
+      case 'png':
+        return MediaType('image', 'png');
+      case 'webp':
+        return MediaType('image', 'webp');
+      default:
+        return MediaType('image', 'jpeg');
+    }
+  }
+
+  @override
+  Future<String> subirImagen({
+    required String token,
+    required String idEstablecimiento,
+    required String idProducto,
+    required Uint8List bytes,
+    required String nombreArchivo,
+  }) async {
+    // multipart/form-data: así se envían archivos en una petición HTTP.
+    final peticion =
+        http.MultipartRequest(
+            'POST',
+            Uri.parse(
+              '$urlBase/api/v1/admin/establecimientos/$idEstablecimiento'
+              '/productos/$idProducto/imagen',
+            ),
+          )
+          ..headers['Authorization'] = 'Bearer $token'
+          ..files.add(
+            http.MultipartFile.fromBytes(
+              'imagen',
+              bytes,
+              filename: nombreArchivo,
+              contentType: _tipoDeImagen(nombreArchivo),
+            ),
+          );
+
+    final respuesta = await _enviar(
+      () async => http.Response.fromStream(await _cliente.send(peticion)),
+    );
+    final datos =
+        jsonDecode(utf8.decode(respuesta.bodyBytes)) as Map<String, dynamic>;
+    return datos['imagen_url'] as String;
   }
 }

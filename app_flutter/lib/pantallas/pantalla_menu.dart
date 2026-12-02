@@ -78,6 +78,7 @@ class PantallaMenu extends StatelessWidget {
                         precio: producto.precioPesos,
                         disponible: producto.disponible,
                         ingredientes: producto.ingredientes,
+                        imagenUrl: producto.imagenUrlCompleta,
                         alTocar: () => Navigator.of(context).push(
                           MaterialPageRoute(
                             builder: (_) => PantallaDetalleProducto(

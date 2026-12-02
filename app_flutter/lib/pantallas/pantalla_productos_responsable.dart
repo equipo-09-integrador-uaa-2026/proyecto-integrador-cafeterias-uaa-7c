@@ -127,6 +127,7 @@ class _PantallaProductosResponsableState
                     precio: producto.precioPesos,
                     disponible: producto.disponible,
                     ingredientes: producto.ingredientes,
+                    imagenUrl: producto.imagenUrlCompleta,
                   ),
                   SwitchListTile(
                     secondary: IconButton(

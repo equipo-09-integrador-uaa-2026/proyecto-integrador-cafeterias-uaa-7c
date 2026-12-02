@@ -1,6 +1,10 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:app_flutter/dispositivo/selector_imagen.dart';
 import 'package:app_flutter/estado/proveedor_sesion.dart';
 import 'package:app_flutter/estado/sesion.dart';
 import 'package:app_flutter/modelos/producto.dart';
@@ -37,6 +41,7 @@ class AdministracionQueRegistra extends AdministracionRepositorioPrueba {
   final List<String> llamadas = [];
   List<String>? ingredientesEnviados;
   int? precioEnviado;
+  String? productoDeLaImagen;
 
   @override
   Future<void> editarProducto({
@@ -65,6 +70,49 @@ class AdministracionQueRegistra extends AdministracionRepositorioPrueba {
     llamadas.add('menu');
     precioEnviado = precioCentavos;
   }
+
+  @override
+  Future<String> subirImagen({
+    required String token,
+    required String idEstablecimiento,
+    required String idProducto,
+    required Uint8List bytes,
+    required String nombreArchivo,
+  }) async {
+    llamadas.add('imagen');
+    productoDeLaImagen = idProducto;
+    return '/media/productos/nueva.webp';
+  }
+}
+
+// Simula que la API rechaza la imagen después de guardar el producto.
+class AdministracionImagenRechazada extends AdministracionRepositorioPrueba {
+  const AdministracionImagenRechazada();
+
+  @override
+  Future<String> subirImagen({
+    required String token,
+    required String idEstablecimiento,
+    required String idProducto,
+    required Uint8List bytes,
+    required String nombreArchivo,
+  }) async {
+    throw const ErrorDatos('La imagen debe ser JPG, PNG o WebP.');
+  }
+}
+
+// Simula que el usuario eligió una foto de la galería.
+class SelectorConFoto implements SelectorImagen {
+  const SelectorConFoto();
+
+  @override
+  bool get camaraDisponible => false;
+
+  @override
+  Future<ImagenElegida?> elegir(OrigenImagen origen) async => ImagenElegida(
+    bytes: Uint8List.fromList(utf8.encode('foto')),
+    nombre: 'molletes.png',
+  );
 }
 
 const productoExistente = Producto(
@@ -94,6 +142,7 @@ Widget crearApp(
   AdministracionRepositorio administracion =
       const AdministracionRepositorioPrueba(),
   Producto? producto,
+  SelectorImagen selectorImagen = const SelectorImagenDispositivo(),
 }) {
   return ProveedorSesion(
     sesion: sesion,
@@ -109,6 +158,7 @@ Widget crearApp(
                     nombreEstablecimiento: 'Antojitos',
                     administracion: administracion,
                     producto: producto,
+                    selectorImagen: selectorImagen,
                   ),
                 ),
               ),
@@ -126,10 +176,16 @@ Future<void> abrirFormulario(
   AdministracionRepositorio administracion =
       const AdministracionRepositorioPrueba(),
   Producto? producto,
+  SelectorImagen selectorImagen = const SelectorImagenDispositivo(),
 }) async {
   final sesion = await sesionGestor();
   await tester.pumpWidget(
-    crearApp(sesion, administracion: administracion, producto: producto),
+    crearApp(
+      sesion,
+      administracion: administracion,
+      producto: producto,
+      selectorImagen: selectorImagen,
+    ),
   );
   await tester.tap(find.text('Abrir formulario'));
   await tester.pumpAndSettle();
@@ -247,7 +303,7 @@ void main() {
       find.widgetWithText(TextFormField, 'Precio *'),
     );
     expect(campoPrecio.controller!.text, '35.50');
-    
+
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Precio *'),
       '40',
@@ -259,6 +315,54 @@ void main() {
     expect(administracion.ingredientesEnviados, ['Pan bolillo']);
     expect(administracion.precioEnviado, 4000);
     expect(find.text('Producto actualizado.'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('Al crear con imagen, la sube al producto recién creado', (
+    tester,
+  ) async {
+    final administracion = AdministracionQueRegistra();
+    await abrirFormulario(
+      tester,
+      administracion: administracion,
+      selectorImagen: const SelectorConFoto(),
+    );
+
+    await llenarDatosValidos(tester);
+    final elegir = find.text('Elegir de la galería');
+    await tester.ensureVisible(elegir);
+    await tester.tap(elegir);
+    await tester.pumpAndSettle();
+    await guardar(tester);
+
+    expect(administracion.llamadas, ['imagen']);
+    expect(administracion.productoDeLaImagen, 'producto-prueba-nuevo');
+    expect(find.text('Producto guardado.'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('Si la imagen falla, el producto queda guardado y se avisa', (
+    tester,
+  ) async {
+    await abrirFormulario(
+      tester,
+      administracion: const AdministracionImagenRechazada(),
+      selectorImagen: const SelectorConFoto(),
+    );
+
+    await llenarDatosValidos(tester);
+    final elegir = find.text('Elegir de la galería');
+    await tester.ensureVisible(elegir);
+    await tester.tap(elegir);
+    await tester.pumpAndSettle();
+    await guardar(tester);
+
+    expect(find.textContaining('No se pudo subir la imagen'), findsOneWidget);
+    expect(find.text('Abrir formulario'), findsOneWidget);
 
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();

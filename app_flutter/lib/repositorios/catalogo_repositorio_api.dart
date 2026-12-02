@@ -119,7 +119,12 @@ class CatalogoRepositorioApi implements CatalogoRepositorio {
       'id_establecimiento': idEstablecimiento,
     });
     return lista
-        .map((elemento) => Producto.desdeJson(elemento as Map<String, dynamic>))
-        .toList();
+      .map(
+        (elemento) => Producto.desdeJson(
+          elemento as Map<String, dynamic>,
+          urlBase: urlBase,
+        ),
+      )
+      .toList();
   }
 }

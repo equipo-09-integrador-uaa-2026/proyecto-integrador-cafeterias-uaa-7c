@@ -1,5 +1,6 @@
 import '../modelos/categoria.dart';
 import 'administracion_repositorio.dart';
+import 'dart:typed_data';
 
 // Se usa cuando la app corre sin API. Acepta las operaciones sin guardar nada.
 class AdministracionRepositorioPrueba implements AdministracionRepositorio {
@@ -46,4 +47,13 @@ class AdministracionRepositorioPrueba implements AdministracionRepositorio {
     int? precioCentavos,
     bool? disponible,
   }) async {}
+
+  @override
+  Future<String> subirImagen({
+    required String token,
+    required String idEstablecimiento,
+    required String idProducto,
+    required Uint8List bytes,
+    required String nombreArchivo,
+  }) async => '/media/productos/prueba.webp';
 }
