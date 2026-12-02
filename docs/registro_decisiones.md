@@ -5918,3 +5918,136 @@ El Issue #20 deberá permanecer abierto hasta satisfacer dichos criterios.
 **Bitácora IA:** `docs/bitacora_ia.md`.
 
 **Commit de documentación y evidencias:** `6333a13`.
+
+## DEC-040 — Fortalecimiento de autenticación y limitación temporal de intentos
+
+**Fecha:** 02/12/2026.
+
+**Responsable:** Valeria Bernal Salcedo.
+
+**Área:** Seguridad en Sistemas de Cómputo y Programación en Python.
+
+**Estado:** Implementado y validado localmente; pendiente de integración.
+
+### Contexto
+
+El sistema Cafeterías UAA ya dispone de autenticación mediante Argon2id, tokens JWT firmados y consulta de perfiles asociados a PostgreSQL.
+
+SEG-14 requiere proteger las sesiones de usuarios y administradores mediante un mecanismo seguro, presentando pruebas de inicio de sesión.
+
+Durante la revisión se identificaron oportunidades de fortalecimiento relacionadas con la representación de contraseñas, la configuración duplicada de la duración del JWT y la ausencia de un límite temporal de intentos de autenticación.
+
+También se identificó la necesidad de complementar las pruebas existentes y acreditar la autenticación de los diferentes tipos de usuario.
+
+### Alternativas consideradas
+
+1. Conservar exclusivamente la implementación existente y documentar las pruebas disponibles.
+2. Incorporar bloqueo permanente o temporal por cuenta de usuario.
+3. Implementar un limitador temporal por cliente en memoria del proceso FastAPI.
+4. Incorporar un servicio externo de almacenamiento compartido para limitar intentos de forma distribuida.
+5. Rediseñar el ciclo de vida de sesiones mediante refresh tokens y mecanismos de revocación anticipada.
+
+### Decisión adoptada
+
+Se seleccionó la tercera alternativa como fortalecimiento inicial, conservando la arquitectura de autenticación existente.
+
+Se mantiene Argon2id para la protección de contraseñas y HS256 para la firma de JWT.
+
+Se centraliza la duración del token en 1 800 segundos y se incorpora `repr=False` al campo de contraseña del modelo de inicio de sesión.
+
+Se establece la siguiente política de limitación:
+
+- Cinco intentos permitidos por cliente.
+- Ventana móvil de 60 segundos.
+- Identificación mediante la dirección observada por el servidor.
+- Capacidad máxima de 10 000 clientes.
+- Almacenamiento temporal en memoria.
+- Protección concurrente mediante Lock.
+- Respuesta HTTP 429 con Retry-After.
+- Registro estructurado del evento limite_login_excedido.
+
+La limitación contabiliza solicitudes correctas e incorrectas y no prolonga el bloqueo debido a solicitudes rechazadas.
+
+No se incorporan nuevas dependencias externas, refresh tokens ni mecanismos de revocación anticipada.
+
+### Justificación
+
+La alternativa seleccionada permite fortalecer el prototipo sin modificar PostgreSQL ni rediseñar el contrato de autenticación utilizado por Flutter.
+
+El uso de un limitador por cliente evita introducir un bloqueo permanente por cuenta que pueda ser provocado por terceros.
+
+La ventana móvil, el reloj monotónico y el control concurrente permiten gestionar intentos temporales dentro de un único proceso.
+
+El límite de clientes controla el crecimiento del almacenamiento.
+
+Los valores seleccionados constituyen una política inicial del prototipo y deberán revisarse antes del despliegue definitivo.
+
+### Validación realizada
+
+Se implementaron 27 pruebas complementarias de autenticación y 18 pruebas del limitador.
+
+Los resultados finales fueron:
+
+- 45 pruebas nuevas aprobadas.
+- 81 pruebas en la suite específica combinada.
+- 504 pruebas totales del backend aprobadas.
+- Cobertura específica de 192 de 192 instrucciones, equivalente al 100 %.
+- Cobertura general del backend del 93.89 %.
+- Ruff aprobado.
+- Bandit con 5 963 líneas analizadas, cero hallazgos altos, cero medios y cuatro bajos preexistentes.
+- pip-audit sin vulnerabilidades conocidas en las dependencias auditables.
+
+Las pruebas reales se realizaron mediante Uvicorn, Swagger, PowerShell y PostgreSQL local.
+
+Se observaron tres inicios de sesión satisfactorios correspondientes a identidades distintas, tres consultas de perfil satisfactorias, rechazos HTTP 401 y una respuesta HTTP 429 después de cinco intentos fallidos consecutivos.
+
+Se recuperó el acceso mediante HTTP 200 aproximadamente 68.67 segundos después de la denegación, sin reiniciar Uvicorn.
+
+### Consecuencias positivas
+
+- Se fortalece la protección de los mecanismos de autenticación existentes.
+- Se conserva el formato de solicitudes y respuestas exitosas de Flutter.
+- Se evita duplicar la configuración de duración de JWT.
+- Se limita la ejecución repetida de verificaciones de credenciales.
+- Se amplía la cobertura de pruebas de seguridad.
+- Se obtiene evidencia directa de inicio de sesión para SEG-14.
+- Se integra el control de intentos con las bitácoras de SEG-17.
+- Se prepara una base para la validación posterior de SEG-15.
+
+### Limitaciones y riesgos residuales
+
+- El estado del limitador se pierde cuando se reinicia el proceso FastAPI.
+- El estado no se comparte entre diferentes procesos, workers o nodos.
+- Los usuarios detrás de una misma dirección IP pueden compartir el límite.
+- La configuración de proxies inversos y encabezados de reenvío debe validarse durante el despliegue.
+- No constituye una protección distribuida contra ataques de denegación de servicio.
+- La capacidad máxima de clientes puede provocar rechazos temporales de clientes nuevos.
+- No existe revocación anticipada de JWT.
+- La eliminación del token en el cliente no invalida una copia del JWT que permanezca vigente.
+- El registro público conserva HTTP 409 para correos existentes, permitiendo inferir la existencia de cuentas.
+- La uniformidad de las respuestas de login no elimina necesariamente las diferencias temporales de procesamiento.
+- El nuevo código HTTP 429 requiere coordinación con Flutter.
+- No se comprobó el comportamiento extremo a extremo desde Flutter ni mediante múltiples nodos.
+- Los controles adicionales de producción deberán evaluarse en conjunto con Ingeniería de Datos y Seguridad.
+
+### Trazabilidad
+
+**Rúbrica:** SEG-14.
+
+**Issue:** #145.
+
+**Rama:** `feature/seg14-autenticacion-segura`.
+
+**Antecedentes:** Issue #108, PR #112, Issue #116, Issue #124 y PR #126.
+
+**Documentación técnica:** `docs/seguridad/seg14_autenticacion.md`.
+
+**Evidencias:** `docs/seguridad/evidencias/issue_145/`.
+
+**Bitácora IA:** `docs/bitacora_ia.md`.
+
+**Commit:** pendiente de registrar.
+
+**Pull Request:** pendiente de creación.
+
+**GitHub Actions:** pendiente de ejecución sobre el nuevo PR.
