@@ -27,6 +27,9 @@ from cafeterias_api.security.auditoria import (
     registrar_evento,
     registrar_operacion_fallida,
 )
+from cafeterias_api.security.limite_autenticacion import (
+    verificar_limite_login,
+)
 from cafeterias_api.security.tokens import (
     error_autenticacion,
     obtener_usuario_autenticado,
@@ -70,10 +73,14 @@ RegistroDep = Annotated[
 @router.post(
     "/login",
     response_model=TokenRespuesta,
+    dependencies=[Depends(verificar_limite_login)],
     responses={
         401: {
             "description": "Credenciales incorrectas"
-        }
+        },
+        429: {
+            "description": "Limite de intentos excedido"
+        },
     },
 )
 def iniciar_sesion(

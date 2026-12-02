@@ -18,6 +18,7 @@ from cafeterias_api.security.auditoria import (
 from cafeterias_api.security.tokens import (
     ALGORITMO,
     AUDIENCIA,
+    DURACION_TOKEN_SEGUNDOS,
     EMISOR,
     obtener_clave_jwt,
 )
@@ -114,7 +115,9 @@ class ServicioAutenticacion:
             "iss": EMISOR,
             "aud": AUDIENCIA,
             "iat": ahora,
-            "exp": ahora + timedelta(minutes=30),
+            "exp": ahora + timedelta(
+                seconds=DURACION_TOKEN_SEGUNDOS
+            ),
         }
 
         token = jwt.encode(
