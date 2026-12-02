@@ -43,6 +43,10 @@ En el celular, la imagen se reduce a un ancho máximo de 1600 píxeles y calidad
 
 La prueba manual en Chrome se documenta en `evidencias_flutter/issue_135/`.
 
-## Limitación actual
+## Envío al servidor
 
-La API no tiene todavía una ruta para subir imágenes: el campo `imagen_url` solo guarda un enlace de texto. La imagen elegida se muestra como **vista previa local** y no se envía al servidor. Se solicitó al backend una ruta `POST` para subir la imagen con los mismos límites de tipo y tamaño; cuando exista, solo habrá que conectarla en el formulario.
+Desde el Issue #148, la imagen elegida se envía a la API con `POST /api/v1/admin/establecimientos/{id_establecimiento}/productos/{id_producto}/imagen` (backend: Issue #138), como `multipart/form-data` en el campo `imagen` y con su tipo de contenido. La imagen se sube **después** de guardar los datos del producto, para que la edición no sobrescriba `imagen_url`. Si la subida falla, el producto queda guardado y se avisa al usuario, sin repetir el alta.
+
+La API devuelve una ruta relativa (`/media/productos/...`). La app conserva esa ruta para las ediciones y usa la dirección completa (API + ruta) solo para mostrar la imagen en el formulario y en las tarjetas de producto.
+
+Los productos compartidos entre establecimientos no pueden cambiar su imagen con esta ruta (HTTP 404).
