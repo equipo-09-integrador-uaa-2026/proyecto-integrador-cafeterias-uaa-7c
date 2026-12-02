@@ -5397,3 +5397,122 @@ Se utilizaron exclusivamente datos sintéticos e infraestructura experimental. N
 **Commit de implementación:** `d2d439d`.
 
 **Pull Request:** #129.
+
+## DEC-037 — Descubrimiento autorizado de red y servicios mediante Nmap
+
+- **Fecha:** 2026-12-01.
+- **Responsable(s):** Vanessa Carolina Torres Rojas (@carii-tr).
+- **Estado:** Propuesta técnica validada experimentalmente, pendiente de integración.
+- **Materia:** Seguridad en Sistemas de Cómputo I.
+- **Rúbrica:** SEG-26.
+- **Entrega:** Final (04/12/2026).
+
+### Contexto
+
+El proyecto Cafeterías UAA utiliza servicios PostgreSQL y MongoDB desplegados en infraestructura local Docker, además de una instancia PostgreSQL nativa en Windows.
+
+Se requiere identificar los puertos y servicios activos, comprobar su exposición y contrastar los resultados con la configuración existente, sin afectar las implementaciones previas de Ingeniería de Datos ni intervenir infraestructura ajena.
+
+### Alternativas consideradas
+
+1. **Inventario exclusivamente mediante Docker y herramientas del sistema operativo:** permite identificar configuraciones y procesos, pero no comprueba directamente la respuesta de los servicios mediante conexiones TCP.
+
+2. **Descubrimiento exhaustivo de la red:** proporciona una cobertura mayor, pero excede el alcance autorizado y puede incluir dispositivos o servicios ajenos al proyecto.
+
+3. **Descubrimiento dirigido mediante Nmap y herramientas complementarias:** permite verificar los puertos específicos del proyecto, identificar los servicios activos y contrastar los resultados con Docker y Windows.
+
+### Decisión tomada
+
+Utilizar Nmap 7.993 desde Windows para realizar un descubrimiento dirigido exclusivamente sobre localhost y la dirección IPv4 de la interfaz Wi-Fi del propio equipo.
+
+Complementar los resultados mediante:
+
+- Inventario de contenedores y redes Docker.
+- Identificación de procesos y puertos en escucha.
+- Consulta de la política efectiva del firewall.
+- Inspección de puertos publicados.
+- Verificación de conectividad interna PostgreSQL mediante pg_isready.
+- Conciliación del estado inicial y final de los contenedores.
+
+Se reutiliza la infraestructura existente sin reconstruir laboratorios, modificar reglas de seguridad ni eliminar recursos.
+
+### Justificación con datos del sistema
+
+| Indicador | Resultado observado |
+|---|---|
+| Contenedores existentes | 16 |
+| Contenedores activos | 6 |
+| Contenedores detenidos | 10 |
+| Redes Docker identificadas | 8 |
+| Puertos locales evaluados | 10 |
+| Puertos abiertos mediante localhost | 6 |
+| Puertos cerrados mediante localhost | 4 |
+| Estados de puertos coincidentes | 10/10 |
+| Servicios identificados por tipo | 6/6 |
+| Puertos Docker abiertos mediante localhost y cerrados mediante IP Wi-Fi propia | 5/5 |
+| Comprobaciones de conectividad interna PostgreSQL | 4/4 |
+| Contenedores activos con estado y publicación conservados | 6/6 |
+| Grupos de pruebas satisfactorios | 5/5 |
+
+### Hallazgos relevantes
+
+PostgreSQL nativo escucha en todas las interfaces IPv4 e IPv6 y respondió mediante localhost y la dirección Wi-Fi del propio equipo.
+
+Los cinco puertos publicados por Docker se encuentran vinculados a localhost y respondieron únicamente mediante dicha dirección entre las interfaces evaluadas.
+
+La réplica DAT12-N1R no tiene puertos publicados en Windows, pero acepta conexiones desde N0 mediante la red privada Docker.
+
+Los tres perfiles del firewall de Windows están habilitados, con bloqueo predeterminado de conexiones entrantes y permiso predeterminado de conexiones salientes.
+
+Estos resultados proporcionan una referencia para las actividades posteriores de firewall, NAT, ACL, captura de tráfico y auditoría de contenedores.
+
+### Consecuencias y riesgos
+
+**Positivas:**
+
+- Se obtiene un inventario contrastado de puertos y servicios activos.
+- Se distinguen los servicios nativos de los publicados mediante Docker.
+- Se evita duplicar la infraestructura experimental.
+- Se conserva el estado operativo de los contenedores.
+- Se generan procedimientos reproducibles para futuras verificaciones.
+- Se establecen antecedentes para SEG-11, SEG-12, SEG-13, SEG-18, SEG-25 y SEG-30.
+
+**Riesgos y limitaciones:**
+
+- PostgreSQL nativo presenta una interfaz de escucha más amplia que los servicios publicados mediante Docker.
+- Se requiere revisar la necesidad de dicha exposición durante SEG-11.
+- Las pruebas desde el mismo equipo no demuestran accesibilidad desde dispositivos externos.
+- No se acredita aislamiento completo entre nodos.
+- No se realizó un escaneo exhaustivo de todos los puertos.
+- No se ejecutó Nmap dentro de Docker.
+- No se determinaron las versiones exactas de todos los motores mediante Nmap.
+- No se acredita una política completa de firewall, NAT o ACL.
+- Los resultados corresponden a infraestructura experimental y no a producción.
+
+### Seguridad y conservación
+
+Se realizaron pruebas exclusivamente sobre infraestructura propia y autorizada.
+
+No se escanearon equipos ajenos, redes universitarias, públicas o VPN. No se realizaron pruebas de explotación ni modificaciones de reglas del firewall.
+
+No se eliminaron contenedores, redes, bases de datos o volúmenes persistentes.
+
+La conservación operativa de los servicios no constituye una verificación exhaustiva de integridad de los datos almacenados.
+
+### Trazabilidad
+
+**Issue:** #139 — SEG-26.
+
+**Pull Request:** #141.
+
+**Rama:** `feature/seg26-descubrimiento-red`.
+
+**Actividades relacionadas:** SEG-11, SEG-12, SEG-13, SEG-18, SEG-25 y SEG-30.
+
+**Antecedentes:** Issues #38, #44, #51, #55, #72, #79, #99, #113 y #128.
+
+**Documentación técnica:** `docs/seguridad/seg26_descubrimiento_red.md`.
+
+**Evidencias:** `docs/seguridad/evidencias/issue_139/` — 27 capturas PNG originales renombradas.
+
+**Bitácora IA:** `docs/bitacora_ia.md`.
