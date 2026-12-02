@@ -5195,7 +5195,7 @@ No se incorporaron archivos indice.md.
 
 **Pull Request:** #127.
 
-## DEC-036 — Validación consolidada de consultas distribuidas PostgreSQL
+## DEC-037 — Validación consolidada de consultas distribuidas PostgreSQL
 
 **Fecha:** 01/12/2026.
 
@@ -5398,7 +5398,7 @@ Se utilizaron exclusivamente datos sintéticos e infraestructura experimental. N
 
 **Pull Request:** #129.
 
-## DEC-037 — Descubrimiento autorizado de red y servicios mediante Nmap
+## DEC-038 — Descubrimiento autorizado de red y servicios mediante Nmap
 
 - **Fecha:** 2026-12-01.
 - **Responsable(s):** Vanessa Carolina Torres Rojas (@carii-tr).
@@ -5517,7 +5517,7 @@ La conservación operativa de los servicios no constituye una verificación exha
 
 **Bitácora IA:** `docs/bitacora_ia.md`.
 
-## DEC-038 — Auditoría no destructiva de contenedores Docker y puertos expuestos
+## DEC-039 — Auditoría no destructiva de contenedores Docker y puertos expuestos
 
 - **Fecha:** 2026-12-01.
 - **Responsable(s):** Vanessa Carolina Torres Rojas (@carii-tr).
@@ -5683,7 +5683,7 @@ La conservación operativa no constituye una verificación exhaustiva de integri
 
 **Commit de implementación:** `d0429ea`.
 
-## DEC-039 — Validación complementaria de HTTPS/TLS y preparación de la integración segura con Flutter
+## DEC-040 — Validación complementaria de HTTPS/TLS y preparación de la integración segura con Flutter
 
 - **Fecha:** 2026-12-01.
 - **Responsable de la implementación original:** Valeria Bernal Salcedo.
@@ -5919,7 +5919,7 @@ El Issue #20 deberá permanecer abierto hasta satisfacer dichos criterios.
 
 **Commit de documentación y evidencias:** `6333a13`.
 
-## DEC-040 — Fortalecimiento de autenticación y limitación temporal de intentos
+## DEC-041 — Fortalecimiento de autenticación y limitación temporal de intentos
 
 **Fecha:** 02/12/2026.
 
@@ -6051,3 +6051,399 @@ Se recuperó el acceso mediante HTTP 200 aproximadamente 68.67 segundos después
 **Pull Request:** pendiente de creación.
 
 **GitHub Actions:** pendiente de ejecución sobre el nuevo PR.
+
+## DEC-042 — Validación de autorización por rol y aislamiento de establecimientos
+
+**Fecha:** 02/12/2026.
+
+**Responsable:** Valeria Bernal Salcedo.
+
+**Área:** Seguridad en Sistemas de Cómputo y Programación en Python.
+
+**Estado:** Validado localmente; pendiente de integración.
+
+### Contexto
+
+SEG-15 requiere asegurar que cada negocio edite únicamente sus propios productos y menús, presentando pruebas de autorización cruzada.
+
+El backend ya dispone de autenticación JWT, consultas de roles y asignaciones, comprobaciones preliminares en los servicios de negocio y revalidación transaccional en los repositorios PostgreSQL.
+
+También existe una política de protección de productos compartidos y gestión centralizada de responsables.
+
+### Alternativas consideradas
+
+1. Rediseñar los servicios y mecanismos de autorización existentes.
+2. Incorporar una nueva capa de autorización directamente mediante políticas de seguridad por filas de PostgreSQL.
+3. Reutilizar los controles existentes, ampliar las pruebas de seguridad y realizar modificaciones únicamente si se identifican fallos.
+4. Limitar la validación a pruebas manuales mediante Swagger.
+
+### Decisión adoptada
+
+Se seleccionó la tercera alternativa.
+
+Se conservaron los módulos de producción y se incorporaron pruebas específicas de autorización cruzada, comprobación transaccional y validación real mediante FastAPI y PostgreSQL.
+
+La autorización sigue dependiendo de los roles y asignaciones vigentes en PostgreSQL.
+
+Se mantiene la política de:
+
+- Autorizar responsables únicamente sobre establecimientos activos asignados.
+- Autorizar al administrador general conforme a las reglas de integridad.
+- Rechazar operaciones administrativas de usuarios generales.
+- Comprobar la asociación entre establecimiento y producto.
+- Proteger los datos generales e imágenes de productos compartidos.
+- Permitir modificaciones independientes del menú correspondiente a cada establecimiento.
+- Revalidar los permisos dentro de las transacciones de escritura.
+
+### Justificación
+
+La arquitectura existente contiene los mecanismos principales necesarios para el cumplimiento de SEG-15.
+
+La incorporación de pruebas complementarias permite acreditar su funcionamiento sin introducir cambios innecesarios ni romper los contratos de integración con Flutter.
+
+Se seleccionó una estrategia que combina pruebas HTTP, pruebas de repositorios con conexiones simuladas y pruebas reales contra PostgreSQL.
+
+### Validación
+
+Se obtuvieron:
+
+- 66 pruebas nuevas de autorización HTTP aprobadas.
+- 12 pruebas transaccionales nuevas aprobadas.
+- 78 pruebas nuevas SEG-15.
+- 163 pruebas en la suite específica combinada.
+- 87 % de cobertura específica.
+- 582 pruebas totales del backend aprobadas.
+- 93.89 % de cobertura general.
+- 57 comprobaciones HTTP reales satisfactorias, según el resultado final reportado.
+- Ruff aprobado.
+- Bandit con cero hallazgos altos, cero medios y cuatro bajos preexistentes.
+- pip-audit sin vulnerabilidades conocidas en las dependencias auditables.
+
+Se comprobó la autorización de responsables sobre establecimientos propios, el rechazo de operaciones cruzadas, la protección de productos compartidos y la independencia de sus menús.
+
+También se verificó que la revocación de una asignación impide nuevas operaciones administrativas no autorizadas utilizando un JWT todavía vigente.
+
+### Incidencias
+
+Durante la validación se presentaron incidencias relacionadas con credenciales sintéticas rechazadas, el límite de autenticación SEG-14 y una referencia de categoría incorrecta.
+
+Se ajustaron los datos de laboratorio y el script de integración para respetar Retry-After y mejorar el diagnóstico.
+
+La primera ejecución completa produjo 49 de 57 comprobaciones satisfactorias. Tras la corrección de los datos de entrada, se reportó la aprobación de las 57 comprobaciones.
+
+No fue necesario modificar los módulos de producción.
+
+### Consecuencias positivas
+
+- Se acredita el requisito principal de autorización cruzada.
+- Se amplía la cobertura de pruebas de seguridad.
+- Se conserva la arquitectura de administración existente.
+- Se mantiene la compatibilidad del contrato API.
+- Se comprueba la separación entre autenticación y autorización.
+- Se protege el catálogo frente a modificaciones cruzadas.
+- Se obtiene un procedimiento reproducible de integración.
+- Se aprovechan los mecanismos de auditoría desarrollados en SEG-17.
+
+### Limitaciones y riesgos residuales
+
+- Las pruebas reales se realizaron contra una sola instancia PostgreSQL local.
+- Las pruebas transaccionales automatizadas utilizan conexiones simuladas.
+- No se acredita exhaustivamente la seguridad bajo carreras concurrentes entre revocación y escritura.
+- SERIALIZABLE no sustituye pruebas específicas de concurrencia.
+- Los productos compartidos no pueden editarse globalmente mediante los endpoints actuales, incluso por un administrador general.
+- La revocación de permisos no invalida el JWT como mecanismo de identificación.
+- Las credenciales técnicas de escritura deben permanecer exclusivamente en el servidor.
+- No se implementaron políticas adicionales RLS en PostgreSQL.
+- No se acredita el comportamiento del sistema distribuido entre nodos.
+- Los controles visuales de Flutter no sustituyen la autorización del backend.
+- No se realizó una validación completa de extremo a extremo desde Flutter.
+- Las comprobaciones de integración no constituyen una auditoría integral.
+- Los registros de auditoría existentes no proporcionan necesariamente trazabilidad exhaustiva de cada recurso modificado.
+
+### Conservación y limpieza
+
+Se establece un procedimiento de limpieza controlada de productos, menús e imágenes sintéticas y de la asignación temporal del responsable B.
+
+El establecimiento B debe quedar desactivado para conservar la integridad de sus relaciones y del foro generado automáticamente.
+
+Se conservan las evidencias, el reporte de integración y los registros de auditoría.
+
+### Trazabilidad
+
+**Rúbrica:** SEG-15.
+
+**Issue:** #152.
+
+**Rama:** `feature/seg15-autorizacion-cruzada`.
+
+**Documentación:** `docs/seguridad/seg15_autorizacion.md`.
+
+**Evidencias:** `docs/seguridad/evidencias/issue_152/`.
+
+**Script:** `backend/scripts/verificar_seg15.py`.
+
+**Bitácora IA:** `docs/bitacora_ia.md`.
+
+**Commit:** pendiente.
+
+**Pull Request:** pendiente.
+
+**GitHub Actions:** pendiente.
+## DEC-043 — Instancia independiente de OpenSSH para validación segura y reutilización en SEG-10
+
+- **Fecha:** 2026-12-02.
+- **Responsable de la implementación original:** Valeria Bernal Salcedo.
+- **Responsable de la validación complementaria:** Vanessa Carolina Torres Rojas (@carii-tr).
+- **Estado:** Propuesta técnica validada experimentalmente en laboratorio local, pendiente de aprobación del equipo y aplicación en servidores definitivos.
+- **Materia:** Seguridad en Sistemas de Cómputo I.
+- **Rúbrica:** SEG-09.
+- **Actividad dependiente:** SEG-10.
+
+### Contexto
+
+El proyecto Cafeterías UAA contempla utilizar servidores Linux para alojar servicios y contenedores de su infraestructura.
+
+La implementación original de SEG-09 demostró el acceso administrativo mediante OpenSSH y autenticación con llaves Ed25519 en Ubuntu WSL2.
+
+Durante la validación complementaria se identificó que la computadora utilizada ya disponía de un servidor OpenSSH activo en el puerto 22, administrado mediante ssh.service y ssh.socket.
+
+También existían archivos de autorización y llaves utilizados en actividades anteriores.
+
+Modificar directamente dicho servicio podía afectar configuraciones ajenas al proyecto.
+
+Se requiere comprobar los controles de seguridad de SEG-09, conservar los servicios anteriores y preparar una base reutilizable para el túnel SSH de SEG-10.
+
+### Alternativas consideradas
+
+1. **Modificar directamente el servidor SSH existente:** permite aplicar los controles de seguridad sobre el servicio principal, pero puede afectar autorizaciones, conexiones y actividades anteriores.
+
+2. **Instalar otra distribución Linux o crear una máquina virtual adicional:** proporciona mayor separación del entorno, pero requiere recursos y configuración adicionales.
+
+3. **Crear una instancia independiente de OpenSSH dentro de Ubuntu WSL2:** permite utilizar el servidor instalado, aplicar una configuración específica y comprobar los controles sin modificar directamente el servicio original.
+
+### Decisión tomada
+
+Implementar una instancia independiente de OpenSSH destinada exclusivamente al laboratorio SEG-09.
+
+La instancia utiliza:
+
+- Dirección de escucha 127.0.0.1.
+- Puerto TCP 2222.
+- Configuración independiente en /etc/ssh/sshd_config_seg09.
+- Archivo de autorizaciones ~/.ssh/authorized_keys_seg09.
+- Archivo PID /run/sshd-seg09.pid.
+- Registro independiente /var/log/sshd-seg09.log.
+- Llave de usuario Ed25519 generada exclusivamente para el proyecto.
+- Llave privada protegida mediante frase de contraseña.
+- Archivo independiente de identidades conocidas en Windows.
+- Autenticación obligatoria mediante llave pública.
+- Restricción de usuario mediante AllowUsers.
+- Desactivación de acceso directo como root.
+- Desactivación de autenticación mediante contraseña.
+- Desactivación de autenticación interactiva.
+- Nivel de registro VERBOSE.
+
+La instancia reutiliza la llave de identidad Ed25519 existente del servidor Ubuntu.
+
+Se conserva habilitado el reenvío TCP para reutilizar el laboratorio durante SEG-10.
+
+Esta separación corresponde a la configuración y operación del servicio, no a aislamiento entre máquinas independientes.
+
+### Justificación con datos del sistema
+
+| Indicador | Resultado observado |
+|---|---|
+| Distribución Linux | Ubuntu 24.04.2 LTS |
+| Entorno de virtualización | WSL2 |
+| Cliente OpenSSH | 9.5p2 |
+| Servidor OpenSSH | 9.6p1 |
+| Puerto SSH original | 22 |
+| Puerto SSH del laboratorio | 2222 |
+| Dirección de escucha del laboratorio | 127.0.0.1 |
+| Algoritmo de llave | Ed25519 |
+| Longitud reportada de llave | 256 bits |
+| Rondas KDF solicitadas | 100 |
+| Llaves autorizadas para SEG-09 | 1 |
+| Etapas experimentales satisfactorias | 9/9 |
+| Autenticaciones exitosas antes del endurecimiento | 2 |
+| Autenticaciones exitosas después del endurecimiento | 1 |
+| Autenticaciones exitosas totales | 3 |
+| Pruebas negativas satisfactorias | 3/3 |
+| Sesiones conservadas durante la recarga | 2/2 |
+| Recargas de configuración | 1 |
+| Respaldos verificados mediante SHA-256 | 2/2 |
+| Permisos del directorio SSH | 700 |
+| Permisos de archivos de autorización | 600 |
+| Permisos de configuración y registros | 600 |
+| Identidad criptográfica del servidor | Verificada |
+| Código de salida de pruebas negativas | 255 |
+| Puerto del laboratorio liberado al finalizar | Sí |
+| Evidencias complementarias | 68 |
+| Evidencias originales conservadas | 4/4 |
+| Total de evidencias | 72 |
+| Archivos de código fuente modificados | 0 |
+
+Los resultados corresponden a una validación experimental local.
+
+### Controles de seguridad comprobados
+
+- Generación de un par de llaves exclusivo del proyecto.
+- Protección de la llave privada mediante frase de contraseña.
+- Conservación de la llave privada fuera del repositorio.
+- Autorización exclusiva de la llave pública correspondiente.
+- Verificación de la huella digital del servidor.
+- Validación estricta de identidad después de la primera conexión.
+- Restricción de escucha a la interfaz loopback.
+- Comprobación de dos sesiones autenticadas antes de restringir los métodos de acceso.
+- Respaldo y validación de configuración antes de aplicar cambios.
+- Autenticación mediante llave pública después del endurecimiento.
+- Rechazo de autenticación mediante contraseña.
+- Rechazo de autenticación interactiva.
+- Rechazo de acceso directo como root.
+- Registro de autenticaciones y conexiones rechazadas.
+- Finalización controlada de la instancia de laboratorio.
+
+### Conservación de servicios existentes
+
+La instancia original del puerto 22 no fue modificada.
+
+Se conservaron activos ssh.service, ssh.socket y apache2.service.
+
+Las autorizaciones originales del usuario Linux se conservaron sin modificaciones, comprobando la igualdad de hashes SHA-256 con su respaldo.
+
+No se eliminaron las llaves de actividades anteriores.
+
+No se modificaron FastAPI, Flutter, PostgreSQL ni MongoDB.
+
+Docker Desktop permaneció en ejecución y se observó un contenedor saludable al finalizar.
+
+No se dispone de un inventario inicial equivalente de Docker para acreditar la conservación exhaustiva de todos los contenedores.
+
+### Incidencias registradas
+
+**INC-SEG09-01 — Directorio SSH Windows inexistente.**
+
+Se identificó que el perfil de Windows no contenía el directorio .ssh.
+
+La incidencia se resolvió mediante la creación del directorio antes de generar el par de llaves.
+
+**INC-SEG09-02 — Identificación de terminal incorrecta.**
+
+Las variables SSH_CONNECTION y SSH_CLIENT aparecieron vacías al ejecutar comandos desde WSL directo.
+
+Se identificó la diferencia mediante las terminales, conexiones establecidas y registros del servidor.
+
+Las sesiones SSH posteriores permitieron comprobar correctamente las variables de conexión.
+
+**INC-SEG09-03 — Comando diff duplicado.**
+
+La concatenación accidental de dos comandos diff produjo un error de argumentos.
+
+Se repitió correctamente la comparación y se confirmó que únicamente cambiaron PasswordAuthentication y AuthenticationMethods.
+
+También se observaron avisos no bloqueantes relacionados con cp, actualizaciones de Ubuntu y procesos zombie.
+
+Estos avisos no impidieron completar las pruebas.
+
+### Recuperación y conservación del laboratorio
+
+Se mantuvo una terminal directa de Ubuntu WSL2 como vía alternativa de administración.
+
+Antes de deshabilitar la autenticación mediante contraseña se verificaron dos conexiones SSH mediante llave pública.
+
+Se respaldaron las autorizaciones originales y la configuración inicial del laboratorio.
+
+Ambos respaldos fueron verificados mediante SHA-256.
+
+La configuración respaldada también fue validada mediante sshd -t, obteniendo código de salida 0.
+
+No se realizó una restauración experimental completa.
+
+Se conservó la configuración endurecida para evitar habilitar nuevamente la autenticación mediante contraseña.
+
+Al finalizar las pruebas se cerraron las sesiones SSH y se detuvo exclusivamente la instancia independiente mediante SIGTERM.
+
+Se comprobó que el puerto 2222 dejó de responder desde Windows.
+
+### Preparación para SEG-10
+
+Se conservaron las siguientes directivas efectivas:
+
+| Directiva | Valor |
+|---|---|
+| allowtcpforwarding | yes |
+| gatewayports | no |
+| permitopen | any |
+| permitlisten | any |
+| allowagentforwarding | no |
+| x11forwarding | no |
+| disableforwarding | no |
+
+La instancia podrá reutilizarse para comprobar el establecimiento de un túnel SSH mediante reenvío local de puertos.
+
+Durante SEG-10 deberán evaluarse los destinos permitidos y aplicar restricciones específicas cuando corresponda.
+
+La configuración actual permite reenvío TCP de forma amplia y no constituye una política definitiva de mínimo privilegio.
+
+No se comprobó experimentalmente el túnel durante SEG-09.
+
+### Consecuencias positivas
+
+- Se conserva y valida el trabajo original de SEG-09.
+- Se comprueba la reproducibilidad del acceso mediante llaves Ed25519.
+- Se evita modificar directamente servicios utilizados previamente.
+- Se demuestra el rechazo de métodos de autenticación no permitidos.
+- Se conserva una vía alternativa de administración.
+- Se amplía la documentación de seguridad.
+- Se obtienen registros independientes de las pruebas.
+- Se prepara una base técnica reutilizable para SEG-10.
+- Se conservan íntegramente las evidencias originales.
+
+### Limitaciones y riesgos residuales
+
+- Windows y Ubuntu WSL2 pertenecen a una misma computadora.
+- No se acredita comunicación SSH entre equipos independientes.
+- No se acredita configuración de servidores definitivos.
+- El servicio original del puerto 22 conserva autenticación mediante contraseña.
+- No se evaluó la accesibilidad del servicio original desde la LAN o Internet.
+- No se realizó una restauración experimental completa del respaldo.
+- No se realizaron pruebas con una llave diferente no autorizada.
+- El rechazo de root corresponde al efecto conjunto de las políticas configuradas.
+- No se realizó una auditoría de vulnerabilidades de OpenSSH.
+- No se evaluaron mecanismos avanzados de detección de intentos repetidos.
+- El reenvío TCP del laboratorio todavía requiere restricciones específicas.
+- No se modificaron reglas de firewall, NAT o ACL.
+- No se comprobó experimentalmente un túnel SSH.
+- No se acredita la conservación exhaustiva de toda la infraestructura Docker.
+- Permanece pendiente la revisión independiente.
+- Permanece pendiente verificar GitHub Actions sobre el nuevo PR.
+
+### Criterio de cumplimiento
+
+La validación complementaria local de SEG-09 se considera satisfactoria.
+
+La aplicación del control en los servidores definitivos del proyecto continúa pendiente.
+
+El Issue #24 deberá permanecer abierto mientras no se acrediten los criterios pendientes de integración y revisión establecidos en su descripción original.
+
+### Trazabilidad
+
+**Issue:** #24 — SEG-09.
+
+**Rama:** `feature/seg09-ssh-llaves`.
+
+**Documento técnico:** `docs/seguridad/seg09_ssh_llaves.md`.
+
+**Evidencias:** `docs/seguridad/evidencias/issue_24/`.
+
+**Cantidad de evidencias:** 72 imágenes PNG, correspondientes a cuatro originales y 68 complementarias.
+
+**Bitácora IA:** `docs/bitacora_ia.md`.
+
+**Actividad dependiente:** Issue #33 — SEG-10.
+
+**Commit de documentación y evidencias:** `1dcbfea`.
+
+**Pull Request:** #154.
+
+**GitHub Actions:** pendiente de verificación.
