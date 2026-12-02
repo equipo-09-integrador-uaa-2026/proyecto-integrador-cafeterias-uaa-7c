@@ -8,6 +8,7 @@ class TarjetaProducto extends StatelessWidget {
   final double precio;
   final bool disponible;
   final List<String> ingredientes;
+  final String? imagenUrl;
   final VoidCallback? alTocar;
 
   const TarjetaProducto({
@@ -17,6 +18,7 @@ class TarjetaProducto extends StatelessWidget {
     required this.precio,
     required this.disponible,
     this.ingredientes = const [],
+    this.imagenUrl,
     this.alTocar,
   });
 
@@ -34,6 +36,23 @@ class TarjetaProducto extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (imagenUrl != null) ...[
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: Image.network(
+                    imagenUrl!,
+                    width: 72,
+                    height: 72,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, pila) => const SizedBox(
+                      width: 72,
+                      height: 72,
+                      child: Icon(Icons.image_not_supported_outlined),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+              ],
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

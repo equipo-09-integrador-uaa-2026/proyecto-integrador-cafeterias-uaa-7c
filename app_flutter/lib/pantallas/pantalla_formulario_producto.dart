@@ -79,8 +79,8 @@ class _PantallaFormularioProductoState
     });
   }
 
-  Future<void> _crear(String token, String idCategoria, int precio) async {
-    await widget.administracion.crearProducto(
+  Future<String> _crear(String token, String idCategoria, int precio) {
+    return widget.administracion.crearProducto(
       token: token,
       idEstablecimiento: widget.idEstablecimiento,
       idCategoria: idCategoria,
@@ -151,18 +151,39 @@ class _PantallaFormularioProductoState
     });
 
     try {
+      final String idProducto;
       if (producto == null) {
-        await _crear(token, idCategoria, precio);
+        idProducto = await _crear(token, idCategoria, precio);
       } else {
         await _editar(producto, token, idCategoria, precio);
+        idProducto = producto.idProducto;
       }
-      mensajero.showSnackBar(
-        SnackBar(
-          content: Text(
-            producto == null ? 'Producto guardado.' : 'Producto actualizado.',
-          ),
-        ),
-      );
+
+      var mensaje = producto == null
+          ? 'Producto guardado.'
+          : 'Producto actualizado.';
+
+      // La imagen se sube después de guardar los datos, como pide la API.
+      // Si falla, el producto ya quedó guardado: se avisa y se cierra el
+      // formulario para no crear el mismo producto dos veces.
+      final imagen = _imagen;
+      if (imagen != null) {
+        try {
+          await widget.administracion.subirImagen(
+            token: token,
+            idEstablecimiento: widget.idEstablecimiento,
+            idProducto: idProducto,
+            bytes: imagen.bytes,
+            nombreArchivo: imagen.nombre,
+          );
+        } on ErrorDatos catch (error) {
+          mensaje = '$mensaje No se pudo subir la imagen: ${error.mensaje}';
+        } catch (_) {
+          mensaje = '$mensaje No se pudo subir la imagen.';
+        }
+      }
+
+      mensajero.showSnackBar(SnackBar(content: Text(mensaje)));
       navegador.pop(true);
     } on ErrorDatos catch (error) {
       if (mounted) setState(() => _error = error.mensaje);
@@ -202,12 +223,29 @@ class _PantallaFormularioProductoState
     final colores = Theme.of(context).colorScheme;
     final imagen = _imagen;
     final camaraDisponible = widget.selectorImagen.camaraDisponible;
+    final urlActual = widget.producto?.imagenUrlCompleta;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text('Imagen del producto', style: textos.titleSmall),
         const SizedBox(height: 8),
+        if (imagen == null && urlActual != null) ...[
+          Text('Imagen actual', style: textos.bodySmall),
+          const SizedBox(height: 4),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: Image.network(
+              urlActual,
+              height: 160,
+              width: double.infinity,
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, pila) =>
+                  const Text('No se pudo cargar la imagen actual.'),
+            ),
+          ),
+          const SizedBox(height: 8),
+        ],
         if (imagen != null) ...[
           ClipRRect(
             borderRadius: BorderRadius.circular(8),
@@ -258,8 +296,7 @@ class _PantallaFormularioProductoState
         ],
         const SizedBox(height: 4),
         Text(
-          'Por ahora la imagen solo se muestra como vista previa; se guardará '
-          'en el servidor cuando la API lo permita.',
+          'La imagen se sube al servidor al guardar el producto.',
           style: textos.bodySmall,
         ),
       ],
