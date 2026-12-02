@@ -71,3 +71,6 @@ android/local.properties
 .vscode/
 .idea/
 .DS_Store
+
+# Imagenes de productos subidas al backend local
+backend/uploads/

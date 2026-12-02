@@ -14,6 +14,11 @@ from cafeterias_api.schemas.administracion import (
     ProductoCrearSolicitud,
     ProductoEditarSolicitud,
 )
+from cafeterias_api.services.imagenes import (
+    eliminar_imagen,
+    guardar_imagen,
+    preparar_imagen,
+)
 
 
 class PermisosAdministracion(Protocol):
@@ -62,6 +67,13 @@ class EscrituraCatalogo(Protocol):
         imagen_url: str | None,
     ) -> bool: ...
 
+    def actualizar_imagen_producto(
+        self,
+        *,
+        id_establecimiento: UUID,
+        id_producto: UUID,
+        imagen_url: str,
+    ) -> bool: ...
 
 
 class ServicioAdministracionCatalogo:
@@ -178,3 +190,72 @@ class ServicioAdministracionCatalogo:
             raise ProductoNoEncontrado(
                 "Producto inexistente o no editable en este establecimiento"
             )
+
+
+    def subir_imagen_producto(
+        self,
+        *,
+        id_usuario: UUID,
+        id_establecimiento: UUID,
+        id_producto: UUID,
+        contenido: bytes,
+        tipo_declarado: str | None,
+    ) -> str:
+        """Validar, guardar y vincular una imagen al producto."""
+
+        # Primer control: rechazar temprano a quien
+        # no administra el establecimiento.
+        self._verificar_permiso(
+            id_usuario,
+            id_establecimiento,
+        )
+
+        contenido_webp = preparar_imagen(
+            contenido,
+            tipo_declarado,
+        )
+
+        # La conversion puede producir un archivo mas grande
+        # que el original. Tambien limitamos ese resultado.
+        from cafeterias_api.services.imagenes import MAX_BYTES
+
+        if len(contenido_webp) > MAX_BYTES:
+            from cafeterias_api.services.imagenes import ImagenExcesiva
+
+            raise ImagenExcesiva(
+                "La imagen procesada supera el limite"
+            )
+
+        nueva_url = guardar_imagen(contenido_webp)
+
+        try:
+            actualizado = self._repositorio.actualizar_imagen_producto(
+                id_establecimiento=id_establecimiento,
+                id_producto=id_producto,
+                imagen_url=nueva_url,
+            )
+
+            if not actualizado:
+                raise ProductoNoEncontrado(
+                    "Producto inexistente, ajeno o compartido"
+                )
+
+        except Exception:
+            # Si falla PostgreSQL o la validacion de producto,
+            # retirar el archivo nuevo.
+            try:
+                eliminar_imagen(nueva_url)
+            except OSError:
+                # La limpieza pendiente requiere revision
+                # operativa; no ocultamos el error original.
+                import logging
+
+                logging.getLogger(
+                    "cafeterias_api.seguridad"
+                ).warning(
+                    "No fue posible limpiar una imagen no confirmada"
+                )
+
+            raise
+
+        return nueva_url

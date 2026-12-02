@@ -7,6 +7,7 @@ from cafeterias_api.routers import (
     categorias,
     foros,
     health,
+    imagenes,
     organizacion,
     pedidos,
     productos,
@@ -37,3 +38,4 @@ app.include_router(categorias.router)
 app.include_router(pedidos.router)
 app.include_router(foros.router)
 app.include_router(responsables.router)
+app.include_router(imagenes.router)

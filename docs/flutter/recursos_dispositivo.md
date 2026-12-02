@@ -1,0 +1,48 @@
+# Recursos del dispositivo: imagen del producto (FL-24 y FL-25)
+
+**Issue:** #135
+**Responsable:** Valeria Paola Chávez Flores
+
+## Decisión
+
+Se eligió la **galería** como recurso del dispositivo, porque se integra con una función existente del sistema: el formulario de productos del gestor. La cámara se ofrece como opción adicional solo donde está disponible.
+
+Se utiliza el paquete oficial `image_picker`. El acceso al recurso está separado de la interfaz en `lib/dispositivo/selector_imagen.dart` (clase `SelectorImagen`), lo que permite simular en pruebas la selección, la cancelación y la negación de permisos.
+
+## Comportamiento por plataforma
+
+| Plataforma | Galería | Cámara | Permisos | Estado |
+|---|---|---|---|---|
+| Web (Chrome) | Abre el selector de archivos del sistema, filtrado a imágenes | No se ofrece; se muestra un aviso | El navegador no solicita permisos para elegir un archivo | Probado |
+| Android | Abre el selector de fotos del sistema | Disponible mediante la app de cámara del sistema | El selector de fotos del sistema no requiere permiso de almacenamiento; si el sistema niega el acceso, se muestra un mensaje | Pendiente de probar (FL-20) |
+| Windows | Abre la ventana de selección de archivos | No se ofrece; se muestra un aviso | No se solicitan permisos para elegir un archivo | Pendiente de probar (FL-21) |
+
+La disponibilidad de la cámara se decide en `SelectorImagenDispositivo.camaraDisponible`, usando `kIsWeb` y `defaultTargetPlatform`: solo se muestra en Android e iOS.
+
+## Manejo de casos
+
+| Caso | Comportamiento |
+|---|---|
+| El usuario cancela | No cambia nada y no se muestra error |
+| Permiso negado | Mensaje que indica cómo activarlo en la configuración del dispositivo |
+| Archivo que no es JPG, PNG o WebP | Mensaje "Elige una imagen JPG, PNG o WebP." |
+| Imagen mayor a 2 MB | Mensaje "La imagen no puede pesar más de 2 MB." |
+| Error al abrir el recurso | Mensaje genérico para intentarlo de nuevo |
+
+En el celular, la imagen se reduce a un ancho máximo de 1600 píxeles y calidad de 85 % antes de mostrarse, para no trabajar con fotos demasiado grandes.
+
+## Pruebas
+
+`test/imagen_producto_test.dart` cubre:
+- elegir una imagen y quitarla;
+- cancelar;
+- negar el permiso;
+- elegir un archivo no válido;
+- ocultar o mostrar la cámara según la plataforma;
+- validar el tipo y el tamaño.
+
+La prueba manual en Chrome se documenta en `evidencias_flutter/issue_135/`.
+
+## Limitación actual
+
+La API no tiene todavía una ruta para subir imágenes: el campo `imagen_url` solo guarda un enlace de texto. La imagen elegida se muestra como **vista previa local** y no se envía al servidor. Se solicitó al backend una ruta `POST` para subir la imagen con los mismos límites de tipo y tamaño; cuando exista, solo habrá que conectarla en el formulario.

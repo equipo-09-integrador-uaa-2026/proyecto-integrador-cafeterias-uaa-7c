@@ -5890,7 +5890,7 @@ El Issue #20 deberá permanecer abierto hasta satisfacer dichos criterios.
 
 **Issue:** #20 — SEG-08.
 
-**Pull Request:** pendiente de creación.
+**Pull Request:** #144.
 
 **Rama:** `feature/seg08-https-tls`.
 

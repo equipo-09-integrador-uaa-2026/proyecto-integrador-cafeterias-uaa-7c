@@ -32,6 +32,7 @@ class EventoSeguridad(StrEnum):
     DETALLE_PEDIDO_CONSULTADO = "detalle_pedido_consultado"
     RESPONSABLE_ASIGNADO = "responsable_asignado"
     RESPONSABLE_REVOCADO = "responsable_revocado"
+    IMAGEN_PRODUCTO_ACTUALIZADA = "imagen_producto_actualizada"
 
 
 class ResultadoSeguridad(StrEnum):
@@ -61,6 +62,7 @@ class OperacionSeguridad(StrEnum):
     LISTAR_RESPONSABLES = "listar_responsables"
     ASIGNAR_RESPONSABLE = "asignar_responsable"
     REVOCAR_RESPONSABLE = "revocar_responsable"
+    SUBIR_IMAGEN_PRODUCTO = "subir_imagen_producto"
 
 
 def registrar_evento(

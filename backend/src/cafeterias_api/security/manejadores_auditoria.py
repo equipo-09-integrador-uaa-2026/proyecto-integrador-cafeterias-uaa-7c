@@ -45,6 +45,9 @@ OPERACIONES_AUDITADAS = {
     "revocar_responsable_admin": (
         OperacionSeguridad.REVOCAR_RESPONSABLE
     ),
+        "subir_imagen_producto": (
+        OperacionSeguridad.SUBIR_IMAGEN_PRODUCTO
+    ),
 }
 
 
