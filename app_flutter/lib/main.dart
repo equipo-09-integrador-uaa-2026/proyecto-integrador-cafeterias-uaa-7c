@@ -6,6 +6,7 @@ import 'estado/proveedor_foros.dart';
 import 'estado/proveedor_pedidos.dart';
 import 'estado/proveedor_sesion.dart';
 import 'estado/sesion.dart';
+import 'estado/almacen_carrito.dart';
 import 'pantallas/pantalla_inicio.dart';
 import 'repositorios/administracion_repositorio.dart';
 import 'repositorios/administracion_repositorio_api.dart';
@@ -76,7 +77,7 @@ class CafeteriasApp extends StatefulWidget {
 }
 
 class _CafeteriasAppState extends State<CafeteriasApp> {
-  final Carrito _carrito = Carrito();
+  final Carrito _carrito = Carrito(almacen: AlmacenCarritoPreferencias());
   final Sesion _sesion = Sesion(crearRepositorioAutenticacion());
   final CatalogoRepositorio _repositorio = crearRepositorio();
   final AdministracionRepositorio _administracion =
@@ -89,6 +90,12 @@ class _CafeteriasAppState extends State<CafeteriasApp> {
     _carrito.dispose();
     _sesion.dispose();
     super.dispose();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _carrito.restaurar();
   }
 
   @override
