@@ -1,0 +1,583 @@
+{
+  "total": 57,
+  "aprobadas": 57,
+  "fallidas": 0,
+  "productos_creados": [
+    "47728db4-d40e-4b13-a004-1e9bb983f6df",
+    "6047f741-924e-4987-8fa8-5da045f91d36",
+    "3564b9cf-ab62-41dd-a310-511a07e604d5",
+    "29d6b78d-fb75-4a21-86da-0f3b69154045"
+  ],
+  "resultados": [
+    {
+      "caso": "A-propio-crear",
+      "actor": "A",
+      "operacion": "crear",
+      "establecimiento": "20000000-0000-4000-8000-000000000101",
+      "producto": "50000000-0000-4000-8000-000000000151",
+      "esperado": 201,
+      "obtenido": 201,
+      "aprobado": true
+    },
+    {
+      "caso": "A-propio-editar",
+      "actor": "A",
+      "operacion": "editar",
+      "establecimiento": "20000000-0000-4000-8000-000000000101",
+      "producto": "50000000-0000-4000-8000-000000000151",
+      "esperado": 204,
+      "obtenido": 204,
+      "aprobado": true
+    },
+    {
+      "caso": "A-propio-menu",
+      "actor": "A",
+      "operacion": "menu",
+      "establecimiento": "20000000-0000-4000-8000-000000000101",
+      "producto": "50000000-0000-4000-8000-000000000151",
+      "esperado": 204,
+      "obtenido": 204,
+      "aprobado": true
+    },
+    {
+      "caso": "A-propio-imagen",
+      "actor": "A",
+      "operacion": "imagen",
+      "establecimiento": "20000000-0000-4000-8000-000000000101",
+      "producto": "50000000-0000-4000-8000-000000000151",
+      "esperado": 200,
+      "obtenido": 200,
+      "aprobado": true
+    },
+    {
+      "caso": "B-propio-crear",
+      "actor": "B",
+      "operacion": "crear",
+      "establecimiento": "20000000-0000-4000-8000-000000000152",
+      "producto": "50000000-0000-4000-8000-000000000152",
+      "esperado": 201,
+      "obtenido": 201,
+      "aprobado": true
+    },
+    {
+      "caso": "B-propio-editar",
+      "actor": "B",
+      "operacion": "editar",
+      "establecimiento": "20000000-0000-4000-8000-000000000152",
+      "producto": "50000000-0000-4000-8000-000000000152",
+      "esperado": 204,
+      "obtenido": 204,
+      "aprobado": true
+    },
+    {
+      "caso": "B-propio-menu",
+      "actor": "B",
+      "operacion": "menu",
+      "establecimiento": "20000000-0000-4000-8000-000000000152",
+      "producto": "50000000-0000-4000-8000-000000000152",
+      "esperado": 204,
+      "obtenido": 204,
+      "aprobado": true
+    },
+    {
+      "caso": "B-propio-imagen",
+      "actor": "B",
+      "operacion": "imagen",
+      "establecimiento": "20000000-0000-4000-8000-000000000152",
+      "producto": "50000000-0000-4000-8000-000000000152",
+      "esperado": 200,
+      "obtenido": 200,
+      "aprobado": true
+    },
+    {
+      "caso": "A-denegado-crear-152",
+      "actor": "A",
+      "operacion": "crear",
+      "establecimiento": "20000000-0000-4000-8000-000000000152",
+      "producto": "50000000-0000-4000-8000-000000000152",
+      "esperado": 403,
+      "obtenido": 403,
+      "aprobado": true
+    },
+    {
+      "caso": "A-denegado-editar-152",
+      "actor": "A",
+      "operacion": "editar",
+      "establecimiento": "20000000-0000-4000-8000-000000000152",
+      "producto": "50000000-0000-4000-8000-000000000152",
+      "esperado": 403,
+      "obtenido": 403,
+      "aprobado": true
+    },
+    {
+      "caso": "A-denegado-menu-152",
+      "actor": "A",
+      "operacion": "menu",
+      "establecimiento": "20000000-0000-4000-8000-000000000152",
+      "producto": "50000000-0000-4000-8000-000000000152",
+      "esperado": 403,
+      "obtenido": 403,
+      "aprobado": true
+    },
+    {
+      "caso": "A-denegado-imagen-152",
+      "actor": "A",
+      "operacion": "imagen",
+      "establecimiento": "20000000-0000-4000-8000-000000000152",
+      "producto": "50000000-0000-4000-8000-000000000152",
+      "esperado": 403,
+      "obtenido": 403,
+      "aprobado": true
+    },
+    {
+      "caso": "B-denegado-crear-101",
+      "actor": "B",
+      "operacion": "crear",
+      "establecimiento": "20000000-0000-4000-8000-000000000101",
+      "producto": "50000000-0000-4000-8000-000000000151",
+      "esperado": 403,
+      "obtenido": 403,
+      "aprobado": true
+    },
+    {
+      "caso": "B-denegado-editar-101",
+      "actor": "B",
+      "operacion": "editar",
+      "establecimiento": "20000000-0000-4000-8000-000000000101",
+      "producto": "50000000-0000-4000-8000-000000000151",
+      "esperado": 403,
+      "obtenido": 403,
+      "aprobado": true
+    },
+    {
+      "caso": "B-denegado-menu-101",
+      "actor": "B",
+      "operacion": "menu",
+      "establecimiento": "20000000-0000-4000-8000-000000000101",
+      "producto": "50000000-0000-4000-8000-000000000151",
+      "esperado": 403,
+      "obtenido": 403,
+      "aprobado": true
+    },
+    {
+      "caso": "B-denegado-imagen-101",
+      "actor": "B",
+      "operacion": "imagen",
+      "establecimiento": "20000000-0000-4000-8000-000000000101",
+      "producto": "50000000-0000-4000-8000-000000000151",
+      "esperado": 403,
+      "obtenido": 403,
+      "aprobado": true
+    },
+    {
+      "caso": "GENERAL-denegado-crear-101",
+      "actor": "GENERAL",
+      "operacion": "crear",
+      "establecimiento": "20000000-0000-4000-8000-000000000101",
+      "producto": "50000000-0000-4000-8000-000000000151",
+      "esperado": 403,
+      "obtenido": 403,
+      "aprobado": true
+    },
+    {
+      "caso": "GENERAL-denegado-editar-101",
+      "actor": "GENERAL",
+      "operacion": "editar",
+      "establecimiento": "20000000-0000-4000-8000-000000000101",
+      "producto": "50000000-0000-4000-8000-000000000151",
+      "esperado": 403,
+      "obtenido": 403,
+      "aprobado": true
+    },
+    {
+      "caso": "GENERAL-denegado-menu-101",
+      "actor": "GENERAL",
+      "operacion": "menu",
+      "establecimiento": "20000000-0000-4000-8000-000000000101",
+      "producto": "50000000-0000-4000-8000-000000000151",
+      "esperado": 403,
+      "obtenido": 403,
+      "aprobado": true
+    },
+    {
+      "caso": "GENERAL-denegado-imagen-101",
+      "actor": "GENERAL",
+      "operacion": "imagen",
+      "establecimiento": "20000000-0000-4000-8000-000000000101",
+      "producto": "50000000-0000-4000-8000-000000000151",
+      "esperado": 403,
+      "obtenido": 403,
+      "aprobado": true
+    },
+    {
+      "caso": "GENERAL-denegado-crear-152",
+      "actor": "GENERAL",
+      "operacion": "crear",
+      "establecimiento": "20000000-0000-4000-8000-000000000152",
+      "producto": "50000000-0000-4000-8000-000000000152",
+      "esperado": 403,
+      "obtenido": 403,
+      "aprobado": true
+    },
+    {
+      "caso": "GENERAL-denegado-editar-152",
+      "actor": "GENERAL",
+      "operacion": "editar",
+      "establecimiento": "20000000-0000-4000-8000-000000000152",
+      "producto": "50000000-0000-4000-8000-000000000152",
+      "esperado": 403,
+      "obtenido": 403,
+      "aprobado": true
+    },
+    {
+      "caso": "GENERAL-denegado-menu-152",
+      "actor": "GENERAL",
+      "operacion": "menu",
+      "establecimiento": "20000000-0000-4000-8000-000000000152",
+      "producto": "50000000-0000-4000-8000-000000000152",
+      "esperado": 403,
+      "obtenido": 403,
+      "aprobado": true
+    },
+    {
+      "caso": "GENERAL-denegado-imagen-152",
+      "actor": "GENERAL",
+      "operacion": "imagen",
+      "establecimiento": "20000000-0000-4000-8000-000000000152",
+      "producto": "50000000-0000-4000-8000-000000000152",
+      "esperado": 403,
+      "obtenido": 403,
+      "aprobado": true
+    },
+    {
+      "caso": "A-producto-ajeno-editar",
+      "actor": "A",
+      "operacion": "editar",
+      "establecimiento": "20000000-0000-4000-8000-000000000101",
+      "producto": "50000000-0000-4000-8000-000000000152",
+      "esperado": 404,
+      "obtenido": 404,
+      "aprobado": true
+    },
+    {
+      "caso": "A-producto-ajeno-menu",
+      "actor": "A",
+      "operacion": "menu",
+      "establecimiento": "20000000-0000-4000-8000-000000000101",
+      "producto": "50000000-0000-4000-8000-000000000152",
+      "esperado": 404,
+      "obtenido": 404,
+      "aprobado": true
+    },
+    {
+      "caso": "A-producto-ajeno-imagen",
+      "actor": "A",
+      "operacion": "imagen",
+      "establecimiento": "20000000-0000-4000-8000-000000000101",
+      "producto": "50000000-0000-4000-8000-000000000152",
+      "esperado": 404,
+      "obtenido": 404,
+      "aprobado": true
+    },
+    {
+      "caso": "B-producto-ajeno-editar",
+      "actor": "B",
+      "operacion": "editar",
+      "establecimiento": "20000000-0000-4000-8000-000000000152",
+      "producto": "50000000-0000-4000-8000-000000000151",
+      "esperado": 404,
+      "obtenido": 404,
+      "aprobado": true
+    },
+    {
+      "caso": "B-producto-ajeno-menu",
+      "actor": "B",
+      "operacion": "menu",
+      "establecimiento": "20000000-0000-4000-8000-000000000152",
+      "producto": "50000000-0000-4000-8000-000000000151",
+      "esperado": 404,
+      "obtenido": 404,
+      "aprobado": true
+    },
+    {
+      "caso": "B-producto-ajeno-imagen",
+      "actor": "B",
+      "operacion": "imagen",
+      "establecimiento": "20000000-0000-4000-8000-000000000152",
+      "producto": "50000000-0000-4000-8000-000000000151",
+      "esperado": 404,
+      "obtenido": 404,
+      "aprobado": true
+    },
+    {
+      "caso": "A-compartido-editar",
+      "actor": "A",
+      "operacion": "editar",
+      "establecimiento": "20000000-0000-4000-8000-000000000101",
+      "producto": "50000000-0000-4000-8000-000000000153",
+      "esperado": 404,
+      "obtenido": 404,
+      "aprobado": true
+    },
+    {
+      "caso": "A-compartido-imagen",
+      "actor": "A",
+      "operacion": "imagen",
+      "establecimiento": "20000000-0000-4000-8000-000000000101",
+      "producto": "50000000-0000-4000-8000-000000000153",
+      "esperado": 404,
+      "obtenido": 404,
+      "aprobado": true
+    },
+    {
+      "caso": "B-compartido-editar",
+      "actor": "B",
+      "operacion": "editar",
+      "establecimiento": "20000000-0000-4000-8000-000000000152",
+      "producto": "50000000-0000-4000-8000-000000000153",
+      "esperado": 404,
+      "obtenido": 404,
+      "aprobado": true
+    },
+    {
+      "caso": "B-compartido-imagen",
+      "actor": "B",
+      "operacion": "imagen",
+      "establecimiento": "20000000-0000-4000-8000-000000000152",
+      "producto": "50000000-0000-4000-8000-000000000153",
+      "esperado": 404,
+      "obtenido": 404,
+      "aprobado": true
+    },
+    {
+      "caso": "A-menu-compartido-propio",
+      "actor": "A",
+      "operacion": "menu",
+      "establecimiento": "20000000-0000-4000-8000-000000000101",
+      "producto": "50000000-0000-4000-8000-000000000153",
+      "esperado": 204,
+      "obtenido": 204,
+      "aprobado": true
+    },
+    {
+      "caso": "B-menu-compartido-propio",
+      "actor": "B",
+      "operacion": "menu",
+      "establecimiento": "20000000-0000-4000-8000-000000000152",
+      "producto": "50000000-0000-4000-8000-000000000153",
+      "esperado": 204,
+      "obtenido": 204,
+      "aprobado": true
+    },
+    {
+      "caso": "ADMIN-101-crear",
+      "actor": "ADMIN",
+      "operacion": "crear",
+      "establecimiento": "20000000-0000-4000-8000-000000000101",
+      "producto": "50000000-0000-4000-8000-000000000151",
+      "esperado": 201,
+      "obtenido": 201,
+      "aprobado": true
+    },
+    {
+      "caso": "ADMIN-101-editar",
+      "actor": "ADMIN",
+      "operacion": "editar",
+      "establecimiento": "20000000-0000-4000-8000-000000000101",
+      "producto": "50000000-0000-4000-8000-000000000151",
+      "esperado": 204,
+      "obtenido": 204,
+      "aprobado": true
+    },
+    {
+      "caso": "ADMIN-101-menu",
+      "actor": "ADMIN",
+      "operacion": "menu",
+      "establecimiento": "20000000-0000-4000-8000-000000000101",
+      "producto": "50000000-0000-4000-8000-000000000151",
+      "esperado": 204,
+      "obtenido": 204,
+      "aprobado": true
+    },
+    {
+      "caso": "ADMIN-101-imagen",
+      "actor": "ADMIN",
+      "operacion": "imagen",
+      "establecimiento": "20000000-0000-4000-8000-000000000101",
+      "producto": "50000000-0000-4000-8000-000000000151",
+      "esperado": 200,
+      "obtenido": 200,
+      "aprobado": true
+    },
+    {
+      "caso": "ADMIN-152-crear",
+      "actor": "ADMIN",
+      "operacion": "crear",
+      "establecimiento": "20000000-0000-4000-8000-000000000152",
+      "producto": "50000000-0000-4000-8000-000000000152",
+      "esperado": 201,
+      "obtenido": 201,
+      "aprobado": true
+    },
+    {
+      "caso": "ADMIN-152-editar",
+      "actor": "ADMIN",
+      "operacion": "editar",
+      "establecimiento": "20000000-0000-4000-8000-000000000152",
+      "producto": "50000000-0000-4000-8000-000000000152",
+      "esperado": 204,
+      "obtenido": 204,
+      "aprobado": true
+    },
+    {
+      "caso": "ADMIN-152-menu",
+      "actor": "ADMIN",
+      "operacion": "menu",
+      "establecimiento": "20000000-0000-4000-8000-000000000152",
+      "producto": "50000000-0000-4000-8000-000000000152",
+      "esperado": 204,
+      "obtenido": 204,
+      "aprobado": true
+    },
+    {
+      "caso": "ADMIN-152-imagen",
+      "actor": "ADMIN",
+      "operacion": "imagen",
+      "establecimiento": "20000000-0000-4000-8000-000000000152",
+      "producto": "50000000-0000-4000-8000-000000000152",
+      "esperado": 200,
+      "obtenido": 200,
+      "aprobado": true
+    },
+    {
+      "caso": "SIN_JWT-crear",
+      "actor": "SIN_JWT",
+      "operacion": "crear",
+      "establecimiento": "20000000-0000-4000-8000-000000000101",
+      "producto": "50000000-0000-4000-8000-000000000151",
+      "esperado": 401,
+      "obtenido": 401,
+      "aprobado": true
+    },
+    {
+      "caso": "SIN_JWT-editar",
+      "actor": "SIN_JWT",
+      "operacion": "editar",
+      "establecimiento": "20000000-0000-4000-8000-000000000101",
+      "producto": "50000000-0000-4000-8000-000000000151",
+      "esperado": 401,
+      "obtenido": 401,
+      "aprobado": true
+    },
+    {
+      "caso": "SIN_JWT-menu",
+      "actor": "SIN_JWT",
+      "operacion": "menu",
+      "establecimiento": "20000000-0000-4000-8000-000000000101",
+      "producto": "50000000-0000-4000-8000-000000000151",
+      "esperado": 401,
+      "obtenido": 401,
+      "aprobado": true
+    },
+    {
+      "caso": "SIN_JWT-imagen",
+      "actor": "SIN_JWT",
+      "operacion": "imagen",
+      "establecimiento": "20000000-0000-4000-8000-000000000101",
+      "producto": "50000000-0000-4000-8000-000000000151",
+      "esperado": 401,
+      "obtenido": 401,
+      "aprobado": true
+    },
+    {
+      "caso": "JWT_INVALIDO-crear",
+      "actor": "JWT_INVALIDO",
+      "operacion": "crear",
+      "establecimiento": "20000000-0000-4000-8000-000000000101",
+      "producto": "50000000-0000-4000-8000-000000000151",
+      "esperado": 401,
+      "obtenido": 401,
+      "aprobado": true
+    },
+    {
+      "caso": "JWT_INVALIDO-editar",
+      "actor": "JWT_INVALIDO",
+      "operacion": "editar",
+      "establecimiento": "20000000-0000-4000-8000-000000000101",
+      "producto": "50000000-0000-4000-8000-000000000151",
+      "esperado": 401,
+      "obtenido": 401,
+      "aprobado": true
+    },
+    {
+      "caso": "JWT_INVALIDO-menu",
+      "actor": "JWT_INVALIDO",
+      "operacion": "menu",
+      "establecimiento": "20000000-0000-4000-8000-000000000101",
+      "producto": "50000000-0000-4000-8000-000000000151",
+      "esperado": 401,
+      "obtenido": 401,
+      "aprobado": true
+    },
+    {
+      "caso": "JWT_INVALIDO-imagen",
+      "actor": "JWT_INVALIDO",
+      "operacion": "imagen",
+      "establecimiento": "20000000-0000-4000-8000-000000000101",
+      "producto": "50000000-0000-4000-8000-000000000151",
+      "esperado": 401,
+      "obtenido": 401,
+      "aprobado": true
+    },
+    {
+      "caso": "B-revocado-crear",
+      "actor": "B",
+      "operacion": "crear",
+      "establecimiento": "20000000-0000-4000-8000-000000000152",
+      "producto": "50000000-0000-4000-8000-000000000152",
+      "esperado": 403,
+      "obtenido": 403,
+      "aprobado": true
+    },
+    {
+      "caso": "B-revocado-editar",
+      "actor": "B",
+      "operacion": "editar",
+      "establecimiento": "20000000-0000-4000-8000-000000000152",
+      "producto": "50000000-0000-4000-8000-000000000152",
+      "esperado": 403,
+      "obtenido": 403,
+      "aprobado": true
+    },
+    {
+      "caso": "B-revocado-menu",
+      "actor": "B",
+      "operacion": "menu",
+      "establecimiento": "20000000-0000-4000-8000-000000000152",
+      "producto": "50000000-0000-4000-8000-000000000152",
+      "esperado": 403,
+      "obtenido": 403,
+      "aprobado": true
+    },
+    {
+      "caso": "B-revocado-imagen",
+      "actor": "B",
+      "operacion": "imagen",
+      "establecimiento": "20000000-0000-4000-8000-000000000152",
+      "producto": "50000000-0000-4000-8000-000000000152",
+      "esperado": 403,
+      "obtenido": 403,
+      "aprobado": true
+    },
+    {
+      "caso": "B-permiso-restaurado",
+      "actor": "B",
+      "operacion": "menu",
+      "establecimiento": "20000000-0000-4000-8000-000000000152",
+      "producto": "50000000-0000-4000-8000-000000000152",
+      "esperado": 204,
+      "obtenido": 204,
+      "aprobado": true
+    }
+  ]
+}
