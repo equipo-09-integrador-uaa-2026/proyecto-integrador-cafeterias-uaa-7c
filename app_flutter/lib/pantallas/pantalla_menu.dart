@@ -7,6 +7,7 @@ import '../modelos/producto.dart';
 import '../repositorios/catalogo_repositorio.dart';
 import '../widgets/boton_carrito.dart';
 import '../widgets/carga_asincrona.dart';
+import '../widgets/contenido_centrado.dart';
 import '../widgets/tarjeta_producto.dart';
 import 'pantalla_detalle_producto.dart';
 import 'pantalla_foro.dart';
@@ -49,46 +50,48 @@ class PantallaMenu extends StatelessWidget {
           const BotonCarrito(),
         ],
       ),
-      body: CargaAsincrona<List<Producto>>(
-        cargar: () => repositorio.obtenerProductos(
-          idCampus: establecimiento.idCampus,
-          idEstablecimiento: establecimiento.idEstablecimiento,
-        ),
-        construir: (context, productos) => productos.isEmpty
-            ? const Center(
-                child: Text('Este establecimiento aún no tiene productos.'),
-              )
-            : ListView(
-                padding: const EdgeInsets.all(16),
-                children: [
-                  Text(
-                    '${campus.nombre} › ${cafeteria.nombre} › '
-                    '${establecimiento.nombre}',
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
-                  const SizedBox(height: 4),
-                  Text('Menú', style: Theme.of(context).textTheme.titleLarge),
-                  const SizedBox(height: 12),
-                  for (final producto in productos)
-                    TarjetaProducto(
-                      nombre: producto.nombre,
-                      descripcion: producto.descripcion,
-                      precio: producto.precioPesos,
-                      disponible: producto.disponible,
-                      ingredientes: producto.ingredientes,
-                      alTocar: () => Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => PantallaDetalleProducto(
-                            producto: producto,
-                            campus: campus,
-                            cafeteria: cafeteria,
-                            establecimiento: establecimiento,
+      body: ContenidoCentrado(
+        child: CargaAsincrona<List<Producto>>(
+          cargar: () => repositorio.obtenerProductos(
+            idCampus: establecimiento.idCampus,
+            idEstablecimiento: establecimiento.idEstablecimiento,
+          ),
+          construir: (context, productos) => productos.isEmpty
+              ? const Center(
+                  child: Text('Este establecimiento aún no tiene productos.'),
+                )
+              : ListView(
+                  padding: const EdgeInsets.all(16),
+                  children: [
+                    Text(
+                      '${campus.nombre} › ${cafeteria.nombre} › '
+                      '${establecimiento.nombre}',
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                    const SizedBox(height: 4),
+                    Text('Menú', style: Theme.of(context).textTheme.titleLarge),
+                    const SizedBox(height: 12),
+                    for (final producto in productos)
+                      TarjetaProducto(
+                        nombre: producto.nombre,
+                        descripcion: producto.descripcion,
+                        precio: producto.precioPesos,
+                        disponible: producto.disponible,
+                        ingredientes: producto.ingredientes,
+                        alTocar: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => PantallaDetalleProducto(
+                              producto: producto,
+                              campus: campus,
+                              cafeteria: cafeteria,
+                              establecimiento: establecimiento,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                ],
-              ),
+                  ],
+                ),
+        ),
       ),
     );
   }

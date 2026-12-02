@@ -5,6 +5,7 @@ import '../estado/proveedor_sesion.dart';
 import '../modelos/pregunta.dart';
 import '../repositorios/error_datos.dart';
 import '../widgets/carga_asincrona.dart';
+import '../widgets/contenido_centrado.dart';
 import 'pantalla_inicio_sesion.dart';
 
 class PantallaForo extends StatefulWidget {
@@ -155,85 +156,88 @@ class _PantallaForoState extends State<PantallaForo> {
         icon: const Icon(Icons.add_comment_outlined),
         label: const Text('Preguntar'),
       ),
-      body: CargaAsincrona<List<Pregunta>>(
-        key: ValueKey(_version),
-        cargar: () => repositorio.obtenerPreguntas(
-          idEstablecimiento: widget.idEstablecimiento,
-        ),
-        construir: (context, preguntas) {
-          final textos = Theme.of(context).textTheme;
-          final colores = Theme.of(context).colorScheme;
+      body: ContenidoCentrado(
+        child: CargaAsincrona<List<Pregunta>>(
+          key: ValueKey(_version),
+          cargar: () => repositorio.obtenerPreguntas(
+            idEstablecimiento: widget.idEstablecimiento,
+          ),
+          construir: (context, preguntas) {
+            final textos = Theme.of(context).textTheme;
+            final colores = Theme.of(context).colorScheme;
 
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
-            children: [
-              Text(widget.descripcion, style: textos.bodyMedium),
-              const SizedBox(height: 12),
-              if (preguntas.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.only(top: 24),
-                  child: Center(child: Text('Aún no hay preguntas.')),
-                )
-              else
-                for (final pregunta in preguntas)
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(pregunta.texto, style: textos.titleMedium),
-                          const SizedBox(height: 4),
-                          Text(
-                            'Pregunta de ${pregunta.autor}',
-                            style: textos.bodySmall,
-                          ),
-                          const SizedBox(height: 12),
-                          if (pregunta.respuestas.isEmpty)
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
+              children: [
+                Text(widget.descripcion, style: textos.bodyMedium),
+                const SizedBox(height: 12),
+                if (preguntas.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.only(top: 24),
+                    child: Center(child: Text('Aún no hay preguntas.')),
+                  )
+                else
+                  for (final pregunta in preguntas)
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(pregunta.texto, style: textos.titleMedium),
+                            const SizedBox(height: 4),
                             Text(
-                              'Sin respuestas todavía.',
-                              style: textos.bodyMedium?.copyWith(
-                                fontStyle: FontStyle.italic,
-                              ),
-                            )
-                          else
-                            for (final respuesta in pregunta.respuestas)
-                              Container(
-                                width: double.infinity,
-                                margin: const EdgeInsets.only(bottom: 8),
-                                padding: const EdgeInsets.all(12),
-                                decoration: BoxDecoration(
-                                  color: colores.surfaceContainerHighest,
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      respuesta.autor,
-                                      style: textos.labelLarge,
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Text(respuesta.texto),
-                                  ],
-                                ),
-                              ),
-                          if (puedeResponder)
-                            Align(
-                              alignment: Alignment.centerRight,
-                              child: TextButton.icon(
-                                onPressed: () => _responder(pregunta),
-                                icon: const Icon(Icons.reply),
-                                label: const Text('Responder'),
-                              ),
+                              'Pregunta de ${pregunta.autor}',
+                              style: textos.bodySmall,
                             ),
-                        ],
+                            const SizedBox(height: 12),
+                            if (pregunta.respuestas.isEmpty)
+                              Text(
+                                'Sin respuestas todavía.',
+                                style: textos.bodyMedium?.copyWith(
+                                  fontStyle: FontStyle.italic,
+                                ),
+                              )
+                            else
+                              for (final respuesta in pregunta.respuestas)
+                                Container(
+                                  width: double.infinity,
+                                  margin: const EdgeInsets.only(bottom: 8),
+                                  padding: const EdgeInsets.all(12),
+                                  decoration: BoxDecoration(
+                                    color: colores.surfaceContainerHighest,
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        respuesta.autor,
+                                        style: textos.labelLarge,
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(respuesta.texto),
+                                    ],
+                                  ),
+                                ),
+                            if (puedeResponder)
+                              Align(
+                                alignment: Alignment.centerRight,
+                                child: TextButton.icon(
+                                  onPressed: () => _responder(pregunta),
+                                  icon: const Icon(Icons.reply),
+                                  label: const Text('Responder'),
+                                ),
+                              ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-            ],
-          );
-        },
+              ],
+            );
+          },
+        ),
       ),
     );
   }

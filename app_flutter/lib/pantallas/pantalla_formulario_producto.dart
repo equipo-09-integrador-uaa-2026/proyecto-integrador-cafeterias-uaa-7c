@@ -8,6 +8,7 @@ import '../repositorios/administracion_repositorio.dart';
 import '../repositorios/administracion_repositorio_prueba.dart';
 import '../repositorios/error_datos.dart';
 import '../validaciones/validaciones_producto.dart';
+import '../widgets/contenido_centrado.dart';
 
 class PantallaFormularioProducto extends StatefulWidget {
   final String idEstablecimiento;
@@ -320,83 +321,85 @@ class _PantallaFormularioProductoState
       appBar: AppBar(
         title: Text(_editando ? 'Editar producto' : 'Nuevo producto'),
       ),
-      body: Form(
-        key: _formulario,
-        autovalidateMode: AutovalidateMode.onUserInteraction,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                'Establecimiento: ${widget.nombreEstablecimiento}',
-                style: textos.bodyMedium,
-              ),
-              if (_editando) ...[
-                const SizedBox(height: 8),
+      body: ContenidoCentrado(
+        child: Form(
+          key: _formulario,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
                 Text(
-                  'Vuelve a elegir la categoría del producto antes de guardar.',
-                  style: textos.bodySmall,
+                  'Establecimiento: ${widget.nombreEstablecimiento}',
+                  style: textos.bodyMedium,
                 ),
-              ],
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _nombre,
-                decoration: const InputDecoration(
-                  labelText: 'Nombre *',
-                  border: OutlineInputBorder(),
-                ),
-                maxLength: largoMaximoNombre,
-                validator: validarNombre,
-              ),
-              const SizedBox(height: 8),
-              TextFormField(
-                controller: _descripcion,
-                decoration: const InputDecoration(
-                  labelText: 'Descripción',
-                  border: OutlineInputBorder(),
-                ),
-                maxLength: largoMaximoDescripcion,
-                maxLines: 3,
-                validator: validarDescripcion,
-              ),
-              const SizedBox(height: 8),
-              _campoCategoria(),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _precio,
-                decoration: const InputDecoration(
-                  labelText: 'Precio *',
-                  prefixText: '\$ ',
-                  hintText: '35.50',
-                  border: OutlineInputBorder(),
-                ),
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                validator: validarPrecio,
-              ),
-              const SizedBox(height: 8),
-              SwitchListTile(
-                title: const Text('Disponible'),
-                value: _disponible,
-                onChanged: (valor) => setState(() => _disponible = valor),
-              ),
-              const SizedBox(height: 8),
-              _seccionImagen(),
-              const SizedBox(height: 8),
-              Text('* Campos obligatorios', style: textos.bodySmall),
-              if (_error != null) ...[
+                if (_editando) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    'Vuelve a elegir la categoría del producto antes de guardar.',
+                    style: textos.bodySmall,
+                  ),
+                ],
                 const SizedBox(height: 16),
-                Text(_error!, style: TextStyle(color: colores.error)),
+                TextFormField(
+                  controller: _nombre,
+                  decoration: const InputDecoration(
+                    labelText: 'Nombre *',
+                    border: OutlineInputBorder(),
+                  ),
+                  maxLength: largoMaximoNombre,
+                  validator: validarNombre,
+                ),
+                const SizedBox(height: 8),
+                TextFormField(
+                  controller: _descripcion,
+                  decoration: const InputDecoration(
+                    labelText: 'Descripción',
+                    border: OutlineInputBorder(),
+                  ),
+                  maxLength: largoMaximoDescripcion,
+                  maxLines: 3,
+                  validator: validarDescripcion,
+                ),
+                const SizedBox(height: 8),
+                _campoCategoria(),
+                const SizedBox(height: 16),
+                TextFormField(
+                  controller: _precio,
+                  decoration: const InputDecoration(
+                    labelText: 'Precio *',
+                    prefixText: '\$ ',
+                    hintText: '35.50',
+                    border: OutlineInputBorder(),
+                  ),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  validator: validarPrecio,
+                ),
+                const SizedBox(height: 8),
+                SwitchListTile(
+                  title: const Text('Disponible'),
+                  value: _disponible,
+                  onChanged: (valor) => setState(() => _disponible = valor),
+                ),
+                const SizedBox(height: 8),
+                _seccionImagen(),
+                const SizedBox(height: 8),
+                Text('* Campos obligatorios', style: textos.bodySmall),
+                if (_error != null) ...[
+                  const SizedBox(height: 16),
+                  Text(_error!, style: TextStyle(color: colores.error)),
+                ],
+                const SizedBox(height: 16),
+                FilledButton.icon(
+                  onPressed: _guardando ? null : _guardar,
+                  icon: const Icon(Icons.save),
+                  label: Text(_guardando ? 'Guardando...' : 'Guardar producto'),
+                ),
               ],
-              const SizedBox(height: 16),
-              FilledButton.icon(
-                onPressed: _guardando ? null : _guardar,
-                icon: const Icon(Icons.save),
-                label: Text(_guardando ? 'Guardando...' : 'Guardar producto'),
-              ),
-            ],
+            ),
           ),
         ),
       ),

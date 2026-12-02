@@ -8,6 +8,7 @@ import '../repositorios/administracion_repositorio_prueba.dart';
 import '../repositorios/catalogo_repositorio.dart';
 import '../repositorios/error_datos.dart';
 import '../widgets/carga_asincrona.dart';
+import '../widgets/contenido_centrado.dart';
 import '../widgets/tarjeta_producto.dart';
 import 'pantalla_formulario_producto.dart';
 
@@ -106,41 +107,43 @@ class _PantallaProductosResponsableState
         icon: const Icon(Icons.add),
         label: const Text('Agregar producto'),
       ),
-      body: CargaAsincrona<List<Producto>>(
-        key: ValueKey(_version),
-        cargar: () => widget.repositorio.obtenerProductos(
-          idCampus: establecimiento.idCampus,
-          idEstablecimiento: establecimiento.idEstablecimiento,
-        ),
-        construir: (context, productos) => ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
-          children: [
-            if (productos.isEmpty)
-              const Center(child: Text('Aún no hay productos registrados.'))
-            else
-              for (final producto in productos) ...[
-                TarjetaProducto(
-                  nombre: producto.nombre,
-                  descripcion: producto.descripcion,
-                  precio: producto.precioPesos,
-                  disponible: producto.disponible,
-                  ingredientes: producto.ingredientes,
-                ),
-                SwitchListTile(
-                  secondary: IconButton(
-                    tooltip: 'Editar ${producto.nombre}',
-                    icon: const Icon(Icons.edit_outlined),
-                    onPressed: () => _abrirFormulario(producto),
+      body: ContenidoCentrado(
+        child: CargaAsincrona<List<Producto>>(
+          key: ValueKey(_version),
+          cargar: () => widget.repositorio.obtenerProductos(
+            idCampus: establecimiento.idCampus,
+            idEstablecimiento: establecimiento.idEstablecimiento,
+          ),
+          construir: (context, productos) => ListView(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
+            children: [
+              if (productos.isEmpty)
+                const Center(child: Text('Aún no hay productos registrados.'))
+              else
+                for (final producto in productos) ...[
+                  TarjetaProducto(
+                    nombre: producto.nombre,
+                    descripcion: producto.descripcion,
+                    precio: producto.precioPesos,
+                    disponible: producto.disponible,
+                    ingredientes: producto.ingredientes,
                   ),
-                  title: const Text('Disponible'),
-                  value: producto.disponible,
-                  onChanged: _cambiando.contains(producto.idProducto)
-                      ? null
-                      : (valor) => _cambiarDisponible(producto, valor),
-                ),
-                const SizedBox(height: 8),
-              ],
-          ],
+                  SwitchListTile(
+                    secondary: IconButton(
+                      tooltip: 'Editar ${producto.nombre}',
+                      icon: const Icon(Icons.edit_outlined),
+                      onPressed: () => _abrirFormulario(producto),
+                    ),
+                    title: const Text('Disponible'),
+                    value: producto.disponible,
+                    onChanged: _cambiando.contains(producto.idProducto)
+                        ? null
+                        : (valor) => _cambiarDisponible(producto, valor),
+                  ),
+                  const SizedBox(height: 8),
+                ],
+            ],
+          ),
         ),
       ),
     );

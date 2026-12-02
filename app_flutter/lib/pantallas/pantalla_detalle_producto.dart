@@ -7,6 +7,7 @@ import '../modelos/campus.dart';
 import '../modelos/establecimiento.dart';
 import '../modelos/producto.dart';
 import '../widgets/boton_carrito.dart';
+import '../widgets/contenido_centrado.dart';
 import '../widgets/etiqueta_disponibilidad.dart';
 import '../widgets/selector_cantidad.dart';
 
@@ -81,66 +82,70 @@ class _PantallaDetalleProductoState extends State<PantallaDetalleProducto> {
         title: Text(producto.nombre),
         actions: const [BotonCarrito()],
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Text(
-            '${widget.campus.nombre} › ${widget.cafeteria.nombre} › '
-            '${widget.establecimiento.nombre}',
-            style: textos.bodyMedium,
-          ),
-          const SizedBox(height: 12),
-          // Espacio reservado para la imagen del producto.
-          Container(
-            height: 180,
-            decoration: BoxDecoration(
-              color: colores.primaryContainer,
-              borderRadius: BorderRadius.circular(12),
+      body: ContenidoCentrado(
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            Text(
+              '${widget.campus.nombre} › ${widget.cafeteria.nombre} › '
+              '${widget.establecimiento.nombre}',
+              style: textos.bodyMedium,
             ),
-            child: Icon(
-              Icons.fastfood,
-              size: 72,
-              color: colores.onPrimaryContainer,
+            const SizedBox(height: 12),
+            // Espacio reservado para la imagen del producto.
+            Container(
+              height: 180,
+              decoration: BoxDecoration(
+                color: colores.primaryContainer,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(
+                Icons.fastfood,
+                size: 72,
+                color: colores.onPrimaryContainer,
+              ),
             ),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: Text(producto.nombre, style: textos.headlineSmall),
-              ),
-              Text(
-                '\$${producto.precioPesos.toStringAsFixed(2)}',
-                style: textos.headlineSmall?.copyWith(color: colores.tertiary),
-              ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(producto.nombre, style: textos.headlineSmall),
+                ),
+                Text(
+                  '\$${producto.precioPesos.toStringAsFixed(2)}',
+                  style: textos.headlineSmall?.copyWith(
+                    color: colores.tertiary,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: EtiquetaDisponibilidad(disponible: producto.disponible),
+            ),
+            const SizedBox(height: 16),
+            if (producto.descripcion.isNotEmpty) ...[
+              Text('Descripción', style: textos.titleMedium),
+              const SizedBox(height: 4),
+              Text(producto.descripcion),
+              const SizedBox(height: 16),
             ],
-          ),
-          const SizedBox(height: 8),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: EtiquetaDisponibilidad(disponible: producto.disponible),
-          ),
-          const SizedBox(height: 16),
-          if (producto.descripcion.isNotEmpty) ...[
-            Text('Descripción', style: textos.titleMedium),
+            if (producto.alergenos.isNotEmpty) ...[
+              Text('Alérgenos', style: textos.titleMedium),
+              const SizedBox(height: 4),
+              Text(producto.alergenos),
+              const SizedBox(height: 16),
+            ],
+            Text('Ingredientes', style: textos.titleMedium),
             const SizedBox(height: 4),
-            Text(producto.descripcion),
-            const SizedBox(height: 16),
+            if (producto.ingredientes.isEmpty)
+              const Text('Sin ingredientes registrados.')
+            else
+              for (final ingrediente in producto.ingredientes)
+                Text('• $ingrediente'),
           ],
-          if (producto.alergenos.isNotEmpty) ...[
-            Text('Alérgenos', style: textos.titleMedium),
-            const SizedBox(height: 4),
-            Text(producto.alergenos),
-            const SizedBox(height: 16),
-          ],
-          Text('Ingredientes', style: textos.titleMedium),
-          const SizedBox(height: 4),
-          if (producto.ingredientes.isEmpty)
-            const Text('Sin ingredientes registrados.')
-          else
-            for (final ingrediente in producto.ingredientes)
-              Text('• $ingrediente'),
-        ],
+        ),
       ),
       bottomNavigationBar: SafeArea(
         child: Padding(

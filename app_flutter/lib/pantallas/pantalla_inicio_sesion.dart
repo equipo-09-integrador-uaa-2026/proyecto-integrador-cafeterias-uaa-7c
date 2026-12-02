@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../estado/proveedor_sesion.dart';
 import '../repositorios/error_datos.dart';
+import '../widgets/contenido_centrado.dart';
 
 class PantallaInicioSesion extends StatefulWidget {
   const PantallaInicioSesion({super.key});
@@ -53,60 +54,62 @@ class _PantallaInicioSesionState extends State<PantallaInicioSesion> {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Inicio de sesión')),
-      body: Form(
-        key: _formulario,
-        child: ListView(
-          padding: const EdgeInsets.all(24),
-          children: [
-            const Text(
-              'Inicia sesión para hacer pedidos y, si administras un '
-              'establecimiento, acceder a su panel.',
-            ),
-            const SizedBox(height: 24),
-            TextFormField(
-              controller: _correo,
-              decoration: const InputDecoration(
-                labelText: 'Correo',
-                border: OutlineInputBorder(),
+      body: ContenidoCentrado(
+        child: Form(
+          key: _formulario,
+          child: ListView(
+            padding: const EdgeInsets.all(24),
+            children: [
+              const Text(
+                'Inicia sesión para hacer pedidos y, si administras un '
+                'establecimiento, acceder a su panel.',
               ),
-              keyboardType: TextInputType.emailAddress,
-              autofillHints: const [AutofillHints.email],
-              validator: (valor) {
-                final texto = valor?.trim() ?? '';
-                if (texto.isEmpty) return 'El correo es obligatorio.';
-                if (!texto.contains('@')) return 'Escribe un correo válido.';
-                return null;
-              },
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _contrasena,
-              decoration: const InputDecoration(
-                labelText: 'Contraseña',
-                border: OutlineInputBorder(),
+              const SizedBox(height: 24),
+              TextFormField(
+                controller: _correo,
+                decoration: const InputDecoration(
+                  labelText: 'Correo',
+                  border: OutlineInputBorder(),
+                ),
+                keyboardType: TextInputType.emailAddress,
+                autofillHints: const [AutofillHints.email],
+                validator: (valor) {
+                  final texto = valor?.trim() ?? '';
+                  if (texto.isEmpty) return 'El correo es obligatorio.';
+                  if (!texto.contains('@')) return 'Escribe un correo válido.';
+                  return null;
+                },
               ),
-              obscureText: true,
-              autofillHints: const [AutofillHints.password],
-              validator: (valor) => (valor ?? '').isEmpty
-                  ? 'La contraseña es obligatoria.'
-                  : null,
-            ),
-            if (_error != null) ...[
               const SizedBox(height: 16),
-              Text(_error!, style: TextStyle(color: colores.error)),
+              TextFormField(
+                controller: _contrasena,
+                decoration: const InputDecoration(
+                  labelText: 'Contraseña',
+                  border: OutlineInputBorder(),
+                ),
+                obscureText: true,
+                autofillHints: const [AutofillHints.password],
+                validator: (valor) => (valor ?? '').isEmpty
+                    ? 'La contraseña es obligatoria.'
+                    : null,
+              ),
+              if (_error != null) ...[
+                const SizedBox(height: 16),
+                Text(_error!, style: TextStyle(color: colores.error)),
+              ],
+              const SizedBox(height: 24),
+              FilledButton(
+                onPressed: _cargando ? null : _iniciarSesion,
+                child: _cargando
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Text('Iniciar sesión'),
+              ),
             ],
-            const SizedBox(height: 24),
-            FilledButton(
-              onPressed: _cargando ? null : _iniciarSesion,
-              child: _cargando
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Text('Iniciar sesión'),
-            ),
-          ],
+          ),
         ),
       ),
     );
