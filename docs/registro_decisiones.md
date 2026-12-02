@@ -5195,7 +5195,7 @@ No se incorporaron archivos indice.md.
 
 **Pull Request:** #127.
 
-## DEC-036 — Validación consolidada de consultas distribuidas PostgreSQL
+## DEC-037 — Validación consolidada de consultas distribuidas PostgreSQL
 
 **Fecha:** 01/12/2026.
 
@@ -5398,7 +5398,7 @@ Se utilizaron exclusivamente datos sintéticos e infraestructura experimental. N
 
 **Pull Request:** #129.
 
-## DEC-037 — Descubrimiento autorizado de red y servicios mediante Nmap
+## DEC-038 — Descubrimiento autorizado de red y servicios mediante Nmap
 
 - **Fecha:** 2026-12-01.
 - **Responsable(s):** Vanessa Carolina Torres Rojas (@carii-tr).
@@ -5517,7 +5517,7 @@ La conservación operativa de los servicios no constituye una verificación exha
 
 **Bitácora IA:** `docs/bitacora_ia.md`.
 
-## DEC-038 — Auditoría no destructiva de contenedores Docker y puertos expuestos
+## DEC-039 — Auditoría no destructiva de contenedores Docker y puertos expuestos
 
 - **Fecha:** 2026-12-01.
 - **Responsable(s):** Vanessa Carolina Torres Rojas (@carii-tr).
@@ -5683,7 +5683,7 @@ La conservación operativa no constituye una verificación exhaustiva de integri
 
 **Commit de implementación:** `d0429ea`.
 
-## DEC-039 — Validación complementaria de HTTPS/TLS y preparación de la integración segura con Flutter
+## DEC-040 — Validación complementaria de HTTPS/TLS y preparación de la integración segura con Flutter
 
 - **Fecha:** 2026-12-01.
 - **Responsable de la implementación original:** Valeria Bernal Salcedo.
@@ -5919,7 +5919,7 @@ El Issue #20 deberá permanecer abierto hasta satisfacer dichos criterios.
 
 **Commit de documentación y evidencias:** `6333a13`.
 
-## DEC-040 — Fortalecimiento de autenticación y limitación temporal de intentos
+## DEC-041 — Fortalecimiento de autenticación y limitación temporal de intentos
 
 **Fecha:** 02/12/2026.
 
@@ -6051,3 +6051,141 @@ Se recuperó el acceso mediante HTTP 200 aproximadamente 68.67 segundos después
 **Pull Request:** pendiente de creación.
 
 **GitHub Actions:** pendiente de ejecución sobre el nuevo PR.
+
+## DEC-042 — Validación de autorización por rol y aislamiento de establecimientos
+
+**Fecha:** 02/12/2026.
+
+**Responsable:** Valeria Bernal Salcedo.
+
+**Área:** Seguridad en Sistemas de Cómputo y Programación en Python.
+
+**Estado:** Validado localmente; pendiente de integración.
+
+### Contexto
+
+SEG-15 requiere asegurar que cada negocio edite únicamente sus propios productos y menús, presentando pruebas de autorización cruzada.
+
+El backend ya dispone de autenticación JWT, consultas de roles y asignaciones, comprobaciones preliminares en los servicios de negocio y revalidación transaccional en los repositorios PostgreSQL.
+
+También existe una política de protección de productos compartidos y gestión centralizada de responsables.
+
+### Alternativas consideradas
+
+1. Rediseñar los servicios y mecanismos de autorización existentes.
+2. Incorporar una nueva capa de autorización directamente mediante políticas de seguridad por filas de PostgreSQL.
+3. Reutilizar los controles existentes, ampliar las pruebas de seguridad y realizar modificaciones únicamente si se identifican fallos.
+4. Limitar la validación a pruebas manuales mediante Swagger.
+
+### Decisión adoptada
+
+Se seleccionó la tercera alternativa.
+
+Se conservaron los módulos de producción y se incorporaron pruebas específicas de autorización cruzada, comprobación transaccional y validación real mediante FastAPI y PostgreSQL.
+
+La autorización sigue dependiendo de los roles y asignaciones vigentes en PostgreSQL.
+
+Se mantiene la política de:
+
+- Autorizar responsables únicamente sobre establecimientos activos asignados.
+- Autorizar al administrador general conforme a las reglas de integridad.
+- Rechazar operaciones administrativas de usuarios generales.
+- Comprobar la asociación entre establecimiento y producto.
+- Proteger los datos generales e imágenes de productos compartidos.
+- Permitir modificaciones independientes del menú correspondiente a cada establecimiento.
+- Revalidar los permisos dentro de las transacciones de escritura.
+
+### Justificación
+
+La arquitectura existente contiene los mecanismos principales necesarios para el cumplimiento de SEG-15.
+
+La incorporación de pruebas complementarias permite acreditar su funcionamiento sin introducir cambios innecesarios ni romper los contratos de integración con Flutter.
+
+Se seleccionó una estrategia que combina pruebas HTTP, pruebas de repositorios con conexiones simuladas y pruebas reales contra PostgreSQL.
+
+### Validación
+
+Se obtuvieron:
+
+- 66 pruebas nuevas de autorización HTTP aprobadas.
+- 12 pruebas transaccionales nuevas aprobadas.
+- 78 pruebas nuevas SEG-15.
+- 163 pruebas en la suite específica combinada.
+- 87 % de cobertura específica.
+- 582 pruebas totales del backend aprobadas.
+- 93.89 % de cobertura general.
+- 57 comprobaciones HTTP reales satisfactorias, según el resultado final reportado.
+- Ruff aprobado.
+- Bandit con cero hallazgos altos, cero medios y cuatro bajos preexistentes.
+- pip-audit sin vulnerabilidades conocidas en las dependencias auditables.
+
+Se comprobó la autorización de responsables sobre establecimientos propios, el rechazo de operaciones cruzadas, la protección de productos compartidos y la independencia de sus menús.
+
+También se verificó que la revocación de una asignación impide nuevas operaciones administrativas no autorizadas utilizando un JWT todavía vigente.
+
+### Incidencias
+
+Durante la validación se presentaron incidencias relacionadas con credenciales sintéticas rechazadas, el límite de autenticación SEG-14 y una referencia de categoría incorrecta.
+
+Se ajustaron los datos de laboratorio y el script de integración para respetar Retry-After y mejorar el diagnóstico.
+
+La primera ejecución completa produjo 49 de 57 comprobaciones satisfactorias. Tras la corrección de los datos de entrada, se reportó la aprobación de las 57 comprobaciones.
+
+No fue necesario modificar los módulos de producción.
+
+### Consecuencias positivas
+
+- Se acredita el requisito principal de autorización cruzada.
+- Se amplía la cobertura de pruebas de seguridad.
+- Se conserva la arquitectura de administración existente.
+- Se mantiene la compatibilidad del contrato API.
+- Se comprueba la separación entre autenticación y autorización.
+- Se protege el catálogo frente a modificaciones cruzadas.
+- Se obtiene un procedimiento reproducible de integración.
+- Se aprovechan los mecanismos de auditoría desarrollados en SEG-17.
+
+### Limitaciones y riesgos residuales
+
+- Las pruebas reales se realizaron contra una sola instancia PostgreSQL local.
+- Las pruebas transaccionales automatizadas utilizan conexiones simuladas.
+- No se acredita exhaustivamente la seguridad bajo carreras concurrentes entre revocación y escritura.
+- SERIALIZABLE no sustituye pruebas específicas de concurrencia.
+- Los productos compartidos no pueden editarse globalmente mediante los endpoints actuales, incluso por un administrador general.
+- La revocación de permisos no invalida el JWT como mecanismo de identificación.
+- Las credenciales técnicas de escritura deben permanecer exclusivamente en el servidor.
+- No se implementaron políticas adicionales RLS en PostgreSQL.
+- No se acredita el comportamiento del sistema distribuido entre nodos.
+- Los controles visuales de Flutter no sustituyen la autorización del backend.
+- No se realizó una validación completa de extremo a extremo desde Flutter.
+- Las comprobaciones de integración no constituyen una auditoría integral.
+- Los registros de auditoría existentes no proporcionan necesariamente trazabilidad exhaustiva de cada recurso modificado.
+
+### Conservación y limpieza
+
+Se establece un procedimiento de limpieza controlada de productos, menús e imágenes sintéticas y de la asignación temporal del responsable B.
+
+El establecimiento B debe quedar desactivado para conservar la integridad de sus relaciones y del foro generado automáticamente.
+
+Se conservan las evidencias, el reporte de integración y los registros de auditoría.
+
+### Trazabilidad
+
+**Rúbrica:** SEG-15.
+
+**Issue:** #152.
+
+**Rama:** `feature/seg15-autorizacion-cruzada`.
+
+**Documentación:** `docs/seguridad/seg15_autorizacion.md`.
+
+**Evidencias:** `docs/seguridad/evidencias/issue_152/`.
+
+**Script:** `backend/scripts/verificar_seg15.py`.
+
+**Bitácora IA:** `docs/bitacora_ia.md`.
+
+**Commit:** pendiente.
+
+**Pull Request:** pendiente.
+
+**GitHub Actions:** pendiente.
