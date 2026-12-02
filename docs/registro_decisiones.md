@@ -5682,3 +5682,239 @@ La conservación operativa no constituye una verificación exhaustiva de integri
 **Bitácora IA:** `docs/bitacora_ia.md`.
 
 **Commit de implementación:** `d0429ea`.
+
+## DEC-039 — Validación complementaria de HTTPS/TLS y preparación de la integración segura con Flutter
+
+- **Fecha:** 2026-12-01.
+- **Responsable de la implementación original:** Valeria Bernal Salcedo.
+- **Responsable de la validación complementaria:** Vanessa Carolina Torres Rojas (@carii-tr).
+- **Estado:** Propuesta técnica validada experimentalmente en localhost, pendiente de integración completa y aprobación del equipo.
+- **Materia:** Seguridad en Sistemas de Cómputo I.
+- **Rúbrica:** SEG-08.
+- **Entrega original:** Segunda entrega (18/11/2026).
+
+### Contexto
+
+El sistema Cafeterías UAA utiliza Flutter como cliente multiplataforma y FastAPI como backend para el consumo de información y la ejecución de operaciones del sistema.
+
+La implementación original de SEG-08 incorporó scripts para generar certificados autofirmados de desarrollo, iniciar FastAPI mediante HTTPS y verificar la confianza e identidad del servidor.
+
+Se requiere comprobar que esta implementación permanece funcional después de incorporar las funcionalidades posteriores del backend y preparar su integración con Flutter.
+
+La validación debe preservar el trabajo original, evitar modificaciones innecesarias y distinguir las pruebas locales del despliegue compartido.
+
+### Alternativas consideradas
+
+1. **Mantener exclusivamente HTTP durante la integración:** facilita la conectividad inicial, pero no proporciona cifrado ni autenticación del servidor mediante TLS y no permite acreditar SEG-08.
+
+2. **Reemplazar inmediatamente la implementación existente por un proxy inverso con terminación TLS:** permite preparar una arquitectura de despliegue compartido, pero requiere acordar la dirección del servidor, certificados, redes, puertos y configuración de los clientes.
+
+3. **Reutilizar y validar la implementación HTTPS existente antes de integrar Flutter:** permite comprobar los controles criptográficos y el comportamiento de FastAPI, conservar el trabajo original y preparar instrucciones reproducibles sin modificar prematuramente la infraestructura.
+
+### Decisión tomada
+
+Reutilizar los scripts y las pruebas originales de SEG-08 para realizar una validación técnica complementaria mediante HTTPS local.
+
+La validación comprende:
+
+- Diagnóstico del entorno y dependencias.
+- Generación y protección de certificados.
+- Verificación de propiedades criptográficas y vigencia.
+- Correspondencia entre certificado y llave privada.
+- Ejecución de FastAPI mediante HTTPS en 127.0.0.1:8443.
+- Validación de confianza e identidad del servidor.
+- Identificación del protocolo TLS y suite criptográfica negociados.
+- Pruebas negativas de seguridad.
+- Reproducción local de los controles de Python CI.
+- Revisión de la configuración URL_API de Flutter.
+- Validación dinámica de CORS mediante HTTPS.
+- Conciliación final del entorno de pruebas.
+
+Se mantiene la validación obligatoria del certificado y de la identidad del servidor.
+
+Para el entorno compartido se conserva la propuesta original de utilizar un proxy inverso con terminación TLS delante de FastAPI, sujeta a coordinación y aprobación del equipo.
+
+No se declara implementada dicha arquitectura durante esta actividad.
+
+### Justificación con datos del sistema
+
+| Indicador | Resultado observado |
+|---|---|
+| Etapas de validación local | 9/9 |
+| Algoritmo de llave | RSA |
+| Longitud de llave | 3072 bits |
+| Algoritmo de firma | SHA-256 |
+| Correspondencia certificado y llave | Correcta |
+| Identidades verificadas | 2/2 |
+| Dirección de escucha | 127.0.0.1 |
+| Puerto HTTPS | 8443 |
+| Protocolo negociado | TLS 1.3 |
+| Suite criptográfica | TLS_AES_256_GCM_SHA384 |
+| Cifrado simétrico | 256 bits |
+| Pruebas negativas TLS | 3/3 |
+| Pruebas automatizadas específicas TLS | 2/2 |
+| Pruebas generales del backend | 422/422 |
+| Cobertura mínima requerida | 60 % |
+| Cobertura obtenida | 94.16 % |
+| Ruff | Aprobado |
+| Bandit: severidad baja | 4 |
+| Bandit: severidad media | 0 |
+| Bandit: severidad alta | 0 |
+| Vulnerabilidades conocidas en dependencias auditadas | 0 |
+| Pruebas dinámicas CORS | 2/2 |
+| Repositorios Flutter con URL configurable | 5 |
+| Incidencias de ejecución recuperadas | 1 |
+| Evidencias complementarias | 52 |
+| Evidencias originales conservadas | 6/6 |
+| Enlaces de evidencias verificados | 29/29 |
+| Archivos de código fuente modificados | 0 |
+
+Las pruebas específicas TLS se encuentran incluidas en las 422 pruebas generales.
+
+Los resultados de pip-audit corresponden exclusivamente a las dependencias que pudieron ser auditadas.
+
+### Controles de seguridad comprobados
+
+- Exclusión del material criptográfico mediante .gitignore.
+- Protección contra sobrescritura accidental de certificados.
+- Certificado vigente durante las pruebas.
+- Autenticación de servidor mediante identidades localhost y 127.0.0.1.
+- Verificación obligatoria de certificados.
+- Comprobación del nombre del servidor.
+- Rechazo de certificados autofirmados sin confianza explícita.
+- Rechazo de identidades incorrectas.
+- Rechazo de solicitudes HTTP sin TLS sobre el puerto HTTPS evaluado.
+- Restricción de Uvicorn a la interfaz loopback.
+- Configuración CORS mediante orígenes explícitos.
+- Rechazo de solicitudes preflight de orígenes no autorizados.
+
+### Preparación de la integración con Flutter
+
+Se identificó que Flutter utiliza el parámetro URL_API mediante String.fromEnvironment.
+
+Los repositorios de catálogo, autenticación, administración, pedidos y foros reciben dicha dirección.
+
+Para pruebas locales de Flutter Web se propone utilizar:
+
+- Origen del cliente: http://localhost:8080.
+- Dirección de la API: https://localhost:8443.
+- Variable CAFETERIAS_CORS_ORIGINS: http://localhost:8080.
+
+Esta configuración fue validada desde el backend mediante solicitudes preflight HTTPS.
+
+La conexión desde Flutter requiere configurar correctamente la confianza del certificado según la plataforma.
+
+Para Android y dispositivos externos deberá establecerse una dirección accesible y utilizarse un certificado cuya identidad corresponda al servidor.
+
+No se compartirán llaves privadas ni se utilizarán mecanismos de aceptación indiscriminada de certificados.
+
+La configuración definitiva deberá acordarse entre las responsables de Flutter, Python, Ingeniería de Datos y Seguridad.
+
+### Incidencia INC-SEG08-01
+
+Durante el primer intento de validación dinámica de CORS se produjo un timeout de lectura.
+
+Las comprobaciones posteriores presentaron un timeout durante la negociación TLS.
+
+Durante el apagado del servidor se observó un AssertionError de asyncio.
+
+Se realizó un reinicio controlado de Uvicorn, previa comprobación de liberación del puerto 8443.
+
+Las pruebas posteriores confirmaron:
+
+- Recuperación de HTTPS.
+- HTTP 200 para el origen CORS autorizado.
+- HTTP 400 para el origen CORS no autorizado.
+- Ausencia de la cabecera de autorización para el origen rechazado.
+- Funcionamiento posterior del endpoint /health.
+
+La causa raíz de la incidencia no pudo confirmarse.
+
+No fue necesario modificar código fuente, certificados ni infraestructura.
+
+### Consecuencias y riesgos
+
+**Positivas:**
+
+- Se conserva y valida la implementación original de SEG-08.
+- Se confirma el establecimiento de conexiones TLS 1.3.
+- Se comprueba el rechazo de conexiones incorrectas.
+- Se reproducen satisfactoriamente los controles locales de calidad.
+- Se obtiene una configuración CORS comprobada mediante HTTPS.
+- Se reduce el trabajo pendiente para la integración con Flutter.
+- Se mantienen protegidos los archivos criptográficos.
+- Se documentan procedimientos y evidencias reproducibles.
+
+**Limitaciones:**
+
+- Las pruebas se realizaron exclusivamente en localhost.
+- FastAPI se ejecutó en modo demostración, sin persistencia configurada.
+- Los certificados son autofirmados y de vigencia limitada.
+- No se comprobó la conexión real desde Flutter.
+- No se comprobó accesibilidad desde dispositivos externos.
+- No se implementó el proxy inverso propuesto.
+- No se modificaron las reglas de firewall.
+- No se evaluó el cifrado de las conexiones con PostgreSQL o MongoDB.
+- Se registraron cuatro hallazgos de severidad baja en Bandit.
+- El paquete local cafeterias-uaa-api no pudo ser auditado mediante PyPI.
+- Se registró una advertencia de compatibilidad de Starlette durante pytest.
+- La causa raíz de INC-SEG08-01 permanece sin confirmar.
+- Está pendiente una nueva ejecución de GitHub Actions.
+- Está pendiente la revisión independiente.
+
+### Seguridad y conservación
+
+La validación reutilizó los scripts originales sin modificar el código fuente de FastAPI o Flutter.
+
+No se modificaron contenedores, redes Docker, bases de datos, volúmenes ni reglas de firewall.
+
+No se instalaron certificados en los almacenes de confianza del sistema operativo.
+
+La llave privada permaneció en backend/generated/tls/, excluida del control de versiones.
+
+Al finalizar las pruebas se detuvo Uvicorn, se eliminó la variable temporal de CORS y se comprobó la liberación del puerto 8443.
+
+Las seis evidencias originales fueron reubicadas sin modificar su contenido, comprobando la igualdad de hashes Git y la detección de renombramientos con similitud del 100 %.
+
+Las 52 evidencias complementarias fueron clasificadas y renombradas conservando sus hashes SHA-256.
+
+### Criterio de cumplimiento
+
+La validación técnica local complementaria se considera satisfactoria.
+
+El cumplimiento completo de SEG-08 permanece pendiente hasta acreditar la comunicación HTTPS real entre Flutter y FastAPI en el entorno compartido, verificar GitHub Actions y realizar la revisión independiente correspondiente.
+
+El Issue #20 deberá permanecer abierto hasta satisfacer dichos criterios.
+
+### Trazabilidad
+
+**Issue:** #20 — SEG-08.
+
+**Pull Request:** pendiente de creación.
+
+**Rama:** `feature/seg08-https-tls`.
+
+**Documentación técnica:** `docs/seguridad/seg08_https_tls.md`.
+
+**Scripts originales:**
+
+- `backend/scripts/generar_certificado_tls.py`.
+- `backend/scripts/verificar_https.py`.
+
+**Pruebas relacionadas:**
+
+- `backend/tests/test_tls_local.py`.
+- `backend/tests/test_cors_flutter.py`.
+
+**Configuración relacionada:**
+
+- `backend/pyproject.toml`.
+- `.github/workflows/python-ci.yml`.
+- `backend/src/cafeterias_api/security/cors.py`.
+- `app_flutter/lib/main.dart`.
+
+**Evidencias:** `docs/seguridad/evidencias/issue_20/` — 58 capturas PNG, correspondientes a seis evidencias originales y 52 complementarias.
+
+**Bitácora IA:** `docs/bitacora_ia.md`.
+
+**Commit de documentación y evidencias:** `6333a13`.
