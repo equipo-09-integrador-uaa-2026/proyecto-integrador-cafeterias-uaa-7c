@@ -41,4 +41,19 @@ class Producto {
   }
 
   double get precioPesos => precioCentavos / 100;
+
+  // Convierte el producto al mismo formato que usa la API,
+  // para poder guardarlo y leerlo después con desdeJson.
+  Map<String, dynamic> aJson() => {
+    'id_producto': idProducto,
+    'id_establecimiento': idEstablecimiento,
+    'id_campus': idCampus,
+    'nombre': nombre,
+    'descripcion': descripcion,
+    'alergenos': alergenos,
+    'imagen_url': imagenUrl,
+    'precio_centavos': precioCentavos,
+    'disponible': disponible,
+    'ingredientes': ingredientes,
+  };
 }
