@@ -19,6 +19,12 @@ class AutenticacionRepositorioPrueba implements AutenticacionRepositorio {
       nombre: 'Cliente de prueba',
       roles: ['USUARIO_GENERAL'],
     ),
+
+      'admin@example.invalid': Perfil(
+      idUsuario: 'usuario-admin',
+      nombre: 'Administrador de prueba',
+      roles: ['USUARIO_GENERAL', 'ADMIN_GENERAL'],
+    ),
   };
 
   @override

@@ -254,6 +254,10 @@ class CatalogoRepositorioPrueba implements CatalogoRepositorio {
   }
 
   @override
+  Future<List<Establecimiento>> obtenerTodosLosEstablecimientos() async =>
+      _establecimientos;
+
+  @override
   Future<List<Producto>> obtenerProductos({
     required int idCampus,
     required String idEstablecimiento,
