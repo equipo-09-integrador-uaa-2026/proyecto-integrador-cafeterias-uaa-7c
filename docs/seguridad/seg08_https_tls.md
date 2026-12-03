@@ -690,6 +690,33 @@ No se deberá utilizar `badCertificateCallback` para aceptar indiscriminadamente
 
 Los comandos de Flutter son instrucciones propuestas y todavía no constituyen evidencias de ejecución satisfactoria.
 
+### 11.6. Resultado de la integración con Flutter Web
+
+**Responsable:** Valeria Paola Chávez Flores
+**Fecha:** 2 de diciembre de 2026
+**Equipo:** macOS (Apple Silicon), Chrome, Flutter 3.47.7.
+
+Se siguió el procedimiento de las secciones 11.1 y 11.2 con un certificado generado localmente y la API conectada a PostgreSQL local.
+
+1. `verificar_https.py` confirmó el certificado y la identidad TLS de `https://localhost:8443/health`.
+2. Se agregó temporalmente el certificado de prueba como confiable, solo para SSL, en el llavero del usuario de macOS (`security add-trusted-cert -r trustRoot -p ssl -k ~/Library/Keychains/login.keychain-db`). No se desactivó la validación TLS en Flutter ni se usó `badCertificateCallback`.
+3. Flutter Web se ejecutó con `--web-hostname localhost --web-port 8080 --dart-define=URL_API=https://localhost:8443`.
+
+| Prueba | Resultado | Evidencia |
+|---|---|---|
+| Chrome acepta el certificado confiado explícitamente | Conexión segura | `issue20_flutter_01_certificado_confiable.png` |
+| Catálogo (campus, cafeterías, establecimientos y productos) desde la API | Correcto | `issue20_flutter_02_catalogo_https.png` |
+| Las peticiones de la app se dirigen a `https://localhost:8443` | Correcto | `issue20_flutter_03_peticion_https.png` |
+| Consola sin errores de certificado ni de CORS | Correcto | `issue20_flutter_04_consola_sin_errores.png` |
+| Inicio de sesión con usuario de prueba mediante HTTPS | Correcto | `issue20_flutter_05_login_https.png` |
+| Sin la confianza explícita, Chrome rechaza el certificado | Rechazado (esperado) | `issue20_flutter_06_sin_confianza_rechazado.png` |
+
+Al terminar, se eliminó el certificado del llavero mediante su huella SHA-1 (`security delete-certificate -Z`) y su ajuste de confianza (`security remove-trusted-cert`), y el navegador volvió a rechazarlo como no confiable.
+
+La aplicación web se sirvió desde el servidor de desarrollo de Flutter en `http://localhost:8080`; la protección TLS evaluada corresponde a la comunicación con la API. La publicación de la app web con HTTPS forma parte de FL-38.
+
+**Pendientes:** Flutter Windows (11.3), Flutter Android (11.4) y entorno compartido (sección 12).
+
 ## 12. Integración futura con Docker y entorno compartido
 
 Para el entorno compartido se propone:
@@ -711,7 +738,7 @@ No se realizaron cambios en Docker, firewall ni almacenes de certificados durant
 
 - La validación HTTPS se realizó exclusivamente en localhost.
 - FastAPI se ejecutó en modo demostración, sin persistencia configurada.
-- No se ha demostrado la comunicación HTTPS real desde Flutter.
+- La comunicación HTTPS real desde Flutter se demostró en Flutter Web en localhost (sección 11.6); faltan Windows, Android y el entorno compartido.
 - No se ha establecido la dirección definitiva del servidor compartido.
 - La arquitectura con proxy inverso y terminación TLS continúa pendiente de implementación y validación.
 - No se ha comprobado la comunicación cifrada desde dispositivos externos.
