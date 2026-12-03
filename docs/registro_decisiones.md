@@ -6783,7 +6783,130 @@ El Issue #33 permanecerá abierto mientras no se acrediten los criterios pendien
 
 **GitHub Actions:** pendiente de verificación.
 
-## DEC-047 — Firewall restrictivo mediante nftables en espacios de nombres de red aislados
+## DEC-047 — Criptografía aplicada a reportes de auditoría y gestión de secretos
+
+**Fecha:** 02/12/2026.
+
+**Responsable:** Valeria Bernal Salcedo.
+
+**Área:** Seguridad en Sistemas de Cómputo.
+
+**Estado:** Implementado y validado localmente; pendiente de integración.
+
+### Contexto
+
+Los requisitos SEG-19, SEG-20 y SEG-21 solicitan demostrar almacenamiento seguro de contraseñas, cifrado simétrico de información sensible y firma o verificación de integridad mediante un par de llaves.
+
+El proyecto ya dispone de hashing Argon2id, autenticación JWT, HTTPS/TLS, SSH y mecanismos de cifrado de almacenamiento demostrados durante Ingeniería de Datos.
+
+Se requiere complementar estas implementaciones sin modificar innecesariamente los servicios existentes.
+
+### Alternativas consideradas
+
+1. Incorporar un segundo mecanismo de hashing de contraseñas.
+2. Cifrar directamente columnas de PostgreSQL utilizadas por los servicios.
+3. Desarrollar ejemplos criptográficos independientes del proyecto.
+4. Reutilizar Argon2id y aplicar cifrado autenticado y firma digital a reportes sintéticos de auditoría.
+5. Implementar infraestructura centralizada de gestión de claves y certificados.
+
+### Decisión adoptada
+
+Se seleccionó la cuarta alternativa.
+
+Se reutiliza el hashing Argon2id desarrollado y validado en SEG-14 para satisfacer SEG-19.
+
+Para SEG-20 se utiliza AES-256-GCM, con claves de 256 bits y nonces aleatorios de 96 bits.
+
+Para SEG-21 se utiliza Ed25519, con una llave privada temporal para firmar y una llave pública para verificar.
+
+Ambos mecanismos se aplican a un reporte de diez eventos sintéticos generado mediante la demostración existente de SEG-17.
+
+Las claves secretas se generan durante cada ejecución y no se guardan deliberadamente en archivos.
+
+La herramienta se implementa en `backend/scripts/demostrar_criptografia.py`, utilizando la dependencia de desarrollo cryptography.
+
+También se actualizan `.env.example`, `.gitignore` y la documentación de SEG-22.
+
+### Justificación
+
+La alternativa seleccionada demuestra los requisitos criptográficos mediante información representativa del sistema.
+
+Permite conservar la arquitectura existente, evitar duplicación de mecanismos y realizar pruebas positivas y negativas reproducibles.
+
+AES-GCM proporciona confidencialidad y autenticación del contenido.
+
+Ed25519 proporciona integridad y autenticidad criptográfica respecto al par de llaves utilizado.
+
+La generación temporal de claves reduce la necesidad de almacenar secretos durante el laboratorio.
+
+### Validación
+
+- Diez cuentas sintéticas inspeccionadas en PostgreSQL.
+- Ocho cuentas con formato Argon2id y hashes de 97 caracteres.
+- Dos cuentas de demostración deshabilitadas.
+- Cero cuentas clasificadas en otros formatos.
+- 15 pruebas nuevas de cifrado simétrico aprobadas.
+- Seis pruebas nuevas de firma digital e integración aprobadas.
+- 21 pruebas criptográficas nuevas aprobadas.
+- Cobertura específica del script del 45 %.
+- Diez comprobaciones criptográficas reales aprobadas.
+- Reporte original de 1 858 bytes y cifrado de 1 891 bytes.
+- Igualdad del contenido original y recuperado.
+- SHA-256 coincidente.
+- Firma Ed25519 de 64 bytes.
+- Llave pública de 32 bytes.
+- Rechazo de claves, contenido cifrado, firmas y mensajes alterados según los escenarios evaluados.
+- 613 pruebas totales del backend aprobadas.
+- Cobertura general del 93.95 %.
+- Ruff aprobado.
+- Bandit sin hallazgos medios o altos.
+- Cuatro hallazgos bajos preexistentes en el backend y dos bajos en el nuevo script.
+- pip-audit sin vulnerabilidades conocidas en dependencias auditables.
+- Exclusiones de secretos verificadas.
+
+### Consecuencias positivas
+
+- Se reutilizan controles criptográficos existentes.
+- Se demuestra el cifrado de información representativa del sistema.
+- Se demuestra firma digital y verificación de contenido alterado.
+- Se evitan cambios innecesarios en PostgreSQL y Flutter.
+- Se incorporan pruebas reproducibles.
+- Se actualiza la configuración externa del backend.
+- Se fortalece la exclusión de archivos sensibles.
+- Se conserva la trazabilidad con SEG-14, SEG-17 y SEG-22.
+
+### Limitaciones y riesgos residuales
+
+- El cifrado se aplica únicamente a reportes sintéticos de laboratorio.
+- Las claves simétricas y privadas son temporales.
+- No se implementan almacenamiento persistente, rotación ni recuperación de llaves.
+- El archivo cifrado no puede recuperarse después de perder su clave.
+- No se implementa una infraestructura institucional de confianza para llaves públicas.
+- No se acredita cifrado automático de todas las bitácoras ni de bases de datos productivas.
+- La cobertura del script es del 45 %, complementada mediante una demostración independiente.
+- Se conservan dos hallazgos bajos de Bandit relacionados con subprocess, justificados por la ejecución controlada de un script local.
+- Las búsquedas de secretos utilizan patrones seleccionados y no constituyen una auditoría exhaustiva.
+- No se acredita una implementación criptográfica integral de producción.
+
+### Trazabilidad
+
+**Rúbrica:** SEG-19, SEG-20, SEG-21 y revisión SEG-22.
+
+**Issue:** #162.
+
+**Rama:** `feature/seg-criptografia-secretos`.
+
+**Documentación técnica:** `docs/seguridad/seg19_seg20_seg21_criptografia.md`.
+
+**Gestión de secretos:** `docs/seguridad/seg22_secretos.md`.
+
+**Evidencias:** `docs/seguridad/evidencias/issue_162/`.
+
+**Script:** `backend/scripts/demostrar_criptografia.py`.
+
+**Pruebas:** `backend/tests/test_seg20_seg21_criptografia.py`.
+
+## DEC-048 — Firewall restrictivo mediante nftables en espacios de nombres de red aislados
 
 - **Fecha:** 2026-12-02.
 - **Responsable:** Vanessa Carolina Torres Rojas (@carii-tr).
