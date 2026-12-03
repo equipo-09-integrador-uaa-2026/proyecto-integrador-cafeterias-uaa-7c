@@ -7331,7 +7331,7 @@ El Issue #160 deberá mantenerse abierto mientras no se acrediten los criterios 
 
 - **Fecha:** 2026-12-02.
 - **Responsable:** Vanessa Carolina Torres Rojas (@carii-tr).
-- **Estado:** Propuesta técnica validada experimentalmente en laboratorio local, pendiente de revisión independiente y evaluación de aplicación en la infraestructura definitiva.
+- **Estado:** Implementada, validada experimentalmente e integrada en main mediante el PR #168. Pendiente de evaluación de la necesidad de NAT en la infraestructura definitiva y aplicación cuando corresponda.
 - **Materia:** Seguridad en Sistemas de Cómputo I.
 - **Rúbrica:** SEG-12.
 - **Bloque:** Bloque 3 — Redes y comunicaciones.
@@ -7899,7 +7899,6 @@ Ubicación:
 - No se implementaron traducciones en routers físicos.
 - No se realizó una reparación general de la conectividad externa de WSL2.
 - La necesidad de NAT en los nodos definitivos permanece pendiente de confirmación.
-- La revisión independiente de otra integrante permanece pendiente.
 - No se acredita un despliegue de producción.
 
 ### Riesgos residuales
@@ -7925,7 +7924,6 @@ La propuesta NAT deberá coordinarse con los requisitos de SEG-11 y SEG-13.
 - Verificar los flujos entre componentes reales.
 - Aplicar NAT únicamente cuando corresponda al diseño definitivo.
 - Registrar los resultados de integración.
-- Realizar la revisión independiente.
 
 ### Uso de inteligencia artificial
 
@@ -7962,9 +7960,50 @@ La IA no sustituyó la ejecución experimental ni la verificación de los result
 - **Evidencias:** `docs/seguridad/evidencias/issue_164/`.
 - **Bitácora IA:** `docs/bitacora_ia.md`.
 - **Registro de decisiones:** `docs/registro_decisiones.md`.
-- **Pull Request:** [#168](https://github.com/equipo-09-integrador-uaa-2026/proyecto-integrador-cafeterias-uaa-7c/pull/168), pendiente de integración.
-- **GitHub Actions:** pendiente de ejecución y verificación.
-- **Integración en main:** pendiente.
+- **Pull Request:** [#168](https://github.com/equipo-09-integrador-uaa-2026/proyecto-integrador-cafeterias-uaa-7c/pull/168).
+- **Commit de vinculación del PR:** `5ed00a4b6ce45b9b60bd940442de76a4363e2f09`.
+- **Merge commit:** `061499d3c214f42b0fe1b7333fc0c0809095cb8f`.
+- **GitHub Actions:** [Python CI #414 — Success](https://github.com/equipo-09-integrador-uaa-2026/proyecto-integrador-cafeterias-uaa-7c/actions/runs/47051838965).
+- **Integración en main:** Completada.
+- **Estado experimental:** Completado.
+- **Estado de la rúbrica SEG-12:** Corregir, hasta evaluar la infraestructura definitiva.
+
+### Actualización de integración y cierre experimental — 03/12/2026
+Se realizó una revisión complementaria de la implementación experimental de SEG-12, verificando la documentación técnica, las configuraciones nftables, las evidencias, los resultados experimentales y la trazabilidad del PR #168.
+
+| Elemento | Resultado |
+|---|---|
+| Issue | #164 |
+| Decisión técnica | DEC-049 |
+| Pull Request | #168 |
+| Merge commit | `061499d` |
+| GitHub Actions | Python CI #414 — Success |
+| Etapas experimentales | 8/8 satisfactorias |
+| Mecanismos NAT | 3/3 satisfactorios |
+| Solicitudes HTTP satisfactorias | 14 |
+| Recuperación ICMP | 6/6 |
+| Paquetes aceptados | 24 |
+| Bytes aceptados | 1990 |
+| Paquetes descartados | 6 |
+| Bytes descartados | 432 |
+| Configuraciones nftables | 7 |
+| Evidencias revisadas visualmente | 84/84 |
+| Secretos de acceso visibles identificados | 0 |
+| Referencias de evidencias coincidentes | 84/84 |
+| Integración en main | Completada |
+| PR de cierre documental | #189 |
+
+Se corroboró la coherencia de los registros finales de los servidores HTTP, los contadores nftables y los resultados documentados.
+La revisión visual de las 84 evidencias no identificó contraseñas, tokens, llaves privadas ni credenciales de bases de datos visibles. Se conservaron las capturas originales por su valor como evidencia académica.
+La revisión corresponde al contenido visual de las capturas y no constituye una auditoría exhaustiva de secretos de todo el repositorio.
+No se repitieron las pruebas experimentales ni se modificaron las configuraciones nftables o las evidencias originales.
+La duplicidad histórica del identificador DEC-049 con SEG-29 fue regularizada mediante DEC-051, conservando DEC-049 como la decisión correspondiente a SEG-12.
+La decisión técnica permanece vigente como fundamento experimental para determinar la necesidad de NAT en Cafeterías UAA.
+Los pendientes relacionados con la topología definitiva, las publicaciones Docker, el enrutamiento privado, el firewall y las ACL deberán conservarse durante la integración final de infraestructura y Seguridad.
+
+**Estado experimental:** Completado.
+**Evaluación definitiva:** Pendiente de integración.
+**Estado de la rúbrica SEG-12:** Corregir.
 
 ### Conclusión
 

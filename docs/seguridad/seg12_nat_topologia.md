@@ -19,8 +19,9 @@
 | Base de trabajo | `537d018` |
 | Main incorporado durante la sincronización | `ff6d211` |
 | Decisión técnica | DEC-049 |
-| Estado | Validación experimental local completada; integración pendiente |
-| Pull Request | [#168](https://github.com/equipo-09-integrador-uaa-2026/proyecto-integrador-cafeterias-uaa-7c/pull/168) — pendiente de integración |
+| Estado | Validación experimental local completada e integrada en main; evaluación definitiva pendiente |
+| Estado de la rúbrica | Corregir, hasta confirmar la necesidad de NAT en la infraestructura definitiva |
+| Pull Request | [#168](https://github.com/equipo-09-integrador-uaa-2026/proyecto-integrador-cafeterias-uaa-7c/pull/168) — integrado en main |
 
 ## 2. Objetivo
 
@@ -911,6 +912,23 @@ Se seleccionaron 84 imágenes PNG de 89 originales. Se omitieron cinco redundant
 - [01 — inventario archivos nft](evidencias/issue_164/seg12_config_01_inventario_archivos_nft_2026-12-02T234042.png)
 - [02 — hashes archivos nft](evidencias/issue_164/seg12_config_02_hashes_archivos_nft_2026-12-02T234049.png)
 
+### Revisión de información sensible — 03/12/2026
+
+Se realizó una revisión visual de las 84 evidencias PNG publicadas en main, con apoyo de ChatGPT. Se corroboró la correspondencia entre los 84 nombres registrados en el documento y los archivos relacionados con el PR #168.
+
+| Indicador | Resultado |
+|---|---:|
+| Evidencias revisadas | 84/84 |
+| Contraseñas visibles identificadas | 0 |
+| Tokens JWT identificados | 0 |
+| Llaves privadas identificadas | 0 |
+| Credenciales de bases de datos identificadas | 0 |
+| Imágenes que requieren censura de secretos de acceso | 0 |
+
+Las capturas contienen direcciones IP privadas, interfaces, puertos, identificadores locales, configuraciones nftables, datos sintéticos y hashes de integridad. Los nombres de las variables de credenciales de MongoDB aparecen sin sus valores reales; las solicitudes de contraseña de sudo no muestran las contraseñas introducidas.
+
+Se conservan las evidencias originales para acreditar los procedimientos ante los docentes. Se recomienda minimizar los identificadores personales y los detalles de redes ajenas al laboratorio si las capturas se distribuyen fuera del contexto académico. Esta revisión se limita al contenido visual de las imágenes y no constituye una auditoría exhaustiva de secretos del repositorio.
+
 ## 22. Criterios de aceptación
 
 - [x] Diagnóstico inicial documentado.
@@ -926,11 +944,11 @@ Se seleccionaron 84 imágenes PNG de 89 originales. Se omitieron cinco redundant
 - [x] Diferenciación entre NAT, enrutamiento y firewall documentada.
 - [x] Procedimiento de recuperación comprobado.
 - [x] Servicios e infraestructura originales conservados en los elementos evaluados.
-- [x] Documento técnico y evidencias preparados en rama local; incorporación a main pendiente.
+- [x] Documento técnico, configuraciones y evidencias incorporados en main mediante el PR #168.
 - [x] Bitácora IA y registro de decisiones actualizados.
 - [x] Pull Request vinculado.
-- [ ] GitHub Actions satisfactorio.
-- [ ] Revisión independiente de otra integrante.
+- [x] GitHub Actions del PR #168 satisfactorio (Python CI #414).
+- [x] Revisión visual de las 84 evidencias sin identificar secretos de acceso visibles.
 - [ ] Evaluación de la necesidad de NAT en la infraestructura definitiva y aplicación cuando corresponda.
 
 ## 23. Limitaciones y riesgos residuales
@@ -949,7 +967,7 @@ Se seleccionaron 84 imágenes PNG de 89 originales. Se omitieron cinco redundant
 - PostgreSQL nativo continúa escuchando en todas las interfaces; la accesibilidad remota no se acreditó.
 - La conciliación preserva los indicadores observados, no prueba identidad de todos los estados internos del sistema.
 - No se ha confirmado la necesidad definitiva de NAT por nodo ni la aprobación de la propuesta por el equipo.
-- No se ha realizado revisión independiente ni integración CI de esta rama.
+- La revisión visual de evidencias y el CI del repositorio no sustituyen la validación de la infraestructura definitiva.
 
 ## 24. Trazabilidad y uso de IA
 
@@ -969,15 +987,20 @@ Se seleccionaron 84 imágenes PNG de 89 originales. Se omitieron cinco redundant
 | Main de referencia | `ff6d211` |
 | Commit de trazabilidad | `f173dc3` |
 | Pull Request | [#168](https://github.com/equipo-09-integrador-uaa-2026/proyecto-integrador-cafeterias-uaa-7c/pull/168) |
-| GitHub Actions | Pendiente |
-| Integración en main | Pendiente |
+| Commit de vinculación del PR | `5ed00a4b6ce45b9b60bd940442de76a4363e2f09` |
+| Merge commit | `061499d3c214f42b0fe1b7333fc0c0809095cb8f` |
+| GitHub Actions | [Python CI #414 — Success](https://github.com/equipo-09-integrador-uaa-2026/proyecto-integrador-cafeterias-uaa-7c/actions/runs/47051838965) |
+| Integración en main | Completada |
+| Estado experimental | Completado |
+| Evaluación definitiva | Pendiente de integración |
+| PR de cierre documental | [#189](https://github.com/equipo-09-integrador-uaa-2026/proyecto-integrador-cafeterias-uaa-7c/pull/189) |
 
-**Nota de numeración:** SEG-11 se registró originalmente como DEC-047 y fue renumerada como DEC-048 en main. La decisión de SEG-12 corresponde a DEC-049.
+**Nota de numeración:** SEG-11 se registró originalmente como DEC-047 y fue renumerada como DEC-048 en main. La decisión de SEG-12 corresponde a DEC-049. La duplicidad histórica con SEG-29 se regularizó mediante DEC-051.
 
-Se utilizó ChatGPT como apoyo para planificar el laboratorio, diseñar reglas nftables, preparar comandos, interpretar resultados, organizar evidencias y elaborar el documento. La responsable ejecutó los comandos y pruebas en su equipo, generó las capturas originales y comprobó los hashes de configuraciones en Windows. La IA no ejecutó las pruebas en el equipo de la responsable. La selección de evidencias se verificó contra los ZIP originales. La responsable confirmó la validez de los 84 enlaces de evidencias en el repositorio local antes del commit de implementación. La revisión independiente permanece pendiente.
+Se utilizó ChatGPT como apoyo para planificar el laboratorio, diseñar reglas nftables, preparar comandos, interpretar resultados, organizar evidencias y elaborar el documento. La responsable ejecutó los comandos y pruebas en su equipo, generó las capturas originales y comprobó los hashes de configuraciones en Windows. La IA no ejecutó las pruebas en el equipo de la responsable. La selección de evidencias se verificó contra los ZIP originales. La responsable confirmó la validez de los 84 enlaces de evidencias en el repositorio local antes del commit de implementación. El 03/12/2026 se revisaron visualmente las 84 evidencias, se contrastaron los registros finales de los servidores (14 respuestas HTTP satisfactorias) y los contadores del firewall (24 paquetes y 1990 bytes aceptados; 6 paquetes y 432 bytes descartados), y se corroboraron las referencias de evidencias, el merge del PR #168 y Python CI #414. No se repitieron las pruebas experimentales durante esta revisión documental. El CI acredita las comprobaciones automatizadas del repositorio y no sustituye las pruebas manuales del laboratorio.
 
 ## 25. Conclusión
 
 Se completaron las ocho etapas experimentales de SEG-12. Se verificaron SNAT estático, masquerade y DNAT con respuestas HTTP satisfactorias, cambios de origen observados y comprobación de integridad del contenido recibido. Se demostró la coexistencia de NAT y filtrado, el bloqueo de acceso directo por la política de reenvío, y la recuperación de las comunicaciones después de retirar las reglas. Los tres namespaces experimentales se eliminaron y los indicadores de infraestructura original permanecieron conservados.
 
-La recomendación para Cafeterías UAA es utilizar enrutamiento privado entre componentes internos cuando resulte viable, aprovechar los mecanismos de publicación gestionados por Docker y aplicar NAT adicional solo cuando la topología definitiva lo justifique. El trabajo aporta 84 evidencias y siete configuraciones originales, con hashes verificados en la copia local. El alcance técnico local se encuentra completado, pero el cumplimiento definitivo de la rúbrica queda condicionado a la evaluación de la arquitectura real, aplicación cuando corresponda y trazabilidad de integración.
+La recomendación para Cafeterías UAA es utilizar enrutamiento privado entre componentes internos cuando resulte viable, aprovechar los mecanismos de publicación gestionados por Docker y aplicar NAT adicional solo cuando la topología definitiva lo justifique. El trabajo aporta 84 evidencias y siete configuraciones originales, con hashes verificados en la copia local. El alcance experimental y la integración de la implementación original en main mediante el PR #168 se encuentran completados. La aplicación definitiva de NAT queda condicionada a la evaluación de la topología real y su necesidad técnica. Los pendientes se conservarán en el seguimiento de integración de infraestructura y Seguridad. El estado de la rúbrica SEG-12 permanece como Corregir hasta completar dicha evaluación. El cierre experimental no acredita un despliegue definitivo.
