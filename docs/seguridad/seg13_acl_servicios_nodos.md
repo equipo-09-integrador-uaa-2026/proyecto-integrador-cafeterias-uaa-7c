@@ -6,7 +6,12 @@
 - **Rama:** `feature/seg13-acl-servicios-nodos`.
 - **Commit de implementación:** `04abcd2`.
 - **Pull Request:** [#172](https://github.com/equipo-09-integrador-uaa-2026/proyecto-integrador-cafeterias-uaa-7c/pull/172).
-- **Estado de integración:** Pendiente de merge a main.
+- **Estado de integración:** Integrado satisfactoriamente en main el 03/12/2026.
+- **Commit de vinculación del PR:** `2241eea18af42e9e5b402a3f8a2e1eefb3ded576`.
+- **Merge commit:** `62f8bfcc8efc1d23b99454d3db715ef75a168e72`.
+- **GitHub Actions:** [Python CI #422 — Success](https://github.com/equipo-09-integrador-uaa-2026/proyecto-integrador-cafeterias-uaa-7c/actions/runs/47060767853).
+- **Revisión independiente:** Pendiente.
+- **Estado de la rúbrica:** Corregir, hasta completar la validación en la infraestructura definitiva.
 
 ## Objetivo
 
@@ -170,6 +175,65 @@ Se seleccionaron 60 de 61 capturas originales; se omitió una repetición de las
 | 59 | [issue169_59_p07_conciliacion_docker.png](evidencias/issue_169/issue169_59_p07_conciliacion_docker.png) |
 | 60 | [issue169_60_p08_integridad_configuraciones.png](evidencias/issue_169/issue169_60_p08_integridad_configuraciones.png) |
 
-## Limitaciones y conclusión
+## Limitaciones
 
-Las 13 pruebas de ACL y las siete de recuperación fueron satisfactorias en una red aislada IPv4 con servicios sintéticos. No se acredita HTTPS, SSH, autenticación de bases de datos, replicación PostgreSQL real ni filtrado del tráfico dirigido al propio router. La regla de estado establecido/relacionado no constituye una comprobación de revocación de sesiones previas. La matriz de la arquitectura definitiva es una propuesta, no una política desplegada. No se verificó la revisión independiente ni el PR. El requisito experimental queda cubierto; se mantiene pendiente la validación en infraestructura definitiva.
+- Las pruebas se realizaron en una red IPv4 experimental aislada mediante Ubuntu WSL2.
+- Los servicios utilizados fueron representaciones HTTP sintéticas sobre puertos TCP correspondientes a los componentes del proyecto.
+- No se acredita el funcionamiento de los protocolos reales HTTPS, SSH, PostgreSQL y MongoDB bajo las ACL experimentales.
+- No se comprobó la replicación PostgreSQL real mediante estas reglas.
+- No se evaluó exhaustivamente el tráfico IPv6.
+- No se verificó el filtrado del tráfico dirigido al propio router.
+- La regla de seguimiento de conexiones establecidas y relacionadas no constituye una comprobación de revocación de sesiones previas.
+- No se comprobó el registro persistente de todos los descartes.
+- La matriz de comunicaciones definitiva constituye una propuesta y no una política desplegada.
+- La revisión independiente por otra integrante permanece pendiente.
+- No se acredita seguridad integral de producción.
+
+## Verificación de integración en GitHub
+
+| Elemento | Resultado |
+|---|---|
+| Issue | #169 |
+| Pull Request | #172 |
+| Decisión técnica | DEC-050 |
+| Commit de implementación | `04abcd2f05d3f2f980aa066b068c48eeed6e316f` |
+| Commit de vinculación del PR | `2241eea18af42e9e5b402a3f8a2e1eefb3ded576` |
+| Merge commit | `62f8bfcc8efc1d23b99454d3db715ef75a168e72` |
+| Fecha de integración | 03/12/2026 |
+| Archivos relacionados con el PR | 65 |
+| Evidencias PNG relacionadas | 60 |
+| Configuraciones nftables | 2 |
+| GitHub Actions | Python CI #422 |
+| Resultado de CI | Success |
+| Integración en main | Completada |
+| Revisión independiente | Pendiente |
+
+Ejecución de GitHub Actions: [Python CI #422](https://github.com/equipo-09-integrador-uaa-2026/proyecto-integrador-cafeterias-uaa-7c/actions/runs/47060767853).
+
+## Actividades pendientes de integración definitiva
+
+- Adaptar la matriz de ACL a las direcciones, interfaces, servicios y puertos definitivos del proyecto.
+- Verificar las comunicaciones reales entre Flutter, FastAPI, PostgreSQL y MongoDB.
+- Incorporar y comprobar los flujos autorizados de replicación PostgreSQL.
+- Coordinar las ACL con las políticas de firewall, NAT y comunicaciones protegidas.
+- Verificar los accesos administrativos autorizados.
+- Evaluar la exposición efectiva de PostgreSQL nativo desde otros equipos.
+- Obtener la revisión independiente correspondiente.
+
+Estas actividades deberán conservar su trazabilidad durante la integración final de infraestructura y Seguridad.
+
+## Conclusión
+
+Se diseñaron, implementaron y verificaron satisfactoriamente listas de control de acceso mediante nftables dentro de un laboratorio de red aislado.
+
+Las seis pruebas positivas y siete negativas coincidieron con los resultados esperados de la matriz de comunicaciones, obteniendo 13/13 pruebas principales satisfactorias.
+
+Los contadores registraron 78 paquetes aceptados y 14 descartados. Asimismo, se recuperaron las siete comunicaciones previamente bloqueadas y se conservaron los recursos originales evaluados.
+
+La implementación experimental, las configuraciones, la documentación técnica y las 60 evidencias se incorporaron mediante el PR #172, integrado satisfactoriamente en main, con GitHub Actions aprobado.
+
+El alcance experimental de SEG-13 se considera completado. La aplicación y validación de las ACL en la infraestructura definitiva permanece pendiente.
+
+**Estado de la rúbrica SEG-13:** Corregir.
+
+La conclusión experimental no constituye una declaración de cumplimiento integral de Seguridad sobre la infraestructura definitiva.
