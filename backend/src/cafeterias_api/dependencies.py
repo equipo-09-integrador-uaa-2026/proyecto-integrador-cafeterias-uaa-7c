@@ -22,6 +22,9 @@ from cafeterias_api.repositories.estados_pedido import (
 from cafeterias_api.repositories.foros import (
     RepositorioForosPostgres,
 )
+from cafeterias_api.repositories.indicadores import (
+    RepositorioIndicadoresPostgres,
+)
 from cafeterias_api.repositories.organizacion import RepositorioOrganizacionEnMemoria
 from cafeterias_api.repositories.pedidos import (
     RepositorioPedidosPostgres,
@@ -54,6 +57,7 @@ from cafeterias_api.services.estados_pedido import (
     ServicioEstadosPedido,
 )
 from cafeterias_api.services.foros import ServicioForos
+from cafeterias_api.services.indicadores import ServicioIndicadores
 from cafeterias_api.services.organizacion import ServicioOrganizacion
 from cafeterias_api.services.pedidos import ServicioPedidos
 from cafeterias_api.services.perfil import ServicioPerfil
@@ -267,7 +271,7 @@ def crear_servicio_registro() -> ServicioRegistro:
     return ServicioRegistro(
         RepositorioRegistroPostgres(dsn)
     )
-    
+
 def crear_servicio_responsables() -> ServicioResponsables:
     """Usar exclusivamente la cuenta SQL de responsables."""
 
@@ -281,4 +285,16 @@ def crear_servicio_responsables() -> ServicioResponsables:
 
     return ServicioResponsables(
         RepositorioResponsablesPostgres(dsn)
+    )
+
+def crear_servicio_indicadores() -> ServicioIndicadores:
+    dsn = os.getenv("DATABASE_URL_INDICADORES")
+
+    if not dsn:
+        raise RuntimeError(
+            "DATABASE_URL_INDICADORES es obligatoria para los indicadores"
+        )
+
+    return ServicioIndicadores(
+        RepositorioIndicadoresPostgres(dsn)
     )
