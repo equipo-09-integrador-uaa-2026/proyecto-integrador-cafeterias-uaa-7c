@@ -616,3 +616,17 @@ Los resultados satisfacen el objetivo de corrección y revalidación de SEG-28 d
 - Evidencias: `docs/seguridad/evidencias/issue_175/`.
 - Bitácora IA: `docs/bitacora_ia.md`.
 - Estado: validado localmente; pendiente de integración.
+
+## 22. Incidencia durante la integración continua
+
+Durante la primera ejecución de GitHub Actions del PR #176 se obtuvieron 649 pruebas aprobadas y una fallida, con cobertura general del 94.47 %.
+
+La prueba fallida correspondió a la disponibilidad del recurso local `swagger-ui-bundle.js`, que produjo HTTP 404.
+
+Se identificó que la regla global `*.js` del archivo `.gitignore` impedía incorporar el recurso JavaScript al repositorio, aunque este se encontraba disponible en el entorno local de desarrollo.
+
+Como medida correctiva se incorporó una excepción específica para el archivo Swagger, conservando las demás restricciones de Git.
+
+No se modificaron las pruebas automatizadas, los controles HTTP, la política CSP ni los mecanismos de seguridad implementados.
+
+La corrección se somete a una nueva ejecución de GitHub Actions antes de integrar el PR.

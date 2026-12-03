@@ -29,6 +29,9 @@ doc/api/
 
 !backend/mongodb/init/01-crear-usuario.js
 
+# Recursos locales de Swagger UI - SEG-28
+!backend/src/cafeterias_api/static/swagger/swagger-ui-bundle.js
+
 .flutter-plugins
 .flutter-plugins-dependencies
 
