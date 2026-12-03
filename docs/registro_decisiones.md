@@ -8206,6 +8206,7 @@ Se verificó la incorporación de los cambios correspondientes a SEG-13 en la ra
 | Pruebas principales | 13/13 satisfactorias |
 | Integración en main | Completada |
 | Revisión independiente | Pendiente |
+| PR de cierre documental | #187 |
 
 Ejecución de CI: [47060767853](https://github.com/equipo-09-integrador-uaa-2026/proyecto-integrador-cafeterias-uaa-7c/actions/runs/47060767853).
 

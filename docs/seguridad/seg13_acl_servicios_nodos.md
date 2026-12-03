@@ -12,6 +12,7 @@
 - **GitHub Actions:** [Python CI #422 — Success](https://github.com/equipo-09-integrador-uaa-2026/proyecto-integrador-cafeterias-uaa-7c/actions/runs/47060767853).
 - **Revisión independiente:** Pendiente.
 - **Estado de la rúbrica:** Corregir, hasta completar la validación en la infraestructura definitiva.
+- **PR de cierre documental:** [#187](https://github.com/equipo-09-integrador-uaa-2026/proyecto-integrador-cafeterias-uaa-7c/pull/187).
 
 ## Objetivo
 
