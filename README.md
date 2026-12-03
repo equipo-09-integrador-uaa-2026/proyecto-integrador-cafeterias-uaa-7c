@@ -28,14 +28,52 @@ API Gateway, fragmentación por campus, replicación, comunicación cifrada.
 - Flutter SDK 3.44.9
 
 ## Instrucciones de ejecución
-1. Clonar el repositorio:
-   `git clone https://github.com/equipo-09-integrador-uaa-2026/proyecto-integrador-cafeterias-uaa-7c.git`
-2. Copiar variables de entorno:
-   `cp .env.example .env` y completar los valores (no subir `.env`).
-3. Levantar servicios:
-   `docker compose up -d`
-4. Ejecutar la app:
-   `cd app_flutter && flutter run`
+
+### Backend FastAPI con Docker Compose (Windows, laboratorio local)
+
+El backend se despliega desde `backend/` y **no** desde la raíz del repositorio. Requiere Docker Desktop activo. PostgreSQL puede ejecutarse en el equipo Windows y no se recrea desde este Compose.
+
+```powershell
+cd backend
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+# Editar .env PRIVADO con CAFETERIAS_JWT_SECRET y la configuracion necesaria.
+# Para catalogo de demostracion: CATALOGO_DATA_SOURCE=demo.
+# Para PostgreSQL real: CATALOGO_DATA_SOURCE=postgres y DATABASE_URL;
+# agregar DATABASE_URL_AUTH y las conexiones restringidas de cada servicio.
+# Dentro del contenedor, PostgreSQL en Windows se alcanza con host.docker.internal.
+docker compose config --quiet
+docker compose build api
+docker compose up -d api
+docker compose ps
+Invoke-RestMethod http://127.0.0.1:8001/health
+```
+
+Swagger: <http://127.0.0.1:8001/docs>. La publicación es `127.0.0.1:8001` en Windows y `8000` en el contenedor. No publicar archivos `.env`, claves JWT o contraseñas; no usar `docker compose down -v` si se desea conservar el volumen `cafeterias-python_imagenes_productos`.
+
+El modo `demo` sirve catálogo sintético; autenticación, pedidos, foros y operaciones administrativas requieren PostgreSQL con sus roles y variables de conexión. `GET /health` comprueba el proceso HTTP, no la salud de PostgreSQL.
+
+Para cambiar las variables de entorno en el contenedor:
+
+```powershell
+docker compose up -d --force-recreate api
+```
+
+### Ejecución alternativa de FastAPI sin Docker
+
+```powershell
+cd backend
+python -m pip install -e ".[dev]"
+# Configurar las variables privadas necesarias en esta sesion de PowerShell.
+python -m uvicorn cafeterias_api.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+### Flutter y MongoDB
+
+Flutter web en el mismo equipo puede consumir FastAPI Docker mediante `http://127.0.0.1:8001` (su origen web debe estar autorizado en CORS). Si consume el Uvicorn directo de Windows, normalmente utilizará `http://127.0.0.1:8000`. En el emulador Android la dirección del anfitrión es distinta; un teléfono físico no puede acceder al puerto Docker ligado solo a loopback sin configurar una solución de red segura.
+
+El entorno MongoDB analítico utiliza un archivo **independiente**: `backend/mongodb/compose.yaml` (proyecto `cafeterias-analitica`). La responsable de Ingeniería de Datos administra sus credenciales, contenedores y volúmenes. El Compose de FastAPI no inicia, recrea ni elimina MongoDB.
+
+**Guía con arquitectura, pruebas, evidencias y límites:** [Despliegue de FastAPI mediante Docker](docs/python/docker_fastapi.md).
 
 ## Flujo de trabajo en GitHub
 - `main` solo recibe cambios mediante Pull Request revisado por otro integrante.

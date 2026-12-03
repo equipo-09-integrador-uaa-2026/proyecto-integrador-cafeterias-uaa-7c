@@ -6447,3 +6447,20 @@ El Issue #24 deberá permanecer abierto mientras no se acrediten los criterios p
 **Pull Request:** #154.
 
 **GitHub Actions:** pendiente de verificación.
+
+## DEC-044 — Despliegue local aislado de FastAPI mediante Docker Compose
+
+- **Fecha:** 2026-12-02
+- **Responsable:** Valeria Bernal Salcedo
+- **Estado:** Aceptada para laboratorio local; no constituye arquitectura de producción.
+- **Issue:** #156.
+- **Contexto:** La entrega final de Python requiere ejecutar FastAPI en contenedores con un archivo Compose, reutilizando el PostgreSQL ya configurado por el equipo y sin alterar el MongoDB analítico.
+- **Alternativas consideradas:**
+  1. Ejecutar solo Uvicorn en Windows: conserva el entorno funcional, pero no evidencia despliegue containerizado.
+  2. Crear un Compose nuevo con FastAPI y otra base PostgreSQL: facilita el arranque aislado, pero duplicaría los datos y podría introducir diferencias con el esquema y permisos usados durante el proyecto.
+  3. Ejecutar FastAPI en un contenedor y conectar al PostgreSQL existente mediante `host.docker.internal`: conserva las cuentas y datos existentes, pero depende de la configuración de red del anfitrión.
+- **Decisión tomada:** Seleccionar la tercera alternativa. Construir `cafeterias-uaa-api:local` con Python 3.11, Uvicorn, usuario no privilegiado (UID 10001) y `backend/compose.yaml` con nombre de proyecto `cafeterias-python`. Publicar exclusivamente `127.0.0.1:8001:8000`, ejecutar healthcheck a `/health`, mantener secretos fuera de Git mediante `.env` privado y persistir imágenes en un volumen Docker. No modificar el Compose `cafeterias-analitica`.
+- **Justificación con resultados:** Construcción satisfactoria, contenedor `healthy`, consultas HTTP 200, conectividad TCP al PostgreSQL 18.7, conexión autenticada con `cafeterias_api`, catálogo PostgreSQL real, login/perfil y pruebas Swagger confirmadas. El archivo temporal `.prueba_persistencia` conservó el contenido `ok` después de recrear el contenedor y fue eliminado. La restauración de una imagen heredada desde Windows fue ejecutada; el GET posterior debe registrarse por separado.
+- **Consecuencias positivas:** Reproducibilidad del backend, separación de las configuraciones por servicio, preservación de la base existente, privilegios acotados y almacenamiento persistente de imágenes.
+- **Limitaciones y riesgos residuales:** El despliegue es local, HTTP limitado a loopback, no prueba TLS ni la arquitectura de nodos distribuidos; `GET /health` es estático. PostgreSQL informó `listen_addresses='*'` y requiere revisión de exposición, firewall y `pg_hba.conf` para escenarios externos. El volumen no equivale a un respaldo; las imágenes históricas requieren migración manual. Las variables de entorno son visibles para administradores de Docker. Las comprobaciones de MongoDB y CI deben registrarse después de ejecutarse.
+- **Trazabilidad:** `backend/Dockerfile`, `backend/.dockerignore`, `backend/compose.yaml`, `backend/.env.example`, `docs/python/docker_fastapi.md`, evidencias del Issue #156, bitácora IA y PR por registrar.
