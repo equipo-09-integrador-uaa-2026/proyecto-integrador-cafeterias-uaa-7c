@@ -1,0 +1,4 @@
+*.nft text eol=lf
+*.py text eol=lf
+*.txt text eol=lf
+*.pcap binary

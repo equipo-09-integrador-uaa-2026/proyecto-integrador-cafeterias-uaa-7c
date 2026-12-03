@@ -1,0 +1,20 @@
+table inet seg25_acl {
+    chain forward {
+        type filter hook forward priority filter; policy drop;
+
+        ct state invalid counter drop
+        ct state established,related counter accept
+
+        iifname "s25-r-cli" oifname "s25-r-api" ip saddr 10.225.1.2 ip daddr 10.225.2.2 tcp dport { 80, 443 } ct state new counter accept
+
+        iifname "s25-r-api" oifname "s25-r-pg" ip saddr 10.225.2.2 ip daddr 10.225.3.2 tcp dport 5432 ct state new counter accept
+
+        iifname "s25-r-api" oifname "s25-r-mon" ip saddr 10.225.2.2 ip daddr 10.225.4.2 tcp dport 27017 ct state new counter accept
+
+        iifname "s25-r-cli" oifname "s25-r-pg" ip saddr 10.225.1.2 ip daddr 10.225.3.2 tcp dport 5432 counter drop
+
+        iifname "s25-r-cli" oifname "s25-r-mon" ip saddr 10.225.1.2 ip daddr 10.225.4.2 tcp dport 27017 counter drop
+
+        counter drop
+    }
+}
