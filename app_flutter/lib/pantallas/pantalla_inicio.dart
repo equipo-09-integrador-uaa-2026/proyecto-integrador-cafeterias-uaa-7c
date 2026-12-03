@@ -14,15 +14,20 @@ import 'pantalla_panel_responsable.dart';
 import '../repositorios/administracion_repositorio.dart';
 import '../repositorios/administracion_repositorio_prueba.dart';
 import 'pantalla_mis_pedidos.dart';
+import '../repositorios/responsables_repositorio.dart';
+import '../repositorios/responsables_repositorio_prueba.dart';
+import 'pantalla_administracion_general.dart';
 
 class PantallaInicio extends StatelessWidget {
   final CatalogoRepositorio repositorio;
   final AdministracionRepositorio administracion;
+  final ResponsablesRepositorio responsables;
 
   const PantallaInicio({
     super.key,
     required this.repositorio,
     this.administracion = const AdministracionRepositorioPrueba(),
+    this.responsables = const ResponsablesRepositorioPrueba(),
   });
 
   Future<void> _abrirPanel(BuildContext context, Sesion sesion) async {
@@ -75,6 +80,19 @@ class PantallaInicio extends StatelessWidget {
               ),
             ),
           ),
+          if (sesion != null && sesion.esAdminGeneral)
+            IconButton(
+              tooltip: 'Administración general',
+              icon: const Icon(Icons.manage_accounts_outlined),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => PantallaAdministracionGeneral(
+                    repositorio: repositorio,
+                    responsables: responsables,
+                  ),
+                ),
+              ),
+            ),
           if (sesion != null && sesion.puedeAdministrar)
             IconButton(
               tooltip: 'Panel del responsable',
