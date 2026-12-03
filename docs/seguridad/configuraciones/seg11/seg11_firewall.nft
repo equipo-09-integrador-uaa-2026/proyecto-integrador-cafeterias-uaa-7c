@@ -1,0 +1,45 @@
+table inet seg11_firewall {
+
+    chain input {
+        type filter hook input priority 0;
+        policy drop;
+
+        # Descartar conexiones invalidas
+        ct state invalid counter drop
+
+        # Permitir comunicaciones locales
+        iifname "lo" counter accept
+
+        # Permitir conexiones establecidas y relacionadas
+        ct state established,related counter accept
+
+        # Permitir el servicio autorizado
+        iifname "s11-srv-ok" ip saddr 10.211.11.2 \
+        ip daddr 10.211.11.1 tcp dport 18080 \
+        ct state new counter accept
+
+        # Bloquear el puerto restringido
+        tcp dport 18081 counter drop
+
+        # Bloquear accesos restantes al servicio 18080
+        tcp dport 18080 counter drop
+
+        # Registrar de forma limitada y descartar el resto
+        limit rate 5/second burst 10 packets \
+        log prefix "SEG11-DROP: " level info
+
+        counter drop
+    }
+
+    chain forward {
+        type filter hook forward priority 0;
+        policy drop;
+
+        counter drop
+    }
+
+    chain output {
+        type filter hook output priority 0;
+        policy accept;
+    }
+}
