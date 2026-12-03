@@ -1443,6 +1443,8 @@ Se comprobó la recuperación de las conexiones y la conservación de los servic
 | Referencias de evidencias verificadas | 85/85 |
 | GitHub Actions del PR #163 | Success |
 | Integración de la implementación en main | Completada |
+| Evidencias revisadas visualmente | 85/85 |
+| Solicitudes HTTP satisfactorias durante todo el ciclo | 17 |
 
 ### 17.3. Matriz de pruebas
 
@@ -1624,6 +1626,24 @@ Las capturas seleccionadas conservaron su contenido original durante el proceso 
 | 84 | [PostgreSQL y Git final](evidencias/issue_160/issue160_84_p08_postgresql_git_final.png) |
 | 85 | [Contenedores finales](evidencias/issue_160/issue160_85_p08_contenedores_finales.png) |
 
+### 19.9. Revisión de información sensible — 03/12/2026
+Se realizó una revisión visual de las 85 evidencias PNG publicadas en main, con apoyo de ChatGPT. Se corroboró la correspondencia de las 85 referencias documentales con los archivos incorporados mediante el PR #163.
+
+| Indicador | Resultado |
+|---|---:|
+| Evidencias revisadas | 85/85 |
+| Contraseñas visibles identificadas | 0 |
+| Tokens JWT identificados | 0 |
+| Llaves privadas identificadas | 0 |
+| Credenciales de bases de datos identificadas | 0 |
+| Imágenes que requieren censura de secretos de acceso | 0 |
+
+Las capturas contienen direcciones IP privadas, interfaces, puertos, direcciones MAC, identificadores locales, nombres de redes, rutas de archivos, configuraciones nftables, datos sintéticos y hashes de integridad. No se identificaron secretos de acceso visibles.
+
+Se corroboraron los contadores finales de aceptación y descarte, los registros de los servicios HTTP y la recuperación de conectividad. Los registros finales acreditan 17 respuestas HTTP satisfactorias durante todo el ciclo experimental: 13 correspondientes al puerto 18080 y cuatro al puerto 18081.
+
+La revisión se limita al contenido visual de las evidencias y no constituye una auditoría exhaustiva de secretos del repositorio.
+
 ## 20. Limitaciones y riesgos residuales
 
 - La implementación corresponde a un laboratorio dentro de una misma computadora.
@@ -1668,6 +1688,7 @@ Las capturas seleccionadas conservaron su contenido original durante el proceso 
 | Pull Request de implementación | Integrado — #163 |
 | GitHub Actions | Python CI #402 — Success |
 | Política aplicada a nodos definitivos | Pendiente |
+| Revisión visual de información sensible | Cumplido: 85/85 evidencias |
 
 La validación experimental local se considera completada. Los resultados acreditan el funcionamiento de las reglas de filtrado, los contadores de aceptación y descarte, la recuperación de las comunicaciones y la conservación de los recursos originales evaluados.
 

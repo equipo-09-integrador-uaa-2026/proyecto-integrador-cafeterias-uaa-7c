@@ -7330,6 +7330,9 @@ Se realizó una revisión complementaria de la implementación experimental de S
 | Merge commit | `e6c67a5b423029178b91323e72e33c69b4a3f5ce` |
 | GitHub Actions | Python CI #402 — Success |
 | Integración en main | Completada |
+| Evidencias revisadas visualmente | 85/85 |
+| Secretos de acceso visibles identificados | 0 |
+| Solicitudes HTTP satisfactorias durante todo el ciclo | 17 |
 
 #### Regularización de la referencia de decisión técnica
 Durante la revisión documental se identificó que algunos documentos originales de SEG-11 referenciaban DEC-047 como identificador de la decisión técnica de firewall. Sin embargo, en el registro consolidado de decisiones:
@@ -7358,6 +7361,13 @@ La ejecución de GitHub Actions correspondiente al commit de vinculación del PR
 [Consultar GitHub Actions — Python CI #402](https://github.com/equipo-09-integrador-uaa-2026/proyecto-integrador-cafeterias-uaa-7c/actions/runs/47028697219).
 
 El resultado satisfactorio del CI acredita las comprobaciones automatizadas del repositorio, pero no sustituye las pruebas manuales realizadas dentro del laboratorio experimental. Durante esta revisión documental no se repitieron las pruebas experimentales ni se modificaron las reglas originales, los servicios del proyecto o las evidencias.
+
+#### Revisión de información sensible
+El 03/12/2026 se realizó una revisión visual de las 85 evidencias PNG con apoyo de ChatGPT. No se identificaron contraseñas, tokens JWT, llaves privadas ni credenciales de bases de datos visibles.
+
+Se corroboraron los registros finales de los servicios HTTP, con 17 respuestas satisfactorias durante todo el ciclo experimental, y los contadores finales de nftables, con doce paquetes y 792 bytes descartados.
+
+La revisión visual no constituye una auditoría exhaustiva de secretos del repositorio. No se modificaron las evidencias originales ni se repitieron las pruebas experimentales.
 
 ### Conclusión
 La decisión de implementar nftables mediante espacios de nombres de red aislados permitió verificar experimentalmente una política de firewall basada en denegación predeterminada de entrada y reenvío, manteniendo disponibles las comunicaciones autorizadas.
