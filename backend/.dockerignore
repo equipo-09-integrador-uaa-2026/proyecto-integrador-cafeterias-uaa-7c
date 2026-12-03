@@ -1,0 +1,37 @@
+
+# Python
+.venv/
+venv/
+__pycache__/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# Secretos y credenciales
+.env
+.env.*
+**/.env
+**/.env.*
+*.pem
+*.key
+*.crt
+
+# Datos y archivos generados
+uploads/
+generated/
+data/
+backups/
+
+# Infraestructura y archivos innecesarios
+mongodb/
+tests/
+docs/
+
+# Git y editores
+.git/
+.vscode/
+.idea/
