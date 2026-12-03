@@ -16,7 +16,7 @@
 | Issue | #160 |
 | Rama | `feature/seg11-firewall` |
 | Pull Request | Pendiente de creación |
-| Decisión técnica | Pendiente de registro |
+| Decisión técnica | DEC-047 |
 | Estado | Validación experimental local completada |
 | Entrega final | 04/12/2026 |
 
@@ -1660,8 +1660,8 @@ Las capturas seleccionadas conservaron su contenido original durante el proceso 
 | Evaluación local de infraestructura | Cumplido |
 | Evidencias organizadas | Cumplido |
 | Documentación técnica | Elaborada |
-| Bitácora de IA | Pendiente de actualización |
-| Registro de decisiones | Pendiente de actualización |
+| Bitácora de IA | Actualizada |
+| Registro de decisiones | Actualizado |
 | Pull Request | Pendiente |
 | GitHub Actions | Pendiente |
 | Revisión independiente | Pendiente |
@@ -1691,7 +1691,7 @@ La responsable ejecutó directamente los comandos, revisó sus salidas, recopil�
 
 La IA no ejecutó directamente modificaciones sobre los equipos ni sustituyó la revisión humana de seguridad.
 
-El uso de IA deberá registrarse en `docs/bitacora_ia.md`.
+El uso de IA se encuentra registrado en `docs/bitacora_ia.md`, vinculado al Issue #160, DEC-047 y commit de implementación `4217d59`.
 
 ## 23. Integración futura
 
@@ -1728,8 +1728,8 @@ No debe trasladarse directamente la configuración experimental a los nodos defi
 | Antecedente SEG-30 | Issue #55 |
 | Bitácora IA | docs/bitacora_ia.md |
 | Registro de decisiones | docs/registro_decisiones.md |
-| Decisión técnica | Pendiente |
-| Commit de implementación | Pendiente |
+| Decisión técnica | DEC-047 |
+| Commit de implementación | `4217d59` |
 | Pull Request | Pendiente |
 | GitHub Actions | Pendiente |
 | Merge commit | Pendiente |
