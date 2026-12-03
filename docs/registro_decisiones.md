@@ -8872,8 +8872,8 @@ La conciliación no constituye una comprobación exhaustiva de todos los estados
 - **Rúbrica:** SEG-13.
 - **Decisión técnica:** DEC-050.
 - **Rama:** `feature/seg13-acl-servicios-nodos`.
-- **Commit de implementación:** Pendiente.
-- **Pull Request:** Pendiente.
+- **Commit de implementación:** `04abcd2`.
+- **Pull Request:** #172 — Pendiente de integración.
 - **Commit de integración:** Pendiente.
 
 ### Antecedentes

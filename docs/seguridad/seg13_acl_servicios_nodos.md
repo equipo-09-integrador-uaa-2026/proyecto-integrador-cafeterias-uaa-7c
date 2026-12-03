@@ -1,10 +1,12 @@
 # SEG-13 — ACL entre servicios y nodos
 
-- **Issue:** [#169](https://github.com/equipo-09-integrador-uaa-2026/proyecto-integrador-cafeterias-uaa-7c/issues/169)
-- **Responsable:** @carii-tr (Torres).
-- **Fecha de validación:** 03/12/2026.
+- **Issue:** #169.
+- **Rúbrica:** SEG-13.
+- **Decisión técnica:** DEC-050.
 - **Rama:** `feature/seg13-acl-servicios-nodos`.
-- **Estado:** validación experimental completada; integración y revisión independiente pendientes.
+- **Commit de implementación:** `04abcd2`.
+- **Pull Request:** [#172](https://github.com/equipo-09-integrador-uaa-2026/proyecto-integrador-cafeterias-uaa-7c/pull/172).
+- **Estado de integración:** Pendiente de merge a main.
 
 ## Objetivo
 
