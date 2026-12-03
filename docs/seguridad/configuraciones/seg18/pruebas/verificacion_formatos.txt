@@ -1,0 +1,14 @@
+===== PRELIMINAR =====
+JSON: 2
+CSV: 2
+Campos por evento: 16
+Contenido equivalente: True
+Resultado: PASS
+===== DEFINITIVO =====
+JSON: 13
+CSV: 13
+Campos por evento: 16
+Contenido equivalente: True
+Resultado: PASS
+===== RESULTADO FINAL =====
+Formatos aprobados: 2/2

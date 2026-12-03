@@ -1,0 +1,16 @@
+META-01 Total de eventos | PASS
+META-02 Grupo NFLOG | PASS
+META-03 IP origen experimental | PASS
+META-04 IP destino experimental | PASS
+META-05 Interfaces entrada | PASS
+META-06 Interfaces salida | PASS
+META-07 Fecha UTC | PASS
+META-08 Protocolo preliminar | PASS
+META-09 Puertos ICMP nulos | PASS
+META-10 Protocolo definitivo | PASS
+META-11 Banderas SYN | PASS
+META-12 Acciones conocidas | PASS
+META-13 Longitudes IPv4 | PASS
+===== RESULTADOS =====
+Aprobadas: 13
+Fallidas: 0

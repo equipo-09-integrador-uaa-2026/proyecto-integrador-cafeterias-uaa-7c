@@ -1,0 +1,12 @@
+===== CORRELACION NFLOG / NFTABLES =====
+SEG18_ALLOW_HTTP | Paquetes: 1/1 | Bytes: 60/60 | PASS
+SEG18_ALLOW_HTTPS | Paquetes: 1/1 | Bytes: 60/60 | PASS
+SEG18_ALLOW_MONGO | Paquetes: 1/1 | Bytes: 60/60 | PASS
+SEG18_ALLOW_PG | Paquetes: 1/1 | Bytes: 60/60 | PASS
+SEG18_DROP_DEFAULT | Paquetes: 3/3 | Bytes: 180/180 | PASS
+SEG18_DROP_MONGO | Paquetes: 3/3 | Bytes: 180/180 | PASS
+SEG18_DROP_PG | Paquetes: 3/3 | Bytes: 180/180 | PASS
+===== RESULTADOS =====
+Categorias aprobadas: 7
+Categorias fallidas: 0
+Eventos totales: 13

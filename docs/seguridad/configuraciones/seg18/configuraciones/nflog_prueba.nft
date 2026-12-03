@@ -1,0 +1,7 @@
+table inet seg18_prueba {
+    chain forward {
+        type filter hook forward priority filter; policy accept;
+
+        ip saddr 10.218.1.2 ip daddr 10.218.2.2 icmp type echo-request counter log prefix "SEG18_PRUEBA " group 18 snaplen 96 queue-threshold 1 accept
+    }
+}

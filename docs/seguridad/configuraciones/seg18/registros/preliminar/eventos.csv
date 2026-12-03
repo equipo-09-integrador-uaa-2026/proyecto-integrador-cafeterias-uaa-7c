@@ -1,0 +1,3 @@
+id,fecha_utc,grupo_nflog,evento,accion,indice_entrada,interfaz_entrada,indice_salida,interfaz_salida_prevista,ip_origen,ip_destino,protocolo,puerto_origen,puerto_destino,banderas_tcp,bytes_ip
+1,2026-12-03T19:43:52.842057+00:00,18,SEG18_PRUEBA,PRUEBA,11,s18-r-cli,13,s18-r-api,10.218.1.2,10.218.2.2,ICMP,,,,84
+2,2026-12-03T19:43:53.855423+00:00,18,SEG18_PRUEBA,PRUEBA,11,s18-r-cli,13,s18-r-api,10.218.1.2,10.218.2.2,ICMP,,,,84

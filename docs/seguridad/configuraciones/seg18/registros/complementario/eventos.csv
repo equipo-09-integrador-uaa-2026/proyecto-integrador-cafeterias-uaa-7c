@@ -1,0 +1,4 @@
+id,fecha_utc,grupo_nflog,evento,accion,indice_entrada,interfaz_entrada,indice_salida,interfaz_salida_prevista,ip_origen,ip_destino,protocolo,puerto_origen,puerto_destino,banderas_tcp,bytes_ip
+1,2026-12-03T20:06:33.063326+00:00,18,SEG18_DROP_PG,DROP,11,s18-r-cli,15,s18-r-pg,10.218.1.2,10.218.3.2,TCP,55458,5432,SYN,60
+2,2026-12-03T20:06:34.073346+00:00,18,SEG18_DROP_PG,DROP,11,s18-r-cli,15,s18-r-pg,10.218.1.2,10.218.3.2,TCP,55458,5432,SYN,60
+3,2026-12-03T20:06:35.101176+00:00,18,SEG18_DROP_PG,DROP,11,s18-r-cli,15,s18-r-pg,10.218.1.2,10.218.3.2,TCP,55458,5432,SYN,60

@@ -1,0 +1,17 @@
+===== CORRELACION COMPLEMENTARIA =====
+Paquetes entrada: 3
+Paquetes salida: 0
+Eventos NFLOG: 3
+Eventos JSON: 3
+Incremento contador DROP: 3
+Incremento bytes IP DROP: 180
+COR-01 Entrada no vacia | PASS
+COR-02 Sin reenvio | PASS
+COR-03 Entrada igual a NFLOG | PASS
+COR-04 NFLOG igual a JSON | PASS
+COR-05 NFLOG igual a contador | PASS
+COR-06 Bytes IP coincidentes | PASS
+COR-07 Clasificacion DROP_PG | PASS
+===== RESULTADOS =====
+Aprobadas: 7
+Fallidas: 0
