@@ -8425,42 +8425,35 @@ La evaluación contextual de hallazgos evita modificaciones innecesarias y permi
 
 ### Trazabilidad
 
-**Rúbrica:** SEG-27 y SEG-28.
+### Trazabilidad
 
-**Issue:** #175.
-
-**Rama:** `feature/seg27-seg28-vulnerabilidades`.
-
+- **Issue:** #173.
+- **Rúbrica:** SEG-25.
+- **Decisión técnica:** DEC-054.
+- **Rama:** `feature/seg25-captura-trafico`.
+- **Commit de implementación:** `dfa815a`.
+- **Pull Request:** #182.
+- **Commit de integración:** Pendiente.
 **Documentación:**
-
 - `docs/seguridad/seg27_analisis_vulnerabilidades.md`.
 - `docs/seguridad/seg28_correccion_vulnerabilidades.md`.
-
 **Evidencias:** `docs/seguridad/evidencias/issue_175/`.
-
 **Bitácora IA:** `docs/bitacora_ia.md`.
 
 
 ## DEC-054 — Captura y análisis de tráfico mediante tcpdump en un laboratorio de red aislado
 
 **Fecha:** 03/12/2026.
-
 **Responsable:** Vanessa Carolina Torres Rojas.
-
 **Materia:** Seguridad en Sistemas de Cómputo I.
-
 **Rúbrica:** SEG-25 — Captura y análisis de tráfico de red.
-
 **Issue:** #173.
-
 **Estado:** Implementada y validada experimentalmente. Pendiente de integración en main y revisión independiente.
 
 ### Contexto
 
 El proyecto Cafeterías UAA contempla comunicaciones entre clientes Flutter, servicios FastAPI, bases de datos PostgreSQL y MongoDB, así como mecanismos de administración, autenticación y protección de red.
-
 Las actividades SEG-08, SEG-11, SEG-12 y SEG-13 permitieron comprobar mecanismos de comunicación cifrada, firewall, traducción de direcciones y listas de control de acceso.
-
 Era necesario complementar dichas actividades mediante un procedimiento de captura y análisis de paquetes que permitiera observar el comportamiento de las comunicaciones, identificar protocolos y verificar diferencias entre flujos cifrados, no cifrados, autorizados y bloqueados.
 
 ### Alternativas consideradas
@@ -8476,9 +8469,7 @@ Era necesario complementar dichas actividades mediante un procedimiento de captu
 ### Decisión
 
 Se decidió utilizar tcpdump dentro de un laboratorio de red aislado mediante namespaces, interfaces virtuales y un router experimental.
-
 La captura se restringió a interfaces específicas y flujos IPv4 propios, utilizando contenido sintético y sin realizar capturas indiscriminadas sobre las interfaces principales de Windows o Ubuntu.
-
 Se adoptaron los siguientes mecanismos:
 
 - Captura de paquetes ICMP y TCP.
@@ -8515,15 +8506,12 @@ Se adoptaron los siguientes mecanismos:
 | Router | seg25-router | 10.225.1.1 a 10.225.4.1 |
 
 El laboratorio estuvo compuesto por cinco namespaces, cuatro pares veth, ocho interfaces virtuales y cuatro segmentos IPv4.
-
 El router experimental no contó con una ruta predeterminada hacia Internet.
-
 Los servicios de PostgreSQL y MongoDB fueron representados mediante servidores HTTP sintéticos sobre los puertos TCP 5432 y 27017, respectivamente.
 
 ### Instalación de herramientas
 
 Debido a problemas de conectividad externa de Ubuntu WSL2, se reutilizó el procedimiento de instalación alternativa empleado durante SEG-11.
-
 Se descargaron cinco paquetes oficiales desde Windows:
 
 - libnl-3-200.
@@ -8533,7 +8521,6 @@ Se descargaron cinco paquetes oficiales desde Windows:
 - tcpdump.
 
 Se verificaron los hashes SHA-256 proporcionados por APT, se transfirieron los paquetes a Ubuntu y se realizó la instalación mediante dpkg.
-
 La instalación no requirió modificar la configuración de red de WSL2 ni desinstalar herramientas utilizadas en actividades anteriores.
 
 ### Comparación HTTP y HTTPS
@@ -8557,13 +8544,10 @@ Se utilizó el mismo contenido sintético de 26 bytes para ambas comunicaciones:
 | Integridad del contenido | 3/3 hashes SHA-256 coincidentes |
 
 El hash SHA-256 del contenido original y de las respuestas HTTP y HTTPS fue:
-
 `ab00cef5128e1cd3cd6ddc0d82a1fe01f5d3b14278a326eea73e0dccd4a9b3f1`
 
 El contenido sintético se encontró en el archivo PCAP HTTP en la posición 954.
-
 La búsqueda del mismo contenido en el archivo PCAP HTTPS no devolvió coincidencias.
-
 La comparación se respaldó mediante la negociación TLS 1.3 y la validación del certificado experimental, sin desactivar la verificación del certificado.
 
 Las claves privadas TLS permanecieron fuera del repositorio.
@@ -8624,9 +8608,7 @@ Se comprobó el establecimiento de conexión mediante three-way handshake y su c
 ### Correlación con controles de seguridad
 
 Se reutilizaron los principios de mínimo privilegio y denegación predeterminada establecidos en SEG-13.
-
 Las ACL experimentales permitieron comunicaciones desde el cliente hacia la API y desde la API hacia los servicios de datos.
-
 Se restringieron las conexiones directas desde el cliente hacia los servicios de datos.
 
 #### CAP-09 — Comunicación autorizada
@@ -8650,11 +8632,8 @@ Se restringieron las conexiones directas desde el cliente hacia los servicios de
 | Código de conexión | 1 |
 
 La ausencia de paquetes en la interfaz de salida se correlacionó con los contadores de nftables y el fallo de conexión.
-
 El archivo PCAP de salida bloqueada contiene únicamente la cabecera del formato, con un tamaño de 24 bytes.
-
 Las comunicaciones autorizadas HTTP, HTTPS, API hacia PostgreSQL sintético y API hacia MongoDB sintético permanecieron operativas.
-
 La regla de bloqueo hacia MongoDB quedó definida, pero no se ejecutó una prueba negativa específica contra dicho servicio durante SEG-25.
 
 ### Inventario de capturas PCAP
@@ -8683,13 +8662,9 @@ Se generaron dos manifiestos SHA-256:
 - SHA256SUMS.txt: diez capturas finales.
 
 Se verificó satisfactoriamente la integridad de los diez archivos PCAP antes y después de su transferencia al repositorio.
-
 Se comprobaron cero paquetes fuera del rango IPv4 experimental en las diez capturas.
-
 La revisión preliminar mediante búsqueda de patrones no encontró indicadores de credenciales, cookies, tokens o claves privadas.
-
 Los datos utilizados fueron generados exclusivamente para el laboratorio.
-
 La búsqueda de patrones no constituye por sí sola una garantía exhaustiva de ausencia de información sensible.
 
 ### Incidencias
@@ -8697,19 +8672,14 @@ La búsqueda de patrones no constituye por sí sola una garantía exhaustiva de 
 #### INC-SEG25-01 — Fallo de descarga mediante APT
 
 La resolución DNS funcionó, pero se observaron errores de conectividad IPv6 y tiempos de espera agotados en IPv4.
-
-Se reutilizó el procedimiento de descarga de paquetes oficiales desde Windows, verificación SHA-256 e instalación mediante dpkg.
-
+Se reutilizó el procedimiento de descarga de paquetes oficiales desde Windows, verificación SHA-256 e instalación mediante dpkg
 **Estado:** Resuelta mediante instalación alternativa.
-
 La causa raíz de los problemas de conectividad externa de WSL2 no fue determinada.
 
 #### INC-SEG25-02 — Sobrescritura de captura TCP
 
 Durante la captura HTTP se reutilizó accidentalmente el nombre cap02_tcp.pcap.
-
 Se identificó el contenido HTTP, se renombró el archivo como cap03_http.pcap y se repitió exclusivamente la captura TCP.
-
 Se conservaron las evidencias de la incidencia y su corrección.
 
 **Estado:** Resuelta.
@@ -8732,7 +8702,6 @@ No fue necesario reconstruir el laboratorio.
 ### Recuperación y conservación
 
 Después de finalizar las capturas se retiró exclusivamente la tabla experimental seg25_acl.
-
 Se comprobó la recuperación de la conexión previamente bloqueada hacia PostgreSQL sintético, la conectividad hacia MongoDB sintético y la conservación de HTTPS.
 
 Se detuvieron los cuatro servicios experimentales y se eliminaron los cinco namespaces.
@@ -8754,7 +8723,6 @@ Se detuvieron los cuatro servicios experimentales y se eliminaron los cinco name
 | tcpdump | No instalado | 4.99.4 |
 
 Se decidió conservar tcpdump instalado para actividades posteriores de seguridad.
-
 La conciliación acredita la conservación de los recursos y estados observados, no una auditoría exhaustiva de la integridad interna de todos los datos.
 
 ### Resultados consolidados
@@ -8843,9 +8811,6 @@ La conciliación acredita la conservación de los recursos y estados observados,
 ### Conclusión
 
 Se adopta tcpdump como herramienta para captura y análisis controlado de tráfico de red dentro del entorno experimental del proyecto Cafeterías UAA.
-
 Se obtuvieron 14/14 pruebas principales satisfactorias, 12/12 verificaciones de filtros y diez archivos PCAP cuya integridad fue verificada mediante SHA-256.
-
 Se comprobó la diferencia entre comunicaciones HTTP y HTTPS, así como el comportamiento de paquetes autorizados y bloqueados mediante ACL.
-
 La implementación satisface el requisito técnico de SEG-25 dentro del alcance experimental documentado y establece antecedentes para actividades posteriores de registro y auditoría de eventos de red.

@@ -8,10 +8,10 @@
 - **Issue:** #173.
 - **Decisión técnica:** DEC-054.
 - **Rama:** `feature/seg25-captura-trafico`.
-- **Commit de implementación:** Pendiente.
-- **Pull Request:** Pendiente.
+- **Commit de implementación:** `dfa815a`.
+- **Pull Request:** #182.
 - **Estado:** Implementado y validado experimentalmente.
-- **Estado de integración:** Pendiente de merge a main.
+- **Estado de integración:** PR #182 abierto, pendiente de merge a main.
 - **Revisión independiente:** Pendiente.
 
 ## Objetivo y alcance
@@ -357,8 +357,8 @@ Para verificar desde el directorio `configuraciones/seg25/capturas` en Linux: `s
 - **Rúbrica:** SEG-25.
 - **Decisión técnica:** DEC-054.
 - **Rama:** `feature/seg25-captura-trafico`.
-- **Commit de implementación:** Pendiente.
-- **Pull Request:** Pendiente.
+- **Commit de implementación:** `dfa815a`.
+- **Pull Request:** #182.
 - **Estado de integración:** Pendiente de merge a main.
 - **Bitácora IA:** Actualizada.
 - **Registro de decisiones:** Actualizado.
