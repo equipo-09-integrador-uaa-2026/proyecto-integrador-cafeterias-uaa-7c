@@ -312,7 +312,8 @@ Directorio:
 |---|---|
 | `01_zap_api_antes.png` | Resumen inicial API |
 | `02_zap_web_antes.png` | Resumen inicial Swagger |
-| `06_comparacion_bandit.png` | Resultados estáticos antes/después |
+| `06_comparacion_bandit_1.png` | Resultados estáticos antes/después |
+| `06_comparacion_bandit_2.png` | Resultados estáticos antes/después |
 | `bandit_antes.json` | Reporte inicial backend |
 | `bandit_criptografia_antes.json` | Reporte inicial script |
 | `pip_audit_antes.json` | Auditoría inicial de dependencias |
@@ -351,3 +352,15 @@ Los reportes originales permiten reproducir la evaluación y comparar los result
 - Revalidación: `docs/seguridad/seg28_correccion_vulnerabilidades.md`.
 - Evidencias: `docs/seguridad/evidencias/issue_175/`.
 - Estado: validado localmente; pendiente de integración.
+
+## Regularización de evidencias — Issue #181
+
+Durante la consolidación de Seguridad se recuperaron los 17 reportes originales de Bandit, pip-audit, OWASP ZAP, la comparación CSV y las listas de dependencias Docker correspondientes a la evaluación del Issue #175.
+
+Se incorporó una excepción específica para el archivo comparacion_zap.csv en .gitignore.
+
+La recuperación corresponde a archivos conservados de las ejecuciones originales y no a una nueva ejecución de los análisis.
+
+Los resultados técnicos previamente documentados se mantienen.
+
+Esta regularización complementa las capturas y documentación integradas mediante el PR #176.

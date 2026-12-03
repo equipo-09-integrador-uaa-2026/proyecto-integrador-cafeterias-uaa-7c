@@ -59,6 +59,9 @@ htmlcov/
 data/
 backups/
 
+# Evidencia comparativa de vulnerabilidades SEG-27 y SEG-28
+!docs/seguridad/evidencias/issue_175/comparacion_zap.csv
+
 # Archivos producidos por los scripts Python
 backend/generated/
 

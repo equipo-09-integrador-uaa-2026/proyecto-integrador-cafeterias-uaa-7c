@@ -630,3 +630,15 @@ Como medida correctiva se incorporó una excepción específica para el archivo 
 No se modificaron las pruebas automatizadas, los controles HTTP, la política CSP ni los mecanismos de seguridad implementados.
 
 La corrección se somete a una nueva ejecución de GitHub Actions antes de integrar el PR.
+
+## Regularización de evidencias — Issue #181
+
+Durante la consolidación de Seguridad se recuperaron los 17 reportes originales de Bandit, pip-audit, OWASP ZAP, la comparación CSV y las listas de dependencias Docker correspondientes a la evaluación del Issue #175.
+
+Se incorporó una excepción específica para el archivo comparacion_zap.csv en .gitignore.
+
+La recuperación corresponde a archivos conservados de las ejecuciones originales y no a una nueva ejecución de los análisis.
+
+Los resultados técnicos previamente documentados se mantienen.
+
+Esta regularización complementa las capturas y documentación integradas mediante el PR #176.
