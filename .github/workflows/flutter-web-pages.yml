@@ -1,0 +1,60 @@
+name: Flutter Web en GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "app_flutter/**"
+      - ".github/workflows/flutter-web-pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  compilar:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app_flutter
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Instalar dependencias
+        run: flutter pub get
+
+      - name: Analizar código
+        run: flutter analyze
+
+      - name: Ejecutar pruebas
+        run: flutter test
+
+      # Sin URL_API: la versión publicada usa los datos de prueba.
+      # base-href es la ruta del repositorio dentro de GitHub Pages.
+      - name: Compilar Flutter Web
+        run: flutter build web --release --base-href /proyecto-integrador-cafeterias-uaa-7c/
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: app_flutter/build/web
+
+  publicar:
+    needs: compilar
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
+      - id: despliegue
+        uses: actions/deploy-pages@v4
