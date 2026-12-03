@@ -1,0 +1,11 @@
+table ip seg12_nat {
+	chain prerouting {
+		type nat hook prerouting priority dstnat; policy accept;
+		iifname "s12-r-ext" ip saddr 10.212.13.2 ip daddr 10.212.13.1 tcp dport 19080 counter packets 2 bytes 120 dnat to 10.212.12.2:18080
+	}
+
+	chain postrouting {
+		type nat hook postrouting priority srcnat; policy accept;
+		oifname "s12-r-ext" ip saddr 10.212.12.2 ip daddr 10.212.13.2 tcp dport 18080 counter packets 1 bytes 60 snat to 10.212.13.1
+	}
+}

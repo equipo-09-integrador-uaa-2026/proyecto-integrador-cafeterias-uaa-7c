@@ -1,0 +1,1 @@
+add rule ip seg12_nat prerouting iifname "s12-r-ext" ip saddr 10.212.13.2 ip daddr 10.212.13.1 tcp dport 19080 counter dnat to 10.212.12.2:18080
