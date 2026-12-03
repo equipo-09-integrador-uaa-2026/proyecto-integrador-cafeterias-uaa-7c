@@ -8307,3 +8307,135 @@ El laboratorio no representa un despliegue institucional definitivo. No se acred
 - `docs/seguridad/configuraciones/seg24/`.
 - `docs/seguridad/evidencias/issue_171/`.
 - Commit y PR pendientes.
+
+## DEC-053 — Análisis, corrección y revalidación de vulnerabilidades
+
+**Fecha:** 03/12/2026.
+
+**Responsable:** Valeria Bernal Salcedo.
+
+**Área:** Seguridad en Sistemas de Cómputo y Programación en Python.
+
+**Estado:** Implementado y validado localmente; pendiente de integración.
+
+### Contexto
+
+SEG-27 solicita ejecutar un análisis de vulnerabilidades mediante OWASP ZAP u otra herramienta adecuada.
+
+SEG-28 requiere corregir los hallazgos aplicables y realizar una nueva evaluación, conservando evidencias y una comparación antes/después.
+
+El sistema dispone de un laboratorio Docker endurecido mediante SEG-23, controles de autenticación, autorización, auditoría, criptografía y validación de entradas.
+
+Durante el análisis inicial se identificaron cuatro hallazgos Bandit en el backend y diez categorías de alertas entre los análisis ZAP API y Swagger.
+
+### Alternativas consideradas
+
+1. Limitar la evaluación a Bandit y pip-audit.
+2. Ejecutar análisis directamente sobre los servicios originales.
+3. Deshabilitar Swagger para eliminar sus alertas.
+4. Evaluar un laboratorio independiente, corregir los hallazgos aplicables y conservar Swagger con controles adicionales.
+5. Modificar indiscriminadamente todos los patrones señalados por las herramientas.
+
+### Decisión adoptada
+
+Se seleccionó la cuarta alternativa.
+
+Se reutilizó la infraestructura Docker interna de SEG-23 y SEG-24 con datos DEMO y sin conexiones a bases de datos reales.
+
+Se ejecutaron Bandit, pip-audit, ZAP API Scan en modo seguro y ZAP Baseline Scan.
+
+Se conservaron los reportes iniciales y se aplicaron las siguientes correcciones:
+
+- Sustitución de tres aserciones por comprobaciones explícitas.
+- Excepción específica PersistenciaNoConfigurada.
+- Respuesta controlada HTTP 503 para conexiones requeridas no configuradas.
+- Conservación del tratamiento genérico HTTP 500.
+- Incorporación de X-Content-Type-Options: nosniff.
+- Incorporación de X-Frame-Options: DENY.
+- Control de almacenamiento en caché para respuestas específicas.
+- Recursos Swagger locales mediante swagger-ui-dist 5.36.0.
+- Política CSP con nonce generado por respuesta.
+- Conservación de avisos de licencia.
+- Inclusión de recursos estáticos en la instalación Python.
+- Dieciocho pruebas automatizadas complementarias.
+
+Se reconstruyó la imagen FastAPI y se repitieron los análisis con el mismo digest de ZAP.
+
+### Justificación
+
+El laboratorio independiente evita afectar las bases de datos, servicios originales y actividades de otras integrantes.
+
+Las comprobaciones explícitas mejoran la robustez de la configuración.
+
+Los encabezados HTTP y CSP fortalecen las respuestas evaluadas.
+
+Los recursos Swagger locales reducen la dependencia de servicios externos y permiten mantener la documentación disponible durante las demostraciones.
+
+La evaluación contextual de hallazgos evita modificaciones innecesarias y permite conservar riesgos residuales debidamente documentados.
+
+### Validación
+
+- Línea base de 632 pruebas automatizadas.
+- Seis pruebas nuevas de configuración segura.
+- Doce pruebas nuevas de respuestas seguras.
+- 650 pruebas totales aprobadas.
+- Cobertura inicial del 94.00 %.
+- Cobertura final del 94.12 %.
+- Ruff satisfactorio.
+- Bandit backend: cuatro hallazgos iniciales y uno final.
+- Eliminación de tres hallazgos B101.
+- Conservación justificada de B311.
+- Dos hallazgos bajos B404 y B603 en el script criptográfico.
+- Ningún hallazgo medio o alto de Bandit.
+- pip-audit sin vulnerabilidades conocidas en dependencias auditables.
+- ZAP API: cuatro categorías iniciales y dos posteriores.
+- ZAP Swagger: seis categorías iniciales y tres posteriores.
+- Siete filas de alertas iniciales no observadas nuevamente.
+- Dos categorías nuevas de alertas residuales.
+- Sustitución de seis respuestas HTTP 500 por HTTP 503 controlado.
+- Disponibilidad HTTP 200 de FastAPI, Swagger y JavaScript local.
+- Conservación de las restricciones de hardening.
+- Sin diferencias observadas en las listas de dependencias Python de las imágenes comparadas.
+
+### Consecuencias positivas
+
+- Se obtiene una evaluación reproducible de vulnerabilidades.
+- Se corrigen hallazgos verificables sin ocultar advertencias.
+- Se mejora el tratamiento de configuraciones incompletas.
+- Se fortalecen las respuestas HTTP.
+- Se conserva Swagger para desarrollo y defensa.
+- Se incorporan pruebas de regresión.
+- Se obtienen reportes antes/después.
+- Se mantiene la arquitectura principal del sistema.
+
+### Limitaciones y riesgos residuales
+
+- El análisis ZAP es pasivo y no constituye una evaluación exhaustiva.
+- No se evaluaron integralmente todas las operaciones autenticadas.
+- Las pruebas reales se limitaron al laboratorio DEMO.
+- Persisten seis respuestas HTTP 503 por servicios no configurados.
+- Swagger conserva style-src unsafe-inline.
+- Se mantiene como hallazgo residual la detección de marcas temporales en JavaScript.
+- ReDoc no formó parte de la corrección específica.
+- Los recursos Swagger deberán actualizarse periódicamente.
+- Se conservan tres hallazgos bajos de Bandit contextualizados.
+- pip-audit no cubre todos los paquetes del sistema operativo ni bibliotecas JavaScript.
+- No se acredita ausencia absoluta de vulnerabilidades.
+- La integración final con Flutter, PostgreSQL y el despliegue HTTPS requiere verificaciones adicionales.
+
+### Trazabilidad
+
+**Rúbrica:** SEG-27 y SEG-28.
+
+**Issue:** #175.
+
+**Rama:** `feature/seg27-seg28-vulnerabilidades`.
+
+**Documentación:**
+
+- `docs/seguridad/seg27_analisis_vulnerabilidades.md`.
+- `docs/seguridad/seg28_correccion_vulnerabilidades.md`.
+
+**Evidencias:** `docs/seguridad/evidencias/issue_175/`.
+
+**Bitácora IA:** `docs/bitacora_ia.md`.

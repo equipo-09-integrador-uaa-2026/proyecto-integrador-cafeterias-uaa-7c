@@ -46,6 +46,9 @@ from cafeterias_api.repositories.registro import RepositorioRegistroPostgres
 from cafeterias_api.repositories.responsables import (
     RepositorioResponsablesPostgres,
 )
+from cafeterias_api.security.respuestas import (
+    PersistenciaNoConfigurada,
+)
 from cafeterias_api.security.tokens import obtener_usuario_autenticado
 from cafeterias_api.services.administracion import (
     ServicioAdministracionCatalogo,
@@ -75,7 +78,9 @@ def _origen_datos() -> tuple[str, str | None]:
     if origen == "postgres":
         dsn = os.getenv("DATABASE_URL")
         if not dsn:
-            raise RuntimeError("DATABASE_URL es obligatoria en modo postgres")
+            raise PersistenciaNoConfigurada(
+                "DATABASE_URL es obligatoria para iniciar sesion"
+            )
         return origen, dsn
     return origen, None
 
@@ -83,7 +88,10 @@ def _origen_datos() -> tuple[str, str | None]:
 def crear_servicio_catalogo() -> ServicioCatalogo:
     origen, dsn = _origen_datos()
     if origen == "postgres":
-        assert dsn is not None
+        if not dsn:
+            raise PersistenciaNoConfigurada(
+                "DATABASE_URL es obligatoria para iniciar sesion"
+            )
         return ServicioCatalogo(RepositorioAlimentosPostgres(dsn))
 
     productos_demo = [
@@ -97,7 +105,10 @@ def crear_servicio_catalogo() -> ServicioCatalogo:
 def crear_servicio_organizacion() -> ServicioOrganizacion:
     origen, dsn = _origen_datos()
     if origen == "postgres":
-        assert dsn is not None
+        if not dsn:
+            raise PersistenciaNoConfigurada(
+                "DATABASE_URL es obligatoria para iniciar sesion"
+            )
         return ServicioOrganizacion(RepositorioOrganizacionPostgres(dsn))
 
     campus_demo = [
@@ -124,7 +135,7 @@ def crear_servicio_autenticacion() -> ServicioAutenticacion:
     dsn = os.getenv("DATABASE_URL_AUTH")
 
     if not dsn:
-        raise RuntimeError(
+        raise PersistenciaNoConfigurada(
             "DATABASE_URL_AUTH es obligatoria para iniciar sesion"
         )
 
@@ -143,8 +154,8 @@ def crear_servicio_administracion(
     dsn = os.getenv("DATABASE_URL_WRITE")
 
     if not dsn:
-        raise RuntimeError(
-            "DATABASE_URL_WRITE es obligatoria para administrar"
+        raise PersistenciaNoConfigurada(
+            "DATABASE_URL_WRITE es obligatoria para administrar el catalogo"
         )
 
     repositorio = RepositorioAdministracionPostgres(
@@ -166,7 +177,10 @@ def crear_servicio_categorias() -> ServicioCategorias:
     origen, dsn = _origen_datos()
 
     if origen == "postgres":
-        assert dsn is not None
+        if not dsn:
+            raise PersistenciaNoConfigurada(
+                "DATABASE_URL es obligatoria para iniciar sesion"
+            )
 
         return ServicioCategorias(
             RepositorioCategoriasPostgres(dsn)
@@ -194,7 +208,7 @@ def crear_servicio_pedidos() -> ServicioPedidos:
     dsn = os.getenv("DATABASE_URL_PEDIDOS")
 
     if not dsn:
-        raise RuntimeError(
+        raise PersistenciaNoConfigurada(
             "DATABASE_URL_PEDIDOS es obligatoria para registrar pedidos"
         )
 
@@ -208,7 +222,7 @@ def crear_servicio_estados_pedido() -> ServicioEstadosPedido:
     dsn = os.getenv("DATABASE_URL_WRITE")
 
     if not dsn:
-        raise RuntimeError(
+        raise PersistenciaNoConfigurada(
             "DATABASE_URL_WRITE es obligatoria para cambiar estados"
         )
 
@@ -222,7 +236,7 @@ def crear_servicio_perfil() -> ServicioPerfil:
     dsn = os.getenv("DATABASE_URL_AUTH")
 
     if not dsn:
-        raise RuntimeError(
+        raise PersistenciaNoConfigurada(
             "DATABASE_URL_AUTH es obligatoria para consultar el perfil"
         )
 
@@ -236,7 +250,7 @@ def crear_servicio_foros() -> ServicioForos:
     dsn = os.getenv("DATABASE_URL_FOROS")
 
     if not dsn:
-        raise RuntimeError(
+        raise PersistenciaNoConfigurada(
             "DATABASE_URL_FOROS es obligatoria para consultar foros"
         )
 
@@ -250,7 +264,7 @@ def crear_servicio_publicaciones_foro() -> ServicioPublicacionesForo:
     dsn = os.getenv("DATABASE_URL_FOROS_WRITE")
 
     if not dsn:
-        raise RuntimeError(
+        raise PersistenciaNoConfigurada(
             "DATABASE_URL_FOROS_WRITE es obligatoria para publicar"
         )
 
@@ -264,7 +278,7 @@ def crear_servicio_registro() -> ServicioRegistro:
     dsn = os.getenv("DATABASE_URL_REGISTRO")
 
     if not dsn:
-        raise RuntimeError(
+        raise PersistenciaNoConfigurada(
             "DATABASE_URL_REGISTRO es obligatoria para registrarse"
         )
 
@@ -278,7 +292,7 @@ def crear_servicio_responsables() -> ServicioResponsables:
     dsn = os.getenv("DATABASE_URL_RESPONSABLES")
 
     if not dsn:
-        raise RuntimeError(
+        raise PersistenciaNoConfigurada(
             "DATABASE_URL_RESPONSABLES es obligatoria "
             "para administrar responsables"
         )
@@ -291,7 +305,7 @@ def crear_servicio_indicadores() -> ServicioIndicadores:
     dsn = os.getenv("DATABASE_URL_INDICADORES")
 
     if not dsn:
-        raise RuntimeError(
+        raise PersistenciaNoConfigurada(
             "DATABASE_URL_INDICADORES es obligatoria para los indicadores"
         )
 

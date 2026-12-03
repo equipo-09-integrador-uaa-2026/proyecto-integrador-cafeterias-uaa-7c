@@ -122,6 +122,11 @@ async def auditar_error_interno(
         content={
             "detail": "Error interno del servidor",
         },
+        headers={
+            "X-Content-Type-Options": "nosniff",
+            "X-Frame-Options": "DENY",
+            "Cache-Control": "no-store",
+        },
     )
 
 
