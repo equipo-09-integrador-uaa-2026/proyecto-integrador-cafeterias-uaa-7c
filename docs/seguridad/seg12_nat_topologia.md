@@ -17,6 +17,8 @@
 | Issue | [#164](https://github.com/equipo-09-integrador-uaa-2026/proyecto-integrador-cafeterias-uaa-7c/issues/164) |
 | Rama | `feature/seg12-nat-topologia` |
 | Base de trabajo | `537d018` |
+| Main incorporado durante la sincronización | `ff6d211` |
+| Decisión técnica | DEC-049 |
 | Estado | Validación experimental local completada; integración pendiente |
 | Pull Request | Pendiente de creación |
 
@@ -46,7 +48,7 @@ NAT no cifra ni autentica conexiones y no sustituye al firewall. En nftables, la
 - SEG-08: HTTPS/TLS (#20).
 - SEG-09: SSH con llaves (#24).
 - SEG-10: túnel SSH (#33).
-- SEG-11: firewall aislado (#160, PR #163, DEC-047), que permitió disponer de nftables y comprobar namespaces y veth.
+- SEG-11: firewall aislado (#160, PR #163, DEC-048), que permitió disponer de nftables y comprobar namespaces y veth.
 - SEG-26: descubrimiento autorizado (#139).
 - SEG-30: auditoría Docker (#55).
 - DAT-11 y DAT-12: fragmentación y replicación PostgreSQL.
@@ -755,7 +757,8 @@ La opción recomendada es evitar NAT adicional entre componentes internos cuando
 
 Los primeros cinco archivos se ejecutan en el orden de P04–P06, no simultáneamente ni mediante un comodín. Los dos últimos son instantáneas de reglas con contadores históricos, conservadas como respaldo; no se ejecutan encima de las tablas existentes. No se presume que los handles sean idénticos en otra ejecución. No aplicar en el namespace principal.
 
-La copia original desde WSL se comprobó en Windows con `Get-FileHash -Algorithm SHA256`. Los tamaños y hashes reportados coinciden con los originales. La integridad del blob de Git deberá comprobarse después de staging; aún no se acredita conservación de bytes en el commit. Los seis respaldos vacíos de comparación no se incluyen en el repositorio, pues sus resultados se documentaron con las capturas.
+La copia original desde WSL se comprobó en Windows con `Get-FileHash -Algorithm SHA256`. Los tamaños y hashes reportados coinciden con los originales. La integridad de los siete archivos nftables dentro del commit `5bed577` se verificó mediante la comparación de los identificadores de los blobs de Git con los archivos originales, utilizando `git hash-object --no-filters` y `git rev-parse`. Los siete archivos presentaron coincidencia exacta (7/7), acreditando la conservación de sus bytes originales.
+
 
 ## 20. Conciliación de infraestructura
 
@@ -924,7 +927,7 @@ Se seleccionaron 84 imágenes PNG de 89 originales. Se omitieron cinco redundant
 - [x] Procedimiento de recuperación comprobado.
 - [x] Servicios e infraestructura originales conservados en los elementos evaluados.
 - [x] Documento técnico y evidencias preparados en rama local; incorporación a main pendiente.
-- [ ] Bitácora IA y registro de decisiones actualizados.
+- [x] Bitácora IA y registro de decisiones actualizados.
 - [ ] Pull Request vinculado.
 - [ ] GitHub Actions satisfactorio.
 - [ ] Revisión independiente de otra integrante.
@@ -955,18 +958,22 @@ Se seleccionaron 84 imágenes PNG de 89 originales. Se omitieron cinco redundant
 | Issue | #164 |
 | Rama | `feature/seg12-nat-topologia` |
 | Base | `537d018` |
-| Antecedente | SEG-11, #160, PR #163, DEC-047 |
+| Antecedente | SEG-11, #160, PR #163, DEC-048 |
 | Documento | `docs/seguridad/seg12_nat_topologia.md` |
 | Configuraciones | `docs/seguridad/configuraciones/seg12/` |
 | Evidencias | `docs/seguridad/evidencias/issue_164/` |
-| Bitácora IA | `docs/bitacora_ia.md` — actualización pendiente |
-| Decisión técnica | Pendiente de asignación tras verificar decisiones vigentes |
-| Commit de implementación | Pendiente |
+| Bitácora IA | `docs/bitacora_ia.md` — registro de SEG-12 |
+| Decisión técnica | DEC-049 — `docs/registro_decisiones.md` |
+| Commit de implementación | `5bed577` |
+| Commit de sincronización | `65295c9` |
+| Main de referencia | `ff6d211` |
 | Pull Request | Pendiente |
 | GitHub Actions | Pendiente |
 | Integración en main | Pendiente |
 
-Se utilizó ChatGPT como apoyo para planificar el laboratorio, diseñar reglas nftables, preparar comandos, interpretar resultados, organizar evidencias y elaborar el documento. La responsable ejecutó los comandos y pruebas en su equipo, generó las capturas originales y comprobó los hashes de configuraciones en Windows. La IA no ejecutó las pruebas en el equipo de la responsable. La selección de evidencias se verificó contra los ZIP originales; la verificación definitiva de enlaces en el repositorio local y la revisión humana del documento corresponden a la etapa previa al commit.
+**Nota de numeración:** SEG-11 se registró originalmente como DEC-047 y fue renumerada como DEC-048 en main. La decisión de SEG-12 corresponde a DEC-049.
+
+Se utilizó ChatGPT como apoyo para planificar el laboratorio, diseñar reglas nftables, preparar comandos, interpretar resultados, organizar evidencias y elaborar el documento. La responsable ejecutó los comandos y pruebas en su equipo, generó las capturas originales y comprobó los hashes de configuraciones en Windows. La IA no ejecutó las pruebas en el equipo de la responsable. La selección de evidencias se verificó contra los ZIP originales. La responsable confirmó la validez de los 84 enlaces de evidencias en el repositorio local antes del commit de implementación. La revisión independiente permanece pendiente.
 
 ## 25. Conclusión
 

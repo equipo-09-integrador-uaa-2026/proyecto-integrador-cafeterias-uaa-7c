@@ -8027,3 +8027,655 @@ SEG-29 constituye la última actividad del bloque 2 de Seguridad de la aplicaci�
 - Pull Request: pendiente.
 - GitHub Actions: pendiente.
 - Estado: validación técnica local satisfactoria; pendiente de integración.
+
+## DEC-049 — Traducción de direcciones mediante nftables y justificación de NAT según topología
+
+- **Fecha:** 2026-12-02.
+- **Responsable:** Vanessa Carolina Torres Rojas (@carii-tr).
+- **Estado:** Propuesta técnica validada experimentalmente en laboratorio local, pendiente de revisión independiente y evaluación de aplicación en la infraestructura definitiva.
+- **Materia:** Seguridad en Sistemas de Cómputo I.
+- **Rúbrica:** SEG-12.
+- **Bloque:** Bloque 3 — Redes y comunicaciones.
+- **Entrega original:** Segunda (18/11/2026).
+- **Fecha límite de integración:** 04/12/2026.
+- **Antecedentes:** SEG-08, SEG-09, SEG-10, SEG-11, SEG-26, SEG-30, DAT-11 y DAT-12.
+
+### Contexto
+
+El proyecto Cafeterías UAA contempla una aplicación Flutter, una API desarrollada mediante FastAPI, servicios PostgreSQL distribuidos y una infraestructura MongoDB destinada al almacenamiento y procesamiento de información analítica.
+
+La comunicación entre estos componentes requiere definir mecanismos de direccionamiento, enrutamiento, publicación de servicios y controles de acceso.
+
+La rúbrica SEG-12 establece el requisito de justificar y configurar traducción de direcciones de red cuando corresponda a la infraestructura, presentando un diagrama, reglas y pruebas.
+
+Durante SEG-11 se comprobó el funcionamiento de nftables dentro de espacios de nombres de red aislados, utilizando interfaces virtuales y servicios HTTP sintéticos.
+
+Esta implementación permitió establecer una metodología experimental que conserva los servicios originales y evita modificaciones sobre las reglas generales del sistema.
+
+Durante SEG-26 y SEG-30 también se identificaron publicaciones Docker limitadas a localhost, servicios internos sin publicación y una instancia PostgreSQL nativa que escucha en todas las interfaces del equipo.
+
+Por lo tanto, se requiere determinar si la infraestructura necesita reglas NAT adicionales o si las comunicaciones pueden resolverse mediante los mecanismos existentes de Docker, enrutamiento privado y acceso controlado.
+
+La traducción de direcciones no debe implementarse indiscriminadamente, ya que puede aumentar la complejidad de la infraestructura y dificultar la identificación de los orígenes reales de las comunicaciones.
+
+### Problema identificado
+
+Se requiere comprobar experimentalmente los mecanismos de traducción de direcciones y justificar su aplicación dentro de la arquitectura de Cafeterías UAA.
+
+Los principales aspectos que deben resolverse son:
+
+- Diferenciar NAT de enrutamiento y firewall.
+- Comprobar la traducción de direcciones de origen.
+- Comprobar la traducción de direcciones y puertos de destino.
+- Evaluar masquerade como alternativa a SNAT estático.
+- Determinar cuándo se requiere traducción de direcciones entre redes.
+- Evitar publicaciones innecesarias de servicios internos.
+- Mantener la disponibilidad de los servicios existentes.
+- Conservar la infraestructura de Ingeniería de Datos.
+- Evitar modificaciones no autorizadas de Windows, WSL2, Docker o routers físicos.
+- Establecer procedimientos reproducibles de configuración y recuperación.
+
+### Alternativas consideradas
+
+1. **Configurar NAT directamente en Windows o Hyper-V.**
+
+   Permitiría realizar traducciones sobre la infraestructura de virtualización existente.
+
+   Sin embargo, requeriría modificar configuraciones generales del anfitrión y evaluar sus efectos sobre WSL2, Docker Desktop y otros servicios.
+
+   No se seleccionó debido al riesgo de afectar recursos ajenos al laboratorio experimental.
+
+2. **Modificar las publicaciones y redes Docker existentes.**
+
+   Docker proporciona mecanismos de publicación de puertos y traducción de direcciones para redes bridge.
+
+   Esta alternativa permitiría estudiar dichos mecanismos dentro de contenedores reales, pero implicaría intervenir en recursos utilizados durante las actividades de Ingeniería de Datos.
+
+   No se seleccionó como mecanismo principal de implementación.
+
+3. **Implementar únicamente enrutamiento privado sin NAT.**
+
+   Permitiría establecer comunicaciones entre segmentos con rutas compatibles.
+
+   Esta alternativa constituye una solución válida cuando los componentes disponen de conectividad directa y no requieren modificar sus direcciones.
+
+   Sin embargo, por sí sola no permite comprobar experimentalmente los mecanismos SNAT y DNAT solicitados dentro de la actividad.
+
+4. **Implementar NAT mediante nftables dentro de espacios de nombres de red independientes.**
+
+   Permite utilizar mecanismos reales de traducción y seguimiento de conexiones del kernel Linux.
+
+   Facilita la creación de segmentos aislados, la configuración de un router virtual, la comprobación de direcciones traducidas y la retirada controlada de las reglas.
+
+   También permite reutilizar las herramientas y conocimientos adquiridos durante SEG-11.
+
+### Decisión tomada
+
+Seleccionar la cuarta alternativa para la validación experimental de SEG-12.
+
+Implementar un laboratorio IPv4 aislado mediante tres namespaces de Linux, dos pares de interfaces virtuales veth y un router experimental configurado con nftables.
+
+Se comprobarán los siguientes mecanismos:
+
+- Enrutamiento IPv4 sin traducción de direcciones.
+- SNAT estático.
+- Masquerade.
+- DNAT con traducción de dirección y puerto.
+- Filtrado complementario mediante una cadena forward restrictiva.
+- Seguimiento de conexiones establecidas y relacionadas.
+- Recuperación de la conectividad después de retirar las reglas.
+- Conservación de la infraestructura original.
+
+Para la arquitectura definitiva se establece como propuesta utilizar enrutamiento privado cuando resulte suficiente y aplicar NAT únicamente cuando exista una necesidad técnica justificada.
+
+No se introducirán reglas manuales adicionales sobre las publicaciones gestionadas por Docker sin una evaluación previa de la topología definitiva.
+
+### Herramientas seleccionadas
+
+| Herramienta | Versión o característica | Finalidad |
+|---|---|---|
+| Ubuntu | 24.04.2 LTS | Entorno experimental |
+| Kernel WSL2 | 6.6.87.1 | Capacidades de red y aislamiento |
+| nftables | 1.0.9 | Traducción de direcciones y filtrado |
+| iproute2 | 6.1.0 | Namespaces, interfaces y rutas |
+| Python | 3.12.3 | Servicios HTTP sintéticos |
+| curl | 8.5.0 | Pruebas HTTP |
+| ping | Disponible en Ubuntu | Pruebas ICMP |
+| SHA-256 | sha256sum y Get-FileHash | Verificación de integridad |
+| cmp | Herramienta Linux | Comparación binaria |
+| PowerShell | Entorno Windows | Diagnóstico y conciliación |
+| Docker Desktop | Infraestructura existente | Evaluación no destructiva |
+| Git y GitHub | Control de versiones | Trazabilidad e integración |
+
+Se reutilizaron las herramientas instaladas durante SEG-11.
+
+El servicio general nftables permaneció enmascarado e inactivo.
+
+### Topología experimental
+
+Se definieron dos segmentos IPv4 privados:
+
+- Red interna: `10.212.12.0/24`.
+- Red externa simulada: `10.212.13.0/24`.
+
+La red externa representa únicamente otro segmento experimental y no una conexión real a Internet.
+
+| Namespace | Interfaz | Dirección IPv4 | Función |
+|---|---|---|---|
+| seg12-interno | s12-int | 10.212.12.2/24 | Cliente y servidor HTTP interno |
+| seg12-router | s12-r-int | 10.212.12.1/24 | Interfaz interna del router |
+| seg12-router | s12-r-ext | 10.212.13.1/24 | Interfaz externa del router |
+| seg12-externo | s12-ext | 10.212.13.2/24 | Cliente y servidor HTTP externo |
+
+```mermaid
+flowchart TB
+    subgraph INTERNA["Red interna: 10.212.12.0/24"]
+        I["seg12-interno<br/>10.212.12.2<br/>HTTP TCP 18080"]
+    end
+
+    R["seg12-router<br/>10.212.12.1 / 10.212.13.1<br/>Reenvío IPv4<br/>nftables: SNAT, DNAT y firewall"]
+
+    subgraph EXTERNA["Red externa simulada: 10.212.13.0/24"]
+        E["seg12-externo<br/>10.212.13.2<br/>HTTP TCP 18080"]
+    end
+
+    I <-->|"veth: s12-int / s12-r-int"| R
+    R <-->|"veth: s12-r-ext / s12-ext"| E
+```
+
+Se configuraron rutas específicas entre ambos segmentos.
+
+No se utilizaron rutas predeterminadas IPv4 dentro de los namespaces experimentales.
+
+El reenvío IPv4 se habilitó exclusivamente como parte de la configuración del router experimental, mientras que los extremos permanecieron con reenvío deshabilitado.
+
+No se modificó el valor del reenvío IPv4 del entorno principal.
+
+### Decisión sobre SNAT
+
+Se implementó una traducción estática de dirección de origen para las conexiones TCP desde el nodo interno hacia el servicio HTTP externo.
+
+La traducción se restringió mediante:
+
+- Interfaz de salida.
+- Dirección IPv4 de origen.
+- Dirección IPv4 de destino.
+- Puerto TCP de destino.
+
+| Elemento | Antes de SNAT | Después de SNAT |
+|---|---|---|
+| Origen | 10.212.12.2 | 10.212.13.1 |
+| Destino | 10.212.13.2 | 10.212.13.2 |
+| Puerto destino | 18080 | 18080 |
+
+La regla se implementó en la cadena postrouting de la tabla `ip seg12_nat`.
+
+El servidor externo registró inicialmente la dirección original `10.212.12.2`.
+
+Después de aplicar SNAT, registró `10.212.13.1`, comprobando la traducción efectiva de origen.
+
+La respuesta HTTP permaneció disponible y devolvió el contenido sintético esperado.
+
+### Decisión sobre masquerade
+
+Se evaluó masquerade como alternativa al SNAT estático.
+
+Mientras SNAT utiliza una dirección explícitamente configurada, masquerade selecciona la dirección correspondiente a la interfaz de salida.
+
+Ambos mecanismos produjeron la dirección traducida `10.212.13.1` bajo las condiciones del laboratorio.
+
+| Escenario | Dirección observada por el servidor externo | Resultado |
+|---|---|---|
+| Sin NAT | 10.212.12.2 | HTTP 200 |
+| SNAT estático | 10.212.13.1 | HTTP 200 |
+| Masquerade | 10.212.13.1 | HTTP 200 |
+| Recuperación sin NAT | 10.212.12.2 | HTTP 200 |
+
+No se realizaron cambios dinámicos de dirección de la interfaz durante las pruebas.
+
+Se decidió restaurar SNAT estático para conservar una configuración final determinista.
+
+Masquerade permanece como alternativa documentada para escenarios donde la dirección de salida pueda variar.
+
+### Decisión sobre DNAT
+
+Se implementó una regla de traducción de destino dentro de la cadena prerouting de la tabla `ip seg12_nat`.
+
+El objetivo fue publicar un servicio HTTP sintético interno mediante una dirección y puerto del router experimental.
+
+| Elemento | Antes de DNAT | Después de DNAT |
+|---|---|---|
+| Origen | 10.212.13.2 | 10.212.13.2 |
+| Destino | 10.212.13.1 | 10.212.12.2 |
+| Puerto destino | 19080 | 18080 |
+
+Antes de aplicar la traducción, la conexión hacia TCP 19080 del router presentó código 7 de curl.
+
+Después de aplicar DNAT, la misma dirección y puerto devolvieron HTTP 200 con el contenido correspondiente al servidor interno.
+
+Se comprobó que:
+
+- El contenido correspondía al servicio interno.
+- El servidor interno registró la dirección original del cliente externo.
+- El contador DNAT aumentó.
+- La respuesta conservó 90 bytes.
+- La comparación binaria del contenido devolvió código 0.
+- Los hashes SHA-256 del archivo original y del contenido recibido fueron idénticos.
+
+SHA-256 del contenido interno:
+
+`8325a8053ab0ad4ce7f963bd120a8ef2e49d1e908e7b03f2c01c700d4671180b`
+
+También se comprobó la coexistencia de SNAT y DNAT.
+
+### Decisión sobre filtrado complementario
+
+NAT no constituye por sí mismo un mecanismo suficiente de control de acceso.
+
+La línea base demostró que el nodo externo podía acceder directamente al servicio interno cuando existían rutas válidas y no se aplicaban restricciones de reenvío.
+
+Por este motivo se creó una tabla independiente de filtrado denominada `ip seg12_filtro`.
+
+La cadena forward utilizó una política de denegación por defecto.
+
+Se establecieron las siguientes restricciones:
+
+| Comunicación | Política |
+|---|---|
+| Conexiones inválidas | Descartar |
+| Conexiones establecidas o relacionadas | Permitir |
+| Interno hacia externo TCP 18080 | Permitir |
+| Externo hacia interno mediante DNAT autorizado | Permitir |
+| Acceso directo externo hacia interno | Descartar |
+| Otros paquetes reenviados | Descartar |
+
+La expresión `ct status dnat` permitió distinguir las conexiones que habían pasado por la traducción de destino de las conexiones directas.
+
+La política se aplicó exclusivamente dentro del router experimental.
+
+No constituye una configuración completa de firewall para el router ni una política de seguridad definitiva de producción.
+
+### Resultados de las etapas experimentales
+
+| Etapa | Actividad | Resultado |
+|---|---|---|
+| P01 | Diagnóstico inicial | Satisfactorio |
+| P02 | Diseño y justificación de NAT | Satisfactorio |
+| P03 | Preparación del laboratorio | Satisfactorio |
+| P04 | SNAT estático y masquerade | Satisfactorio |
+| P05 | DNAT e integridad de información | Satisfactorio |
+| P06 | Pruebas negativas y restricciones | Satisfactorio |
+| P07 | Evaluación de topología | Satisfactorio |
+| P08 | Recuperación y cierre controlado | Satisfactorio |
+
+**Resultado general:** ocho etapas experimentales ejecutadas y documentadas.
+
+Los resultados satisfactorios corresponden al alcance experimental local y no acreditan por sí mismos un despliegue definitivo.
+
+### Matriz de pruebas
+
+| Prueba | Resultado esperado | Resultado observado |
+|---|---|---|
+| Comunicación ICMP inicial | Disponible | 12/12 respuestas |
+| HTTP interno hacia externo sin NAT | Disponible | HTTP 200 |
+| HTTP externo hacia interno sin NAT | Disponible | HTTP 200 |
+| Puerto 19080 antes de DNAT | Sin conexión | curl 7 |
+| Traducción SNAT | Origen traducido | 10.212.13.1 |
+| Traducción masquerade | Origen traducido | 10.212.13.1 |
+| Traducción DNAT | Servicio interno disponible | HTTP 200 |
+| Integridad del contenido DNAT | Coincidencia | SHA-256 y cmp satisfactorios |
+| Acceso directo antes del firewall | Disponible | HTTP 200 |
+| Puerto no publicado 19081 | Sin conexión | curl 7 |
+| Acceso directo después del firewall | Bloqueado | curl 28 |
+| DNAT con firewall activo | Disponible | HTTP 200 |
+| SNAT con firewall activo | Disponible | HTTP 200 |
+| ICMP hacia router local | Disponible | 3/3 respuestas |
+| ICMP entre segmentos con firewall | Bloqueado | 0/3 respuestas |
+| Retiro del firewall | Recuperación de acceso directo | HTTP 200 |
+| Retiro de NAT | Recuperación de dirección original | 10.212.12.2 |
+| Puerto 19080 después de retirar DNAT | Sin conexión | curl 7 |
+| Recuperación ICMP entre segmentos | Disponible | 6/6 respuestas |
+| Eliminación de recursos experimentales | Satisfactoria | 3/3 namespaces eliminados |
+| Comparación nftables principal | Sin diferencias | Código 0 |
+
+La ausencia de conexión hacia un puerto no publicado se distingue de un bloqueo mediante firewall.
+
+El código 7 de curl acredita una conexión no establecida, mientras que el código 28 observado en el acceso directo restringido corresponde a un timeout respaldado por los contadores de descarte.
+
+### Contadores de traducción
+
+Al finalizar P06 se registraron los siguientes valores:
+
+| Regla | Handle | Paquetes | Bytes |
+|---|---|---|---|
+| SNAT | 3 | 2 | 120 |
+| DNAT | 5 | 3 | 180 |
+| Total | — | 5 | 300 |
+
+Estos valores corresponden a las reglas vigentes después de restaurar SNAT estático.
+
+No representan la totalidad histórica de las traducciones realizadas durante P04 y P05.
+
+Las cadenas NAT establecen la traducción de conexiones nuevas mediante conntrack, por lo que sus contadores no representan todos los paquetes intercambiados posteriormente.
+
+### Contadores de filtrado
+
+| Regla | Handle | Paquetes | Bytes |
+|---|---|---|---|
+| Descartar conexiones inválidas | 2 | 0 | 0 |
+| Permitir conexiones establecidas o relacionadas | 3 | 22 | 1870 |
+| Permitir conexiones nuevas interno hacia externo | 4 | 1 | 60 |
+| Permitir conexiones nuevas mediante DNAT | 5 | 1 | 60 |
+| Descartar tráfico restante | 6 | 6 | 432 |
+
+Se contabilizaron 24 paquetes aceptados y seis descartados.
+
+El tráfico descartado correspondió a:
+
+- Tres paquetes TCP del intento de acceso directo: 180 bytes.
+- Tres solicitudes ICMP entre segmentos: 252 bytes.
+
+Total descartado: seis paquetes y 432 bytes.
+
+Estos resultados corresponden exclusivamente a las pruebas controladas y no representan indicadores de rendimiento o eficacia frente a tráfico de producción.
+
+### Evaluación de la infraestructura existente
+
+Se revisaron siete archivos Compose versionados y las publicaciones de puertos relacionadas con FastAPI, PostgreSQL y MongoDB.
+
+| Servicio | Publicación declarada | Puerto interno |
+|---|---|---|
+| FastAPI | 127.0.0.1:8001 | 8000 |
+| PostgreSQL N0 | 127.0.0.1:5433 | 5432 |
+| PostgreSQL N1 | 127.0.0.1:5434 | 5432 |
+| PostgreSQL N2 | 127.0.0.1:5435 | 5432 |
+| PostgreSQL N3 | 127.0.0.1:5436 | 5432 |
+| MongoDB | 127.0.0.1:27018 | 27017 |
+
+Las publicaciones identificadas se encuentran declaradas para localhost.
+
+Durante la inspección se mantuvo activa únicamente la réplica `cafeterias-dat12-n1r`, sin publicación de puertos al host.
+
+Los cinco contenedores con publicaciones configuradas de PostgreSQL y MongoDB se encontraban detenidos.
+
+Se distinguió entre publicaciones declaradas y servicios efectivamente disponibles.
+
+También se observó que la red bridge predeterminada presenta la opción:
+
+`com.docker.network.bridge.enable_ip_masquerade=true`
+
+Esta configuración acredita la habilitación de la opción de masquerade para dicha red.
+
+No se realizó una comprobación experimental de traducción de paquetes dentro de Docker durante SEG-12.
+
+Los comandos Get-NetNat y Get-NetNatStaticMapping no mostraron registros.
+
+Este resultado no demuestra la ausencia total de mecanismos NAT utilizados por Windows, WSL2, Hyper-V o Docker Desktop.
+
+### Decisión sobre la arquitectura de Cafeterías UAA
+
+Se propone utilizar NAT únicamente cuando las condiciones de conectividad, direccionamiento y publicación de servicios lo requieran.
+
+| Comunicación | Decisión propuesta |
+|---|---|
+| Flutter hacia FastAPI | HTTPS mediante acceso controlado; NAT cuando corresponda |
+| Host hacia FastAPI Docker | Reutilizar la publicación gestionada por Docker |
+| FastAPI hacia PostgreSQL | Preferir comunicación privada directa |
+| PostgreSQL primario hacia réplicas | Preferir enrutamiento privado |
+| Backend hacia MongoDB | Preferir comunicación privada directa |
+| Host hacia PostgreSQL Docker | Conservar publicaciones locales necesarias |
+| Host hacia MongoDB Docker | Conservar publicación local necesaria |
+| Administración SSH | Acceso privado o túneles autorizados |
+| Salida desde redes privadas | SNAT o masquerade cuando corresponda |
+| Publicación de API hacia otra red | Evaluar DNAT, proxy inverso o enrutamiento directo |
+| Publicación pública de bases de datos | Evitar publicaciones innecesarias |
+
+Se recomienda que las comunicaciones privadas entre servicios y nodos utilicen enrutamiento directo cuando las redes sean compatibles y existan controles de acceso adecuados.
+
+No se recomienda agregar traducciones manuales redundantes sobre publicaciones Docker existentes.
+
+La selección definitiva de mecanismos deberá realizarse después de confirmar las direcciones, interfaces, servicios y restricciones de la arquitectura integrada.
+
+### Recuperación del laboratorio
+
+Se respaldaron las reglas y contadores antes de retirar las configuraciones experimentales.
+
+El procedimiento se realizó en dos etapas:
+
+1. Eliminar exclusivamente la tabla de filtrado experimental.
+2. Eliminar posteriormente la tabla NAT experimental.
+
+Después de retirar el filtro se recuperó el acceso directo al servicio interno y se comprobó que DNAT continuaba funcionando.
+
+Después de retirar NAT:
+
+- Se recuperó la dirección de origen `10.212.12.2`.
+- El acceso al puerto 19080 del router dejó de estar disponible.
+- Las comunicaciones HTTP directas permanecieron operativas.
+- Se recuperaron las seis respuestas ICMP entre segmentos.
+- Se detuvieron ambos servidores HTTP.
+- Se comprobó la ausencia de procesos experimentales restantes.
+- Se eliminaron los tres namespaces.
+- Se retiraron las cuatro interfaces virtuales asociadas.
+
+Las configuraciones y registros experimentales se conservaron para documentación.
+
+### Conciliación de infraestructura
+
+| Recurso | Estado inicial | Estado final |
+|---|---|---|
+| Contenedores Docker | 16 | 16 |
+| Contenedores activos | 1 | 1 |
+| Redes Docker | 8 | 8 |
+| Volúmenes Docker | 40 | 40 |
+| Réplica DAT-12 | Healthy | Healthy |
+| Namespaces registrados | 0 | 0 |
+| Interfaces principales Ubuntu | lo, eth0 | lo, eth0 |
+| Reenvío IPv4 Ubuntu | 1 | 1 |
+| Reglas nftables principales visibles | Ninguna | Ninguna |
+| SSH Service | Active | Active |
+| SSH Socket | Active | Active |
+| Apache | Active | Active |
+| Servicio nftables | Masked e inactive | Masked e inactive |
+| Registros visibles Get-NetNat | Ninguno | Ninguno |
+| Reenvío IPv4 Windows consultado | Disabled | Disabled |
+| PostgreSQL nativo | Running | Running |
+| Conectividad PostgreSQL local | Disponible | Disponible |
+
+La comparación del estado inicial y final de las reglas nftables principales devolvió código 0.
+
+No se observaron alteraciones en los recursos originales evaluados.
+
+La conciliación no constituye una auditoría exhaustiva de todos los mecanismos de red del anfitrión.
+
+### Configuraciones reproducibles
+
+Se conservaron siete archivos nftables originales.
+
+| Archivo | Bytes | Finalidad |
+|---|---|---|
+| seg12_snat.nft | 346 | Configuración inicial SNAT |
+| seg12_masquerade.nft | 144 | Sustitución temporal por masquerade |
+| seg12_restaurar_snat.nft | 153 | Restauración SNAT estático |
+| seg12_dnat.nft | 145 | Incorporación DNAT |
+| seg12_forward.nft | 523 | Filtrado complementario |
+| seg12_nat_aplicado.nft | 451 | Respaldo de reglas NAT |
+| seg12_configuracion_final.nft | 1017 | Respaldo final NAT y firewall |
+| Total | 2779 | Siete archivos |
+
+Ubicación:
+
+`docs/seguridad/configuraciones/seg12/`
+
+Los archivos de sustitución de reglas dependen de la existencia de la tabla, cadena y handle correspondientes.
+
+El handle deberá comprobarse antes de reproducir dichos procedimientos.
+
+Los dos respaldos de reglas aplicadas contienen contadores históricos y se conservan como evidencia del estado experimental.
+
+No deben confundirse con configuraciones independientes listas para aplicarse indiscriminadamente sobre un entorno existente.
+
+### Integridad SHA-256
+
+| Archivo | SHA-256 |
+|---|---|
+| seg12_snat.nft | 0689a07e2c77cab9bb4b0fe975d21f7e6ace741eecf25fc05b4cfb9dbeec0b24 |
+| seg12_masquerade.nft | 324bb6a9470c02bb1b16c99d0414697426ff6817aa4f4310fd7ba78a688732d8 |
+| seg12_restaurar_snat.nft | 40e421fa25c52fdea14eac7383f9236cfa696382d9559571166907d4a6ea568b |
+| seg12_dnat.nft | 57db91b591c813bbf84759489ee3251d3063d270e1d5ead3df54d92a3c7a8e38 |
+| seg12_forward.nft | 7825d6d3fcee8e7f0670e89a2651255f34aa13e89234106b8c5e77e2ca585bea |
+| seg12_nat_aplicado.nft | 9165a15978a59cc6c63c368ff4cacc6a07d4c27b03a903c7bf03a0a049450ef0 |
+| seg12_configuracion_final.nft | dd0f7301e1677bf68b0d6a1ae9e19702b42266542307d73038597ef416a0e052 |
+
+Los hashes de los archivos copiados al repositorio se comprobaron mediante PowerShell y se contrastaron con los valores experimentales.
+
+### Evidencias
+
+Se recibieron 89 capturas originales.
+
+Se seleccionaron 84 evidencias, omitiendo cinco capturas redundantes cuyos resultados quedaron respaldados mediante otras imágenes.
+
+| Clasificación | Evidencias |
+|---|---|
+| P01 — Diagnóstico inicial | 8 |
+| P02 — Diseño y justificación | 2 |
+| P03 — Preparación del laboratorio | 12 |
+| P04 — SNAT y masquerade | 13 |
+| P05 — DNAT | 10 |
+| P06 — Pruebas negativas | 13 |
+| P07 — Evaluación de topología | 7 |
+| P08 — Recuperación y cierre | 17 |
+| Inventario e integridad de configuraciones | 2 |
+| Total | 84 |
+
+Las imágenes seleccionadas se renombraron mediante identificadores descriptivos, conservando su contenido original.
+
+Se realizó una comparación de integridad durante la organización.
+
+El documento técnico contiene los enlaces relativos a las evidencias correspondientes.
+
+La participante confirmó la existencia y validez de los 84 enlaces en su repositorio local.
+
+Ubicación:
+
+`docs/seguridad/evidencias/issue_164/`
+
+### Consecuencias positivas
+
+- Validación experimental de tres mecanismos NAT.
+- Reutilización de las herramientas instaladas durante SEG-11.
+- Separación entre enrutamiento, traducción y filtrado.
+- Comprobación de traducciones mediante registros de aplicaciones y contadores.
+- Identificación de comunicaciones donde NAT no resulta necesario.
+- Reducción de modificaciones innecesarias sobre Docker.
+- Conservación de los servicios originales evaluados.
+- Disponibilidad de configuraciones y procedimientos reproducibles.
+- Documentación de criterios para la arquitectura definitiva.
+- Preparación de antecedentes para SEG-13.
+
+### Consecuencias y consideraciones técnicas
+
+- NAT modifica la información de direccionamiento observada por los servicios.
+- SNAT puede dificultar la identificación directa del cliente original.
+- DNAT requiere una política de filtrado complementaria cuando existen rutas directas hacia servicios internos.
+- Masquerade resulta conveniente cuando la dirección de salida puede cambiar.
+- La utilización innecesaria de NAT aumenta la complejidad de diagnóstico.
+- Las reglas dependen de interfaces, direcciones y puertos específicos.
+- Las traducciones de conexiones existentes pueden permanecer temporalmente en conntrack después de modificar reglas.
+- Los contadores NAT no representan todo el tráfico de una conexión.
+- La utilización de NAT no reemplaza HTTPS, autenticación, autorización, firewall ni ACL.
+
+### Limitaciones
+
+- La validación se realizó dentro de una sola computadora.
+- Los namespaces no representan nodos físicos independientes.
+- Los servicios utilizaron información sintética.
+- El alcance de las pruebas fue IPv4.
+- No se realizó una evaluación equivalente de traducción IPv6.
+- No se simuló un cambio dinámico de IP durante masquerade.
+- No se realizó una captura exhaustiva de paquetes.
+- No se realizaron pruebas de carga o saturación.
+- No se verificaron traducciones de paquetes reales dentro de Docker.
+- No se modificaron las configuraciones NAT de Windows, Hyper-V o Docker Desktop.
+- No se implementaron traducciones en routers físicos.
+- No se realizó una reparación general de la conectividad externa de WSL2.
+- La necesidad de NAT en los nodos definitivos permanece pendiente de confirmación.
+- La revisión independiente de otra integrante permanece pendiente.
+- No se acredita un despliegue de producción.
+
+### Riesgos residuales
+
+PostgreSQL nativo continúa escuchando en todas las interfaces del equipo Windows.
+
+La disponibilidad local de TCP 5432 no acredita su accesibilidad desde otros equipos.
+
+Las publicaciones Docker observadas deberán reevaluarse cuando los servicios definitivos se encuentren activos.
+
+Los controles de exposición, autenticación, cifrado y autorización deberán verificarse conjuntamente durante la integración.
+
+La propuesta NAT deberá coordinarse con los requisitos de SEG-11 y SEG-13.
+
+### Actividades posteriores
+
+- Confirmar la topología definitiva de Cafeterías UAA.
+- Identificar direcciones, interfaces y servicios autorizados.
+- Determinar si el enrutamiento privado resulta suficiente.
+- Justificar las traducciones adicionales que sean necesarias.
+- Evitar publicaciones redundantes de servicios Docker.
+- Coordinar la configuración con firewall y ACL.
+- Verificar los flujos entre componentes reales.
+- Aplicar NAT únicamente cuando corresponda al diseño definitivo.
+- Registrar los resultados de integración.
+- Realizar la revisión independiente.
+
+### Uso de inteligencia artificial
+
+ChatGPT se utilizó como herramienta de apoyo para:
+
+- Definir el alcance del issue.
+- Diseñar el laboratorio experimental.
+- Preparar comandos de diagnóstico e implementación.
+- Interpretar resultados de terminal.
+- Elaborar matrices de comunicaciones y traducciones.
+- Diseñar procedimientos de recuperación.
+- Organizar y renombrar evidencias originales.
+- Elaborar documentación técnica.
+- Preparar la trazabilidad documental.
+
+La participante ejecutó los comandos directamente sobre su infraestructura autorizada, obtuvo las evidencias originales, verificó los resultados y realizó las operaciones de control de versiones.
+
+La IA no sustituyó la ejecución experimental ni la verificación de los resultados.
+
+### Trazabilidad
+
+- **Issue:** #164 — SEG-12.
+- **Rama:** `feature/seg12-nat-topologia`.
+- **Decisión técnica:** DEC-049.
+- **Antecedente principal:** SEG-11 — Issue #160, PR #163, DEC-048.
+- **Nota de numeración:** SEG-11 se registró originalmente como DEC-047 y posteriormente fue renumerada como DEC-048 en main.
+- **Commit base inicial:** `537d018`.
+- **Commit de implementación y documentación:** `5bed577`.
+- **Commit de sincronización con main:** `65295c9`.
+- **Main de referencia al registrar la decisión:** `ff6d211`.
+- **Documento técnico:** `docs/seguridad/seg12_nat_topologia.md`.
+- **Configuraciones:** `docs/seguridad/configuraciones/seg12/`.
+- **Evidencias:** `docs/seguridad/evidencias/issue_164/`.
+- **Bitácora IA:** `docs/bitacora_ia.md`.
+- **Registro de decisiones:** `docs/registro_decisiones.md`.
+- **Pull Request:** pendiente de creación.
+- **GitHub Actions:** pendiente de ejecución y verificación.
+- **Integración en main:** pendiente.
+
+### Conclusión
+
+Se implementaron y verificaron satisfactoriamente los mecanismos SNAT estático, masquerade y DNAT dentro de un laboratorio IPv4 aislado mediante nftables.
+
+La incorporación de una política complementaria de firewall permitió demostrar que la traducción de direcciones no sustituye los controles de acceso.
+
+Se comprobó la integridad de la información transmitida, la recuperación de la conectividad original y la conservación de los servicios y recursos previamente existentes.
+
+Las ocho etapas experimentales se documentaron mediante 84 evidencias y siete configuraciones nftables originales.
+
+Para Cafeterías UAA se establece como propuesta utilizar enrutamiento privado cuando resulte suficiente, reutilizar los mecanismos de publicación proporcionados por Docker y aplicar NAT únicamente cuando la topología definitiva lo justifique.
+
+La decisión queda validada dentro del alcance experimental local, sin acreditar todavía su aplicación en la infraestructura definitiva.
