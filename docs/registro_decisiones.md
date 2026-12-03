@@ -7991,6 +7991,7 @@ Se realizó una revisión complementaria de la implementación experimental de S
 | Secretos de acceso visibles identificados | 0 |
 | Referencias de evidencias coincidentes | 84/84 |
 | Integración en main | Completada |
+| PR de cierre documental | #189 |
 
 Se corroboró la coherencia de los registros finales de los servidores HTTP, los contadores nftables y los resultados documentados.
 La revisión visual de las 84 evidencias no identificó contraseñas, tokens, llaves privadas ni credenciales de bases de datos visibles. Se conservaron las capturas originales por su valor como evidencia académica.

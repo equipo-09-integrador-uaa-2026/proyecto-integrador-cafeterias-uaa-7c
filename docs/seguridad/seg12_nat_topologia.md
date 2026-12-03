@@ -993,6 +993,7 @@ Se conservan las evidencias originales para acreditar los procedimientos ante lo
 | Integración en main | Completada |
 | Estado experimental | Completado |
 | Evaluación definitiva | Pendiente de integración |
+| PR de cierre documental | [#189](https://github.com/equipo-09-integrador-uaa-2026/proyecto-integrador-cafeterias-uaa-7c/pull/189) |
 
 **Nota de numeración:** SEG-11 se registró originalmente como DEC-047 y fue renumerada como DEC-048 en main. La decisión de SEG-12 corresponde a DEC-049. La duplicidad histórica con SEG-29 se regularizó mediante DEC-051.
 
