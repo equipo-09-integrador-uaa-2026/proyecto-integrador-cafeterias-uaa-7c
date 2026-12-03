@@ -9228,3 +9228,126 @@ Se adopta NFLOG junto con nftables, tcpdump y Python como mecanismo experimental
 Se obtuvieron 98/98 comprobaciones satisfactorias, 18 eventos NFLOG, cinco archivos PCAP, tres conjuntos de registros JSON y CSV y 83 evidencias documentales.
 Se verificaron la correspondencia entre eventos y contadores, la integridad de los archivos y la persistencia de los registros después de eliminar el laboratorio.
 La implementación satisface los criterios experimentales definidos para SEG-18 dentro del alcance documentado, sin acreditar monitoreo permanente ni seguridad integral de producción.
+
+## DEC-056 — Consolidación de mínimos privilegios y protección TLS de PostgreSQL
+
+**Fecha:** 03/12/2026.
+
+**Responsable:** Valeria Bernal Salcedo.
+
+**Área:** Seguridad en Sistemas de Cómputo, Programación en Python e integración con Ingeniería de Datos.
+
+**Estado:** Implementado y validado localmente; pendiente de integración.
+
+### Contexto
+
+SEG-16 requiere aplicar mínimos privilegios en las bases de datos.
+
+SEG-31 solicita verificar el cifrado en tránsito y reposo, aprovechando los controles desarrollados en Ingeniería de Datos.
+
+Los antecedentes DAT-24, DAT-25, DAT-26 y DAT-27 acreditan resultados experimentales de roles, TLS, cifrado en reposo y enmascaramiento.
+
+Sin embargo, la auditoría del PostgreSQL local utilizado por FastAPI identificó dos diferencias:
+
+- cafeterias_api disponía de SELECT sobre 17 tablas, incluyendo acceso innecesario a password_hash.
+- Las nueve conexiones PostgreSQL del backend funcionaban sin TLS.
+
+### Alternativas consideradas
+
+1. Reutilizar únicamente la documentación de Ingeniería de Datos.
+2. Reconfigurar completamente los usuarios y nodos distribuidos.
+3. Aplicar correcciones específicas al entorno local y reutilizar los antecedentes existentes.
+
+### Decisión adoptada
+
+Se seleccionó la tercera alternativa.
+
+Se implementaron scripts reproducibles de auditoría y corrección de privilegios.
+
+Se retiraron once permisos SELECT innecesarios de cafeterias_api y se conservaron las seis tablas requeridas por el catálogo.
+
+Se habilitó TLS en PostgreSQL local mediante una CA de laboratorio y un certificado de servidor.
+
+Se incorporó compose.tls.yaml como configuración complementaria y opcional para FastAPI.
+
+Se configuró verify-full, confianza explícita en la CA y rechazo de conexiones TCP sin TLS para las nueve cuentas técnicas.
+
+Se verificó el cifrado BitLocker del disco donde se encuentra el directorio principal de PostgreSQL.
+
+Se conservaron sin modificaciones los laboratorios distribuidos de Ingeniería de Datos.
+
+### Validación
+
+- 29 comprobaciones SQL aprobadas.
+- Cero comprobaciones SQL fallidas.
+- Una comprobación no verificada por ausencia local de cafeterias_analitica.
+- Cinco pruebas reales de privilegios aprobadas.
+- Reducción de 17 a 6 tablas accesibles por cafeterias_api.
+- Denegación de acceso innecesario a hashes, pagos y pedidos.
+- Conservación de los permisos necesarios de cafeterias_auth.
+- Nueve conexiones PostgreSQL con identidad correcta.
+- Nueve conexiones TLS 1.3 mediante verify-full.
+- Nueve rechazos de conexiones sin TLS.
+- Un rechazo por identidad incorrecta.
+- 19 de 19 pruebas TLS aprobadas.
+- BitLocker de la unidad C: cifrado al 100 % y protección activa.
+- Cinco endpoints de catálogo operativos.
+- Ruff satisfactorio.
+- 650 pruebas Python aprobadas.
+- Cobertura del 94.12 %.
+
+### Regularización documental
+
+Se recuperó el documento técnico SEG-24 y los 17 reportes originales de SEG-27 y SEG-28.
+
+Se incorporó una excepción específica para el CSV de comparación ZAP.
+
+No se repitieron los análisis de vulnerabilidades ni las pruebas IDS.
+
+### Justificación
+
+La separación de cuentas reduce el impacto potencial de una credencial técnica comprometida.
+
+TLS protege las comunicaciones con PostgreSQL y verify-full permite validar la identidad del servidor.
+
+La configuración complementaria de Docker evita imponer los certificados locales a las demás integrantes.
+
+La reutilización de DAT-24 a DAT-27 evita duplicar trabajo y conserva la trazabilidad entre materias.
+
+### Limitaciones y riesgos residuales
+
+- Los controles nuevos corresponden al entorno PostgreSQL local.
+- No se acredita TLS obligatorio en todos los nodos y motores de bases de datos.
+- La cuenta PostgreSQL analítica permanece no verificada localmente.
+- Las rutinas ordinarias con ejecución pública requieren revisión adicional.
+- El certificado local tiene vigencia limitada y requiere renovación.
+- No se conserva la llave privada de la CA.
+- El cifrado de todos los volúmenes Docker y respaldos no fue comprobado.
+- TLS de MongoDB permanece pendiente de validación integral.
+- La aplicación de controles a la infraestructura distribuida definitiva requiere coordinación.
+- La incidencia de configuración del cliente psql debe resolverse conservando verify-full.
+
+### Trazabilidad
+
+**Issue:** #181.
+
+**Rama:** feature/seg16-seg31-seguridad-bd.
+
+**Rúbrica:** SEG-16 y SEG-31, con referencias a SEG-30.
+
+**Documentación:**
+
+- docs/seguridad/seg16_minimos_privilegios.md.
+- docs/seguridad/seg31_cifrado_bases_datos.md.
+- docs/seguridad/seg24_ids_suricata.md.
+
+**Evidencias:**
+
+- docs/seguridad/evidencias/issue_181/.
+- docs/seguridad/evidencias/issue_175/.
+
+**Commit:** pendiente.
+
+**Pull Request:** pendiente.
+
+**GitHub Actions:** pendiente.

@@ -1,0 +1,19 @@
+
+# SEG-31 / Issue #181.
+# Configuracion complementaria para PostgreSQL con TLS.
+# Requiere una CA local previamente generada.
+
+services:
+  api:
+    environment:
+      PGSSLMODE: "verify-full"
+      PGSSLROOTCERT: "/run/seg31/ca.crt"
+      PGGSSENCMODE: "disable"
+
+    volumes:
+      - type: bind
+        source: ./generated/seg31/ca.crt
+        target: /run/seg31/ca.crt
+        read_only: true
+        bind:
+          create_host_path: false
