@@ -1,0 +1,72 @@
+{
+  "entorno": "FastAPI y PostgreSQL local",
+  "productos_iniciales": 11,
+  "productos_finales": 11,
+  "sha256_inicial": "a42d8eb6812c93a1dcc900fc2d0bcc1ca9e82a9e3be9052e40bc94f3ed16e561",
+  "sha256_final": "a42d8eb6812c93a1dcc900fc2d0bcc1ca9e82a9e3be9052e40bc94f3ed16e561",
+  "total": 10,
+  "aprobadas": 10,
+  "fallidas": 0,
+  "resultados": [
+    {
+      "caso": "login_valido",
+      "esperado": 200,
+      "obtenido": 200,
+      "aprobado": true
+    },
+    {
+      "caso": "correo_con_expresion_sql",
+      "esperado": 401,
+      "obtenido": 401,
+      "aprobado": true
+    },
+    {
+      "caso": "contrasena_con_expresion_sql",
+      "esperado": 401,
+      "obtenido": 401,
+      "aprobado": true
+    },
+    {
+      "caso": "objeto_en_correo",
+      "esperado": 422,
+      "obtenido": 422,
+      "aprobado": true
+    },
+    {
+      "caso": "objeto_en_contrasena",
+      "esperado": 422,
+      "obtenido": 422,
+      "aprobado": true
+    },
+    {
+      "caso": "campo_adicional_no_permitido",
+      "esperado": 422,
+      "obtenido": 422,
+      "aprobado": true
+    },
+    {
+      "caso": "expresion_sql_en_campus",
+      "esperado": 422,
+      "obtenido": 422,
+      "aprobado": true
+    },
+    {
+      "caso": "establecimiento_invalido",
+      "esperado": 422,
+      "obtenido": 422,
+      "aprobado": true
+    },
+    {
+      "caso": "comilla_en_campus",
+      "esperado": 422,
+      "obtenido": 422,
+      "aprobado": true
+    },
+    {
+      "caso": "catalogo_sin_modificaciones",
+      "esperado": "identico",
+      "obtenido": "identico",
+      "aprobado": true
+    }
+  ]
+}

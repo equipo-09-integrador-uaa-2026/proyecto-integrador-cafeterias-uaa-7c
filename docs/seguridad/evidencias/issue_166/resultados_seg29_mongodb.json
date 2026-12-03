@@ -1,0 +1,41 @@
+{
+  "entorno": "MongoDB local aislado SEG-29",
+  "control_positivo": true,
+  "documentos_iniciales": 1,
+  "documentos_finales": 1,
+  "total": 5,
+  "aprobadas": 5,
+  "fallidas": 0,
+  "resultados": [
+    {
+      "caso": "campo_where",
+      "documento_rechazado": true,
+      "coleccion_sin_cambios": true,
+      "aprobado": true
+    },
+    {
+      "caso": "operador_en_identificador",
+      "documento_rechazado": true,
+      "coleccion_sin_cambios": true,
+      "aprobado": true
+    },
+    {
+      "caso": "operador_en_resultado",
+      "documento_rechazado": true,
+      "coleccion_sin_cambios": true,
+      "aprobado": true
+    },
+    {
+      "caso": "campo_adicional_set",
+      "documento_rechazado": true,
+      "coleccion_sin_cambios": true,
+      "aprobado": true
+    },
+    {
+      "caso": "operador_en_campus",
+      "documento_rechazado": true,
+      "coleccion_sin_cambios": true,
+      "aprobado": true
+    }
+  ]
+}
