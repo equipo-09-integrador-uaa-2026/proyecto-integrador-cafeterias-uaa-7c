@@ -7191,10 +7191,15 @@ El Issue #160 deberá mantenerse abierto mientras no se acrediten los criterios 
 
 **Bitácora IA:** `docs/bitacora_ia.md`.
 
+
 **Commit de implementación y documentación:** `4217d59`.
 
-**Pull Request:** pendiente de creación.
+**Commit de trazabilidad:** `f47a859`.
 
-**GitHub Actions:** pendiente de ejecución y verificación.
+**Commit de sincronización con main:** `b5f4a88`.
+
+**Pull Request:** [#163](https://github.com/equipo-09-integrador-uaa-2026/proyecto-integrador-cafeterias-uaa-7c/pull/163).
+
+**GitHub Actions:** pendiente de verificación.
 
 **Integración en main:** pendiente.

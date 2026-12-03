@@ -15,7 +15,7 @@
 | Responsable | Vanessa Carolina Torres Rojas (@carii-tr) |
 | Issue | #160 |
 | Rama | `feature/seg11-firewall` |
-| Pull Request | Pendiente de creación |
+| Pull Request | #163 |
 | Decisión técnica | DEC-047 |
 | Estado | Validación experimental local completada |
 | Entrega final | 04/12/2026 |
@@ -1662,7 +1662,7 @@ Las capturas seleccionadas conservaron su contenido original durante el proceso 
 | Documentación técnica | Elaborada |
 | Bitácora de IA | Actualizada |
 | Registro de decisiones | Actualizado |
-| Pull Request | Pendiente |
+| Pull Request | Creado — #163 |
 | GitHub Actions | Pendiente |
 | Revisión independiente | Pendiente |
 | Política aplicada a nodos definitivos | Pendiente |
@@ -1730,8 +1730,10 @@ No debe trasladarse directamente la configuración experimental a los nodos defi
 | Registro de decisiones | docs/registro_decisiones.md |
 | Decisión técnica | DEC-047 |
 | Commit de implementación | `4217d59` |
-| Pull Request | Pendiente |
-| GitHub Actions | Pendiente |
+| Commit de trazabilidad | `f47a859` |
+| Commit de sincronización con main | `b5f4a88` |
+| Pull Request | [#163](https://github.com/equipo-09-integrador-uaa-2026/proyecto-integrador-cafeterias-uaa-7c/pull/163) |
+| GitHub Actions | Pendiente de verificación |
 | Merge commit | Pendiente |
 
 ## 25. Conclusión
