@@ -74,3 +74,10 @@ android/local.properties
 
 # Imagenes de productos subidas al backend local
 backend/uploads/
+
+# Archivos criptograficos y llaves privadas
+*.p12
+*.pfx
+*.pkcs12
+id_rsa
+id_ed25519

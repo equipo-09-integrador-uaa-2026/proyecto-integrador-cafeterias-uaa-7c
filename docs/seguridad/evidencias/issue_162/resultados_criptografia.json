@@ -1,0 +1,22 @@
+{
+  "algoritmo_simetrico": "AES-256-GCM",
+  "algoritmo_firma": "Ed25519",
+  "datos": "Bitacora sintetica SEG-17",
+  "sha256_original": "3436d37ad257bb058a88889b35f1fdc4c618935ef99ad63d9644bbf0c95531ed",
+  "sha256_recuperado": "3436d37ad257bb058a88889b35f1fdc4c618935ef99ad63d9644bbf0c95531ed",
+  "total": 10,
+  "aprobadas": 10,
+  "fallidas": 0,
+  "resultados": {
+    "cifrado_distinto": true,
+    "descifrado_correcto": true,
+    "sha256_coincidente": true,
+    "clave_incorrecta_rechazada": true,
+    "cifrado_alterado_rechazado": true,
+    "nonces_independientes": true,
+    "firma_valida": true,
+    "contenido_alterado_rechazado": true,
+    "firma_alterada_rechazada": true,
+    "llave_publica_incorrecta_rechazada": true
+  }
+}
