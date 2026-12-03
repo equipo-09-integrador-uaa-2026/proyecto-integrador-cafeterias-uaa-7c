@@ -7992,7 +7992,7 @@ La decisión queda validada dentro del alcance experimental local, sin acreditar
 
 **Issue:** #169.
 
-**Estado:** Implementada y verificada experimentalmente. Pendiente de integración en main, revisión independiente y aplicación en la infraestructura definitiva.
+**Estado:** Implementada, verificada experimentalmente e integrada satisfactoriamente en main mediante el PR #172. Pendiente de revisión independiente y aplicación en la infraestructura definitiva.
 
 ### Contexto
 
@@ -8186,6 +8186,41 @@ La conciliación no constituye una comprobación exhaustiva de todos los estados
 - SEG-30 — Issue #55.
 - DAT-11 — Issue #44.
 - DAT-12 — Issue #51.
+
+### Actualización de integración y cierre experimental — 03/12/2026
+
+Se verificó la incorporación de los cambios correspondientes a SEG-13 en la rama main mediante el PR #172.
+
+| Elemento | Referencia |
+|---|---|
+| Issue | #169 |
+| Rúbrica | SEG-13 |
+| Rama | `feature/seg13-acl-servicios-nodos` |
+| Commit de implementación | `04abcd2f05d3f2f980aa066b068c48eeed6e316f` |
+| Commit de vinculación del PR | `2241eea18af42e9e5b402a3f8a2e1eefb3ded576` |
+| Pull Request | #172 |
+| Merge commit | `62f8bfcc8efc1d23b99454d3db715ef75a168e72` |
+| GitHub Actions | Python CI #422 |
+| Resultado de CI | Success |
+| Evidencias relacionadas | 60 PNG |
+| Pruebas principales | 13/13 satisfactorias |
+| Integración en main | Completada |
+| Revisión independiente | Pendiente |
+| PR de cierre documental | #187 |
+
+Ejecución de CI: [47060767853](https://github.com/equipo-09-integrador-uaa-2026/proyecto-integrador-cafeterias-uaa-7c/actions/runs/47060767853).
+
+Se comprobó la existencia en main del documento técnico, las dos configuraciones nftables y los registros de trazabilidad. Los resultados documentados coinciden con los contadores de la configuración aplicada.
+
+La decisión técnica DEC-050 se mantiene vigente como fundamento experimental para la aplicación de ACL en Cafeterías UAA.
+
+No se requiere repetir el laboratorio experimental. Los esfuerzos posteriores deberán concentrarse en adaptar las reglas a la arquitectura definitiva y comprobar los flujos efectivos entre los componentes del sistema.
+
+**Estado del alcance experimental:** Completado.
+
+**Estado de la integración definitiva:** Pendiente.
+
+**Estado de la rúbrica SEG-13:** Corregir.
 
 ### Conclusión
 
