@@ -1328,7 +1328,7 @@ El uso de IA se registrará en `docs/bitacora_ia.md`.
 
 **Registro de decisiones:** `docs/registro_decisiones.md`.
 
-**Decisión complementaria SEG-10:** pendiente de registro.
+**Decisión complementaria SEG-10:** DEC-045.
 
 **Pull Request complementario:** pendiente de creación.
 
