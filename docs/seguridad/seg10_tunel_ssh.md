@@ -1318,7 +1318,7 @@ El uso de IA se registrará en `docs/bitacora_ia.md`.
 
 **PR antecedente:** #154.
 
-**Decisión antecedente:** DEC-041.
+**Decisión antecedente:** DEC-043.
 
 **Documento técnico:** `docs/seguridad/seg10_tunel_ssh.md`.
 
