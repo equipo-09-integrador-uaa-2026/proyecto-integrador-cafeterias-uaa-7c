@@ -20,7 +20,7 @@
 | Main incorporado durante la sincronización | `ff6d211` |
 | Decisión técnica | DEC-049 |
 | Estado | Validación experimental local completada; integración pendiente |
-| Pull Request | Pendiente de creación |
+| Pull Request | [#168](https://github.com/equipo-09-integrador-uaa-2026/proyecto-integrador-cafeterias-uaa-7c/pull/168) — pendiente de integración |
 
 ## 2. Objetivo
 
@@ -928,7 +928,7 @@ Se seleccionaron 84 imágenes PNG de 89 originales. Se omitieron cinco redundant
 - [x] Servicios e infraestructura originales conservados en los elementos evaluados.
 - [x] Documento técnico y evidencias preparados en rama local; incorporación a main pendiente.
 - [x] Bitácora IA y registro de decisiones actualizados.
-- [ ] Pull Request vinculado.
+- [x] Pull Request vinculado.
 - [ ] GitHub Actions satisfactorio.
 - [ ] Revisión independiente de otra integrante.
 - [ ] Evaluación de la necesidad de NAT en la infraestructura definitiva y aplicación cuando corresponda.
@@ -967,7 +967,8 @@ Se seleccionaron 84 imágenes PNG de 89 originales. Se omitieron cinco redundant
 | Commit de implementación | `5bed577` |
 | Commit de sincronización | `65295c9` |
 | Main de referencia | `ff6d211` |
-| Pull Request | Pendiente |
+| Commit de trazabilidad | `f173dc3` |
+| Pull Request | [#168](https://github.com/equipo-09-integrador-uaa-2026/proyecto-integrador-cafeterias-uaa-7c/pull/168) |
 | GitHub Actions | Pendiente |
 | Integración en main | Pendiente |
 

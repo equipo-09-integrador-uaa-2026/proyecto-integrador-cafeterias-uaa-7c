@@ -8656,13 +8656,14 @@ La IA no sustituyó la ejecución experimental ni la verificación de los result
 - **Commit base inicial:** `537d018`.
 - **Commit de implementación y documentación:** `5bed577`.
 - **Commit de sincronización con main:** `65295c9`.
+- **Commit de trazabilidad:** `f173dc3`.
 - **Main de referencia al registrar la decisión:** `ff6d211`.
 - **Documento técnico:** `docs/seguridad/seg12_nat_topologia.md`.
 - **Configuraciones:** `docs/seguridad/configuraciones/seg12/`.
 - **Evidencias:** `docs/seguridad/evidencias/issue_164/`.
 - **Bitácora IA:** `docs/bitacora_ia.md`.
 - **Registro de decisiones:** `docs/registro_decisiones.md`.
-- **Pull Request:** pendiente de creación.
+- **Pull Request:** [#168](https://github.com/equipo-09-integrador-uaa-2026/proyecto-integrador-cafeterias-uaa-7c/pull/168), pendiente de integración.
 - **GitHub Actions:** pendiente de ejecución y verificación.
 - **Integración en main:** pendiente.
 
