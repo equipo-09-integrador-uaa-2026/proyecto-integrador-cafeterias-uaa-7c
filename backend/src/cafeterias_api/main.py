@@ -16,19 +16,28 @@ from cafeterias_api.routers import (
 )
 from cafeterias_api.security.auditoria import configurar_auditoria
 from cafeterias_api.security.cors import configurar_cors
+from cafeterias_api.security.documentacion import (
+    configurar_documentacion_segura,
+)
 from cafeterias_api.security.manejadores_auditoria import (
     configurar_manejadores_auditoria,
+)
+from cafeterias_api.security.respuestas import (
+    configurar_respuestas_seguras,
 )
 
 app = FastAPI(
     title="API Cafeterías UAA",
     description="Backend del sistema de cafeterías universitarias",
     version="0.1.0",
+    docs_url=None,
 )
 
 configurar_auditoria()
 configurar_manejadores_auditoria(app)
 configurar_cors(app)
+configurar_respuestas_seguras(app)
+configurar_documentacion_segura(app)
 
 app.include_router(health.router)
 app.include_router(organizacion.router)
