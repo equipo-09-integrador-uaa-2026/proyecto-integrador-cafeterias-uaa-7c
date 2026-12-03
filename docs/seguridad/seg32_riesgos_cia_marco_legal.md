@@ -5,7 +5,7 @@
 **Entrega:** Segunda (18/11/2026)
 **Responsable de la actividad:** Valeria Paola Chávez Flores
 **Issue:** #52
-**Estado:** Análisis preliminar, pendiente de validación conjunta.
+**Estado:** Análisis preliminar revisado parcialmente por el equipo; pendiente de consolidación final y validación conjunta.
 
 ## 1. Alcance y método
 
@@ -93,7 +93,7 @@ En el aspecto legal, el uso exclusivo de datos sintéticos permite desarrollar y
 
 | Integrante | Revisó | Fecha | Comentarios |
 |---|---|---|---|
-| Valeria Bernal Salcedo | Pendiente | | |
+| Valeria Bernal Salcedo | Sí | 03/12/2026 | Se acepta la metodología y el análisis preliminar de confidencialidad e integridad como base para la consolidación final. Se requiere actualizar los estados de controles, riesgos residuales y referencias técnicas conforme a las implementaciones posteriores de Seguridad e Ingeniería de Datos, así como ratificar la vigencia y aplicabilidad del marco legal. |
 | Valeria Paola Chávez Flores | Sí | 18/11/2026 | |
 | Vanessa Carolina Torres Rojas | Pendiente | | |
 
