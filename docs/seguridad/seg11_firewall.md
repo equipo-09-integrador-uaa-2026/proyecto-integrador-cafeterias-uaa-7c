@@ -15,10 +15,10 @@
 | Responsable | Vanessa Carolina Torres Rojas (@carii-tr) |
 | Issue | #160 |
 | Rama | `feature/seg11-firewall` |
-| Pull Request | #163 |
-| Decisión técnica | DEC-047 |
-| Estado | Validación experimental local completada |
-| Entrega final | 04/12/2026 |
+| Pull Request | #163 — integrado en main |
+| Decisión técnica | DEC-048 |
+| Estado | Implementación y validación experimental completadas e integradas en main |
+| Estado de la rúbrica | Corregir, hasta validar la infraestructura definitiva |
 
 ## 2. Requisito de la rúbrica
 
@@ -1440,6 +1440,11 @@ Se comprobó la recuperación de las conexiones y la conservación de los servic
 | Volúmenes Docker conservados | 40 |
 | Registros de bloqueo del kernel | No observados |
 | Capturas seleccionadas | 85 |
+| Referencias de evidencias verificadas | 85/85 |
+| GitHub Actions del PR #163 | Success |
+| Integración de la implementación en main | Completada |
+| Evidencias revisadas visualmente | 85/85 |
+| Solicitudes HTTP satisfactorias durante todo el ciclo | 17 |
 
 ### 17.3. Matriz de pruebas
 
@@ -1621,6 +1626,24 @@ Las capturas seleccionadas conservaron su contenido original durante el proceso 
 | 84 | [PostgreSQL y Git final](evidencias/issue_160/issue160_84_p08_postgresql_git_final.png) |
 | 85 | [Contenedores finales](evidencias/issue_160/issue160_85_p08_contenedores_finales.png) |
 
+### 19.9. Revisión de información sensible — 03/12/2026
+Se realizó una revisión visual de las 85 evidencias PNG publicadas en main, con apoyo de ChatGPT. Se corroboró la correspondencia de las 85 referencias documentales con los archivos incorporados mediante el PR #163.
+
+| Indicador | Resultado |
+|---|---:|
+| Evidencias revisadas | 85/85 |
+| Contraseñas visibles identificadas | 0 |
+| Tokens JWT identificados | 0 |
+| Llaves privadas identificadas | 0 |
+| Credenciales de bases de datos identificadas | 0 |
+| Imágenes que requieren censura de secretos de acceso | 0 |
+
+Las capturas contienen direcciones IP privadas, interfaces, puertos, direcciones MAC, identificadores locales, nombres de redes, rutas de archivos, configuraciones nftables, datos sintéticos y hashes de integridad. No se identificaron secretos de acceso visibles.
+
+Se corroboraron los contadores finales de aceptación y descarte, los registros de los servicios HTTP y la recuperación de conectividad. Los registros finales acreditan 17 respuestas HTTP satisfactorias durante todo el ciclo experimental: 13 correspondientes al puerto 18080 y cuatro al puerto 18081.
+
+La revisión se limita al contenido visual de las evidencias y no constituye una auditoría exhaustiva de secretos del repositorio.
+
 ## 20. Limitaciones y riesgos residuales
 
 - La implementación corresponde a un laboratorio dentro de una misma computadora.
@@ -1641,7 +1664,6 @@ Las capturas seleccionadas conservaron su contenido original durante el proceso 
 - Los servicios detenidos no pudieron evaluarse durante su funcionamiento.
 - La conciliación del firewall de Windows se basó en políticas y cantidades, no en una comparación exhaustiva de cada regla.
 - Los paquetes nftables permanecen instalados y su servicio continúa enmascarado.
-- La revisión independiente de otra integrante permanece pendiente.
 
 ## 21. Criterios de aceptación
 
@@ -1659,17 +1681,23 @@ Las capturas seleccionadas conservaron su contenido original durante el proceso 
 | Servicios originales conservados | Cumplido |
 | Evaluación local de infraestructura | Cumplido |
 | Evidencias organizadas | Cumplido |
-| Documentación técnica | Elaborada |
+| Correspondencia de referencias de evidencias | Cumplido: 85/85 |
+| Documentación técnica | Incorporada en main |
 | Bitácora de IA | Actualizada |
-| Registro de decisiones | Actualizado |
-| Pull Request | Creado — #163 |
-| GitHub Actions | Pendiente |
-| Revisión independiente | Pendiente |
+| Registro de decisiones | Actualizado: DEC-048 |
+| Pull Request de implementación | Integrado — #163 |
+| GitHub Actions | Python CI #402 — Success |
 | Política aplicada a nodos definitivos | Pendiente |
+| Revisión visual de información sensible | Cumplido: 85/85 evidencias |
 
-La validación experimental local se considera completada.
+La validación experimental local se considera completada. Los resultados acreditan el funcionamiento de las reglas de filtrado, los contadores de aceptación y descarte, la recuperación de las comunicaciones y la conservación de los recursos originales evaluados.
+
+La emisión efectiva de registros de bloqueo del kernel permanece sin acreditar.
 
 El cumplimiento integral de la rúbrica deberá evaluarse después de aplicar y comprobar la política de exposición mínima en la infraestructura definitiva.
+
+**Estado experimental:** Completado.
+**Estado de la rúbrica SEG-11:** Corregir.
 
 ## 22. Uso de inteligencia artificial
 
@@ -1691,7 +1719,7 @@ La responsable ejecutó directamente los comandos, revisó sus salidas, recopil�
 
 La IA no ejecutó directamente modificaciones sobre los equipos ni sustituyó la revisión humana de seguridad.
 
-El uso de IA se encuentra registrado en `docs/bitacora_ia.md`, vinculado al Issue #160, DEC-047 y commit de implementación `4217d59`.
+El uso de IA se encuentra registrado en `docs/bitacora_ia.md`, vinculado al Issue #160, DEC-048 y commit de implementación `4217d59`.
 
 ## 23. Integración futura
 
@@ -1707,7 +1735,9 @@ Para aplicar SEG-11 a la arquitectura definitiva será necesario:
 8. Verificar conexiones desde orígenes autorizados y no autorizados.
 9. Comprobar la exposición efectiva desde otros equipos.
 10. Documentar las reglas definitivas y las evidencias de integración.
-11. Realizar una revisión independiente entre las integrantes.
+11. Comprobar la emisión efectiva de registros de bloqueo y su relación con SEG-18.
+12. Verificar la exposición efectiva de PostgreSQL y MongoDB desde orígenes autorizados y no autorizados.
+13. Registrar los resultados y pendientes en el seguimiento de integración definitiva de infraestructura y Seguridad.
 
 No debe trasladarse directamente la configuración experimental a los nodos definitivos sin revisar sus dependencias y requisitos de conectividad.
 
@@ -1728,32 +1758,35 @@ No debe trasladarse directamente la configuración experimental a los nodos defi
 | Antecedente SEG-30 | Issue #55 |
 | Bitácora IA | docs/bitacora_ia.md |
 | Registro de decisiones | docs/registro_decisiones.md |
-| Decisión técnica | DEC-047 |
+| Decisión técnica | DEC-048 |
 | Commit de implementación | `4217d59` |
 | Commit de trazabilidad | `f47a859` |
 | Commit de sincronización con main | `b5f4a88` |
+| Commit de vinculación del PR | `592694c1e740f603b84218fd4e5081df0421ba5b` |
 | Pull Request | [#163](https://github.com/equipo-09-integrador-uaa-2026/proyecto-integrador-cafeterias-uaa-7c/pull/163) |
-| GitHub Actions | Pendiente de verificación |
-| Merge commit | Pendiente |
+| GitHub Actions | [Python CI #402 — Success](https://github.com/equipo-09-integrador-uaa-2026/proyecto-integrador-cafeterias-uaa-7c/actions/runs/47028697219) |
+| Merge commit | `e6c67a5b423029178b91323e72e33c69b4a3f5ce` |
+| Integración en main | Completada el 02/12/2026 |
+| Estado experimental | Completado |
+| Integración definitiva | Pendiente |
 
 ## 25. Conclusión
 
 Se implementó y verificó satisfactoriamente una política de firewall mediante nftables dentro de un laboratorio aislado de Ubuntu WSL2.
-
 Los resultados demostraron que es posible restringir conexiones por interfaz, dirección de origen y puerto de destino, manteniendo disponibles las comunicaciones expresamente autorizadas.
-
 Se obtuvieron nueve solicitudes HTTP autorizadas satisfactorias con el firewall activo, tres conexiones TCP no autorizadas bloqueadas y tres solicitudes ICMP descartadas.
-
 Los contadores de nftables confirmaron el descarte de doce paquetes y 792 bytes. También se comprobó la integridad del contenido sintético recibido.
-
 El retiro controlado de las reglas permitió recuperar las cuatro conexiones HTTP originales y la conectividad ICMP, conservando los procesos HTTP durante la comparación experimental.
-
 La conciliación final confirmó la conservación de los servicios originales, las interfaces principales, las cantidades de recursos Docker y las políticas observadas del firewall de Windows.
-
-Las ocho etapas experimentales quedaron ejecutadas y respaldadas mediante 85 evidencias, incluyendo las incidencias y limitaciones identificadas.
-
+Las ocho etapas experimentales quedaron ejecutadas y respaldadas mediante 85 evidencias PNG y una configuración nftables reproducible, incluyendo las incidencias y limitaciones identificadas.
+La implementación original fue incorporada en main mediante el PR #163, con Python CI #402 satisfactorio. Se consolidó su trazabilidad mediante DEC-048 y se verificó la correspondencia de las 85 referencias de evidencias.
 La implementación constituye una base técnica reproducible para establecer una política de exposición mínima dentro del proyecto Cafeterías UAA.
+La emisión efectiva de registros de bloqueo del kernel permanece sin acreditar. La política definitiva deberá adaptarse a los servicios, interfaces, direcciones y comunicaciones reales, en coordinación con SEG-12 y SEG-13.
+Los pendientes se conservarán en el seguimiento de integración definitiva de infraestructura y Seguridad.
 
-**Estado final: validación experimental local completada.**
+**Estado experimental:** Completado.
+**Integración de la implementación en main:** Completada.
+**Integración definitiva de firewall:** Pendiente.
+**Estado de la rúbrica SEG-11:** Corregir.
 
-El cumplimiento integral de SEG-11 permanece pendiente de aplicar y verificar la política sobre la infraestructura definitiva, comprobar la emisión de registros de bloqueo y completar la revisión independiente.
+El cierre experimental no acredita un despliegue definitivo.
