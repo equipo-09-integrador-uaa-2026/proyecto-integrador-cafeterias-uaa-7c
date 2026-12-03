@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../datos_locales/cache_catalogo.dart';
 import '../modelos/cafeteria.dart';
 import '../modelos/campus.dart';
 import '../modelos/establecimiento.dart';
@@ -13,13 +14,44 @@ import 'error_datos.dart';
 class CatalogoRepositorioApi implements CatalogoRepositorio {
   static const Duration _tiempoMaximo = Duration(seconds: 10);
 
-  final String urlBase;
+    final String urlBase;
   final http.Client _cliente;
+  final CacheCatalogo? cache;
 
-  CatalogoRepositorioApi({required this.urlBase, http.Client? cliente})
-    : _cliente = cliente ?? http.Client();
+  CatalogoRepositorioApi({
+    required this.urlBase,
+    http.Client? cliente,
+    this.cache,
+  }) : _cliente = cliente ?? http.Client();
 
+  // Pide la lista a la API. Si funciona, actualiza la copia local.
+  // Si falla y hay copia guardada, devuelve la copia.
   Future<List<dynamic>> _obtenerLista(
+    String ruta, [
+    Map<String, String>? parametros,
+  ]) async {
+    final cache = this.cache;
+    if (cache == null) return _pedirLista(ruta, parametros);
+
+    final clave = Uri(path: ruta, queryParameters: parametros).toString();
+    try {
+      final lista = await _pedirLista(ruta, parametros);
+      try {
+        await cache.guardar(clave, lista);
+      } catch (_) {
+        // Si no se pudo guardar la copia, la app sigue con los datos de la API.
+      }
+      cache.copiaLocalDesde.value = null;
+      return lista;
+    } on ErrorDatos {
+      final copia = await cache.obtener(clave);
+      if (copia == null) rethrow;
+      cache.copiaLocalDesde.value = copia.guardadoEn;
+      return copia.datos;
+    }
+  }
+
+  Future<List<dynamic>> _pedirLista(
     String ruta, [
     Map<String, String>? parametros,
   ]) async {
@@ -94,6 +126,17 @@ class CatalogoRepositorioApi implements CatalogoRepositorio {
   }
 
   @override
+  Future<List<Establecimiento>> obtenerTodosLosEstablecimientos() async {
+    final lista = await _obtenerLista('/api/v1/establecimientos');
+    return lista
+        .map(
+          (elemento) =>
+              Establecimiento.desdeJson(elemento as Map<String, dynamic>),
+        )
+        .toList();
+  }
+
+  @override
   Future<Establecimiento> obtenerEstablecimiento(
     String idEstablecimiento,
   ) async {
@@ -110,17 +153,6 @@ class CatalogoRepositorioApi implements CatalogoRepositorio {
   }
 
   @override
-  Future<List<Establecimiento>> obtenerTodosLosEstablecimientos() async {
-    final lista = await _obtenerLista('/api/v1/establecimientos');
-    return lista
-        .map(
-          (elemento) =>
-              Establecimiento.desdeJson(elemento as Map<String, dynamic>),
-        )
-        .toList();
-  }
-
-  @override
   Future<List<Producto>> obtenerProductos({
     required int idCampus,
     required String idEstablecimiento,
@@ -130,12 +162,12 @@ class CatalogoRepositorioApi implements CatalogoRepositorio {
       'id_establecimiento': idEstablecimiento,
     });
     return lista
-      .map(
-        (elemento) => Producto.desdeJson(
-          elemento as Map<String, dynamic>,
-          urlBase: urlBase,
-        ),
-      )
-      .toList();
+        .map(
+          (elemento) => Producto.desdeJson(
+            elemento as Map<String, dynamic>,
+            urlBase: urlBase,
+          ),
+        )
+        .toList();
   }
 }

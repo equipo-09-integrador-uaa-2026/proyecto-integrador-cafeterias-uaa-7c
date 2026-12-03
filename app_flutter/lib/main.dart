@@ -1,5 +1,8 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import 'datos_locales/cache_catalogo.dart';
+import 'datos_locales/cache_catalogo_sqlite.dart';
 import 'estado/carrito.dart';
 import 'estado/proveedor_carrito.dart';
 import 'estado/proveedor_foros.dart';
@@ -27,17 +30,26 @@ import 'repositorios/responsables_repositorio.dart';
 import 'repositorios/responsables_repositorio_api.dart';
 import 'repositorios/responsables_repositorio_prueba.dart';
 import 'tema/tema_app.dart';
+import 'widgets/aviso_sin_conexion.dart';
 
 // Dirección de la API. Se indica al ejecutar con:
 // flutter run --dart-define=URL_API=http://127.0.0.1:8000
 // Si no se indica, la app usa los datos de prueba.
 const String urlApi = String.fromEnvironment('URL_API');
 
-CatalogoRepositorio crearRepositorio() {
+// La copia local con SQLite solo se usa en Android.
+CacheCatalogo? crearCacheCatalogo() {
+  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+    return CacheCatalogoSqlite();
+  }
+  return null;
+}
+
+CatalogoRepositorio crearRepositorio([CacheCatalogo? cache]) {
   if (urlApi.isEmpty) {
     return CatalogoRepositorioPrueba();
   }
-  return CatalogoRepositorioApi(urlBase: urlApi);
+  return CatalogoRepositorioApi(urlBase: urlApi, cache: cache);
 }
 
 AutenticacionRepositorio crearRepositorioAutenticacion() {
@@ -89,7 +101,8 @@ class CafeteriasApp extends StatefulWidget {
 class _CafeteriasAppState extends State<CafeteriasApp> {
   final Carrito _carrito = Carrito(almacen: AlmacenCarritoPreferencias());
   final Sesion _sesion = Sesion(crearRepositorioAutenticacion());
-  final CatalogoRepositorio _repositorio = crearRepositorio();
+  final CacheCatalogo? _cache = crearCacheCatalogo();
+  late final CatalogoRepositorio _repositorio = crearRepositorio(_cache);
   final AdministracionRepositorio _administracion =
       crearRepositorioAdministracion();
   final PedidosRepositorio _pedidos = crearRepositorioPedidos();
@@ -123,6 +136,16 @@ class _CafeteriasAppState extends State<CafeteriasApp> {
               title: 'Cafeterías UAA',
               debugShowCheckedModeBanner: false,
               theme: TemaApp.claro,
+              builder: (context, child) {
+                final cache = _cache;
+                if (cache == null || child == null) {
+                  return child ?? const SizedBox.shrink();
+                }
+                return AvisoSinConexion(
+                  copiaLocalDesde: cache.copiaLocalDesde,
+                  child: child,
+                );
+              },
               home: PantallaInicio(
                 repositorio: _repositorio,
                 administracion: _administracion,
