@@ -1,0 +1,21 @@
+table ip seg12_nat {
+	chain prerouting {
+		type nat hook prerouting priority dstnat; policy accept;
+		iifname "s12-r-ext" ip saddr 10.212.13.2 ip daddr 10.212.13.1 tcp dport 19080 counter packets 3 bytes 180 dnat to 10.212.12.2:18080
+	}
+
+	chain postrouting {
+		type nat hook postrouting priority srcnat; policy accept;
+		oifname "s12-r-ext" ip saddr 10.212.12.2 ip daddr 10.212.13.2 tcp dport 18080 counter packets 2 bytes 120 snat to 10.212.13.1
+	}
+}
+table ip seg12_filtro {
+	chain forward {
+		type filter hook forward priority filter; policy drop;
+		ct state invalid counter packets 0 bytes 0 drop
+		ct state established,related counter packets 22 bytes 1870 accept
+		iifname "s12-r-int" oifname "s12-r-ext" ip saddr 10.212.12.2 ip daddr 10.212.13.2 tcp dport 18080 ct state new counter packets 1 bytes 60 accept
+		iifname "s12-r-ext" oifname "s12-r-int" ip saddr 10.212.13.2 ip daddr 10.212.12.2 tcp dport 18080 ct status dnat ct state new counter packets 1 bytes 60 accept
+		counter packets 6 bytes 432 drop
+	}
+}
