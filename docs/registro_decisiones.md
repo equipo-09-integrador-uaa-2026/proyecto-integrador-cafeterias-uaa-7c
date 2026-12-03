@@ -8814,3 +8814,382 @@ Se adopta tcpdump como herramienta para captura y análisis controlado de tráfi
 Se obtuvieron 14/14 pruebas principales satisfactorias, 12/12 verificaciones de filtros y diez archivos PCAP cuya integridad fue verificada mediante SHA-256.
 Se comprobó la diferencia entre comunicaciones HTTP y HTTPS, así como el comportamiento de paquetes autorizados y bloqueados mediante ACL.
 La implementación satisface el requisito técnico de SEG-25 dentro del alcance experimental documentado y establece antecedentes para actividades posteriores de registro y auditoría de eventos de red.
+
+## DEC-055 — Registro persistente y análisis de eventos de red mediante NFLOG, nftables y Python
+
+**Fecha:** 03/12/2026.
+**Responsable:** Vanessa Carolina Torres Rojas.
+**Materia:** Seguridad en Sistemas de Cómputo I.
+**Bloque:** 3.
+**Rúbrica:** SEG-18 — Registro de eventos de red.
+**Issue:** #183.
+**Estado:** Implementada y validada experimentalmente; pendiente de integración en main y revisión independiente.
+
+### Contexto
+
+El proyecto Cafeterías UAA requiere mecanismos que permitan identificar, conservar y consultar eventos asociados con las comunicaciones entre clientes, servicios de aplicación y servicios de datos.
+Las actividades SEG-11, SEG-12 y SEG-13 establecieron antecedentes de filtrado, traducción de direcciones y control de acceso. SEG-25 permitió verificar el comportamiento de los paquetes mediante capturas controladas.
+SEG-18 complementa estas implementaciones mediante el registro estructurado de eventos asociados con reglas de aceptación y descarte, permitiendo su consulta posterior sin depender de que la infraestructura experimental permanezca activa.
+
+### Alternativas consideradas
+
+| Alternativa | Consideración |
+|---|---|
+| Registro tradicional del kernel | Disponible de manera condicionada por la configuración del kernel y los namespaces. |
+| systemd-journald | Servicio activo, pero no garantiza por sí solo la recepción de eventos nftables desde namespaces aislados. |
+| rsyslog | Disponible, aunque podría requerir modificaciones adicionales de configuración. |
+| ulogd | Alternativa especializada para NFLOG; no se encontraba instalado. |
+| Captura convencional mediante tcpdump | Permite observar paquetes, pero no identifica directamente la regla o acción del firewall. |
+| NFLOG, tcpdump y Python | Permite recuperar metadatos de las reglas, conservar eventos y generar registros estructurados sin instalar dependencias adicionales. |
+
+### Decisión
+
+Se decidió utilizar NFLOG como mecanismo de registro de eventos generados por nftables, tcpdump como recolector y Python como herramienta de procesamiento, consulta y validación.
+Se seleccionó el grupo NFLOG 18 y se mantuvo el parámetro global `nf_log_all_netns` en 0.
+La implementación se realizó exclusivamente dentro de namespaces experimentales, utilizando datos sintéticos y evitando modificar las configuraciones generales de journald, rsyslog y el firewall del anfitrión.
+
+### Entorno experimental
+
+| Herramienta | Versión |
+|---|---|
+| Ubuntu WSL2 | 24.04.2 LTS |
+| Kernel | 6.6.87.1-microsoft-standard-WSL2 |
+| nftables | 1.0.9 |
+| tcpdump | 4.99.4 |
+| libpcap | 1.10.4 |
+| Python | 3.12.3 |
+| systemd | 255 |
+| OpenSSL | 3.0.13 |
+
+Se comprobó que el kernel contaba con `CONFIG_NETFILTER_NETLINK_LOG=y` y que tcpdump reconocía la interfaz NFLOG.
+No fue necesario instalar paquetes adicionales.
+
+### Topología experimental
+
+| Componente | Namespace | Dirección IPv4 |
+|---|---|---|
+| Cliente | seg18-cliente | 10.218.1.2/24 |
+| API | seg18-api | 10.218.2.2/24 |
+| PostgreSQL sintético | seg18-pg | 10.218.3.2/24 |
+| MongoDB sintético | seg18-mongo | 10.218.4.2/24 |
+| Router | seg18-router | 10.218.1.1 a 10.218.4.1 |
+
+El laboratorio utilizó cinco namespaces, cuatro pares veth, ocho interfaces virtuales y cuatro segmentos IPv4. El router experimental no tuvo una ruta predeterminada hacia Internet.
+Se configuraron cinco servicios experimentales sobre los puertos TCP 80, 443, 5432, 27017 y 8080.
+Los servicios de PostgreSQL y MongoDB fueron representados mediante servidores HTTP sintéticos sobre sus respectivos puertos TCP.
+
+### Arquitectura de registro
+
+El flujo de procesamiento adoptado fue:
+
+1. Generación de tráfico experimental.
+2. Evaluación mediante reglas nftables.
+3. Generación de eventos con prefijos identificables.
+4. Envío de eventos al grupo NFLOG 18.
+5. Recolección mediante tcpdump.
+6. Almacenamiento en archivos PCAP.
+7. Interpretación de metadatos mediante Python.
+8. Exportación de registros JSON y CSV.
+9. Consulta, correlación y validación automatizada.
+10. Conservación mediante manifiestos SHA-256.
+
+Las reglas definitivas limitaron a 64 bytes la porción del paquete registrada mediante NFLOG. Esta medida reduce la exposición de contenido, pero no garantiza por sí sola la exclusión de datos sensibles.
+
+### Categorías de registro
+
+| Prefijo | Comunicación | Acción |
+|---|---|---|
+| SEG18_ALLOW_HTTP | Cliente hacia API TCP 80 | ACCEPT |
+| SEG18_ALLOW_HTTPS | Cliente hacia API TCP 443 | ACCEPT |
+| SEG18_ALLOW_PG | API hacia PostgreSQL sintético TCP 5432 | ACCEPT |
+| SEG18_ALLOW_MONGO | API hacia MongoDB sintético TCP 27017 | ACCEPT |
+| SEG18_DROP_PG | Cliente hacia PostgreSQL sintético TCP 5432 | DROP |
+| SEG18_DROP_MONGO | Cliente hacia MongoDB sintético TCP 27017 | DROP |
+| SEG18_DROP_DEFAULT | Comunicación IPv4 no autorizada | DROP |
+
+Se registraron principalmente paquetes correspondientes a conexiones nuevas autorizadas y descartes seleccionados. Las conexiones establecidas y relacionadas fueron aceptadas mediante una regla independiente sin registro NFLOG.
+La acción de cada evento se identificó mediante el prefijo asociado explícitamente con la regla nftables correspondiente.
+
+### Validación preliminar
+
+Se implementó una regla temporal para registrar solicitudes ICMP mediante NFLOG antes de configurar las ACL definitivas.
+Se obtuvieron dos eventos ICMP, dos paquetes contabilizados por nftables, 168 bytes IP y cero pérdidas de captura reportadas por el kernel.
+La captura preliminar permitió comprobar la recuperación de prefijos, direcciones IPv4, marcas temporales e índices de interfaces.
+Posteriormente se retiró la tabla preliminar y se conservó el archivo PCAP.
+
+### Registro definitivo
+
+| Categoría | Eventos NFLOG | Paquetes nftables | Bytes IP |
+|---|---:|---:|---:|
+| SEG18_ALLOW_HTTP | 1 | 1 | 60 |
+| SEG18_ALLOW_HTTPS | 1 | 1 | 60 |
+| SEG18_ALLOW_PG | 1 | 1 | 60 |
+| SEG18_ALLOW_MONGO | 1 | 1 | 60 |
+| SEG18_DROP_PG | 3 | 3 | 180 |
+| SEG18_DROP_MONGO | 3 | 3 | 180 |
+| SEG18_DROP_DEFAULT | 3 | 3 | 180 |
+| **Total** | **13** | **13** | **780** |
+
+Se comprobaron cuatro comunicaciones autorizadas y tres intentos de conexión bloqueados.
+Los nueve eventos DROP definitivos corresponden a tres intentos de conexión TCP, cada uno con un SYN inicial y dos retransmisiones.
+Se obtuvieron cero pérdidas de captura reportadas por el kernel.
+Otros 46 paquetes aceptados mediante la regla `established,related` no se registraron mediante NFLOG, de acuerdo con el alcance definido.
+
+### Procesamiento de registros
+
+Se desarrolló `analizar_nflog.py` utilizando exclusivamente la biblioteca estándar de Python.
+El analizador interpreta archivos PCAP clásicos con formato de enlace NFLOG, sus atributos TLV y cabeceras IPv4. Recupera los metadatos y genera archivos JSON y CSV con los siguientes 16 campos:
+
+| Campo | Descripción |
+|---|---|
+| id | Identificador dentro del conjunto de eventos |
+| fecha_utc | Fecha y hora de captura expresadas en UTC |
+| grupo_nflog | Grupo de registro NFLOG |
+| evento | Prefijo asociado a la regla |
+| accion | ACCEPT, DROP o PRUEBA |
+| indice_entrada | Índice de interfaz de entrada |
+| interfaz_entrada | Nombre de interfaz de entrada |
+| indice_salida | Índice de interfaz de salida prevista |
+| interfaz_salida_prevista | Nombre de interfaz de salida prevista |
+| ip_origen | Dirección IPv4 de origen |
+| ip_destino | Dirección IPv4 de destino |
+| protocolo | Protocolo de red |
+| puerto_origen | Puerto de origen, cuando corresponde |
+| puerto_destino | Puerto de destino, cuando corresponde |
+| banderas_tcp | Banderas TCP identificadas |
+| bytes_ip | Longitud declarada del paquete IPv4 |
+
+La interfaz de salida prevista en un evento DROP no implica que el paquete haya sido efectivamente reenviado.
+Los índices de las interfaces se conservaron en `interfaces_router.json`, permitiendo interpretar los registros después de eliminar el laboratorio.
+
+### Scripts incorporados
+
+| Archivo | Función |
+|---|---|
+| analizar_nflog.py | Interpretar PCAP NFLOG y generar JSON y CSV. |
+| consultar_eventos.py | Consultar eventos mediante filtros individuales y combinados. |
+| verificar_contadores.py | Correlacionar eventos con contadores nftables. |
+| verificar_formatos.py | Comprobar equivalencia entre JSON y CSV. |
+| verificar_consultas.sh | Automatizar 24 consultas de validación. |
+| servidor_https.py | Proporcionar el servicio HTTPS experimental. |
+
+Los verificadores de contadores, formatos y consultas fueron adaptados para localizar los registros mediante rutas relativas a los scripts. Se comprobó su ejecución desde un directorio diferente y posteriormente desde el repositorio.
+El servidor HTTPS conserva las rutas correspondientes al procedimiento experimental de recreación del laboratorio.
+
+### Consultas automatizadas
+
+Se implementaron filtros por acción, dirección IPv4 de origen y destino, puerto de destino, protocolo, interfaz de entrada, categoría e intervalo temporal.
+
+| Grupo de consultas | Resultado |
+|---|---:|
+| Total de eventos | 1/1 |
+| Clasificación ACCEPT y DROP | 2/2 |
+| Direcciones IPv4 de origen y destino | 5/5 |
+| Puertos de destino | 5/5 |
+| Protocolos | 3/3 |
+| Filtros combinados de acción y puerto | 3/3 |
+| Interfaces de entrada | 2/2 |
+| Categoría de evento | 1/1 |
+| Intervalo temporal | 1/1 |
+| Dirección sin coincidencias | 1/1 |
+| **Total** | **24/24** |
+
+También se obtuvieron 13/13 verificaciones de metadatos y alcance experimental, así como 2/2 verificaciones de equivalencia completa entre JSON y CSV de los conjuntos preliminar y definitivo.
+
+### Persistencia y reproducibilidad
+
+Se comprobó que los registros podían consultarse después de detener el recolector NFLOG.
+Se reprocesaron las capturas preliminar y definitiva en directorios independientes, obteniendo cuatro archivos JSON y CSV idénticos a los originales mediante comparación de bytes.
+Después de eliminar los cinco namespaces, se recuperaron nuevamente los nueve eventos DROP definitivos y se verificaron las siete correlaciones históricas con los contadores nftables.
+La persistencia demostrada corresponde a archivos almacenados y consultables sin el laboratorio activo. No se realizó una prueba específica de reinicio del equipo.
+
+### Correlación complementaria
+
+Se generó un intento adicional de conexión no autorizada desde el cliente hacia PostgreSQL sintético, utilizando capturas simultáneas en la interfaz de entrada, la interfaz de salida prevista y el grupo NFLOG 18.
+
+| Indicador | Resultado |
+|---|---:|
+| Paquetes observados en entrada | 3 |
+| Paquetes observados en salida | 0 |
+| Eventos NFLOG complementarios | 3 |
+| Eventos JSON complementarios | 3 |
+| Incremento del contador DROP | 3 |
+| Incremento de bytes IP descartados | 180 |
+| Pérdidas de captura por el kernel | 0 |
+| Verificaciones automatizadas | 7/7 |
+
+Los resultados confirmaron la correspondencia entre los intentos observados, los eventos de descarte y los contadores nftables.
+El archivo PCAP de salida contiene únicamente la cabecera del formato, con un tamaño de 24 bytes.
+
+### Inventario de capturas
+
+| Archivo | Registros | Bytes |
+|---|---:|---:|
+| nflog_prueba.pcap | 2 | 472 |
+| nflog_eventos.pcap | 13 | 2660 |
+| nflog_complementario.pcap | 3 | 624 |
+| complementario_entrada.pcap | 3 | 264 |
+| complementario_salida.pcap | 0 | 24 |
+| **Total** | **21** | **4044** |
+
+Se obtuvieron 18 eventos NFLOG y tres observaciones Ethernet complementarias de los mismos paquetes descartados. Por lo tanto, los 21 registros PCAP no representan necesariamente 21 paquetes únicos.
+
+### Integridad y privacidad
+
+Se generaron dos manifiestos SHA-256: uno para cinco archivos PCAP y otro para diez archivos de registros estructurados y contadores.
+Se comprobó la integridad de 15/15 archivos antes y después de su transferencia al repositorio.
+La revisión de las capturas y registros no encontró coincidencias con los patrones de credenciales, cookies, tokens o claves privadas evaluados.
+No se incorporaron claves privadas TLS ni registros generales de Ubuntu al repositorio.
+La búsqueda de patrones constituye una revisión preliminar y no una auditoría exhaustiva de privacidad.
+
+### Conservación de archivos mediante Git
+
+Se incorporó un archivo `.gitattributes` específico de SEG-18 para conservar terminadores LF en scripts, configuraciones y archivos de texto, preservar los bytes originales de los CSV y tratar los PCAP como archivos binarios.
+Se identificó que la regla general `*.csv` del repositorio impedía versionar los tres registros CSV experimentales.
+Se incorporó un `.gitignore` local con excepciones específicas para los tres archivos, sin modificar las reglas generales del proyecto.
+La verificación posterior identificó los 37 archivos técnicos y cero archivos ignorados dentro del directorio experimental.
+
+### Incidencias
+
+**INC-SEG18-01 — Proceso HTTPS residual durante la recuperación.**
+
+La verificación preventiva detectó que el namespace `seg18-api` conservaba el proceso Python con PID 3273, correspondiente al servidor HTTPS.
+El procedimiento de eliminación se interrumpió antes de retirar los namespaces. Se solicitó la interrupción del servidor mediante Ctrl+C y se comprobó nuevamente su estado.
+El intento posterior de enviar SIGTERM devolvió `No such process`, indicando que el proceso ya había finalizado.
+Se verificó la ausencia de procesos y puertos activos, y posteriormente se eliminaron satisfactoriamente los cinco namespaces.
+No se atribuye la finalización del proceso a SIGTERM, debido a que este ya no existía al ejecutar el comando.
+
+**Estado:** Resuelta.
+
+### Recuperación de comunicaciones
+
+| Comunicación | Antes de ACL | Con ACL | Después de ACL |
+|---|---|---|---|
+| Cliente hacia PostgreSQL sintético TCP 5432 | Permitida | Bloqueada | Recuperada |
+| Cliente hacia MongoDB sintético TCP 27017 | Permitida | Bloqueada | Recuperada |
+| Cliente hacia API TCP 8080 | Permitida | Bloqueada | Recuperada |
+
+Se obtuvieron 3/3 verificaciones satisfactorias después de retirar exclusivamente la tabla nftables experimental.
+Posteriormente se detuvieron los cinco servicios y se eliminaron los cinco namespaces.
+
+### Conservación de infraestructura
+
+| Recurso | Inicial | Final |
+|---|---:|---:|
+| Contenedores Docker | 16 | 16 |
+| Contenedores activos | 1 | 1 |
+| Redes Docker | 8 | 8 |
+| Volúmenes Docker | 40 | 40 |
+| Namespaces registrados | 0 | 0 |
+| Interfaces principales Ubuntu | 2 | 2 |
+| Reenvío IPv4 | 1 | 1 |
+| nf_log_all_netns | 0 | 0 |
+| Reglas nftables principales visibles | Ninguna | Ninguna |
+| Réplica DAT-12 | Healthy | Healthy |
+| systemd-journald | Active | Active |
+| rsyslog | Active | Active |
+| SSH | Active | Active |
+| Apache | Active | Active |
+| ulogd2 | Inactive | Inactive |
+| Servicio nftables | Inactive | Inactive |
+
+La conciliación confirma la conservación de los recursos y estados evaluados. No representa una auditoría exhaustiva del contenido interno de todos los volúmenes y bases de datos.
+
+### Resultados consolidados
+
+| Grupo de comprobaciones | Resultado |
+|---|---:|
+| Conectividad ICMP inicial | 9/9 |
+| Conectividad TCP inicial | 7/7 |
+| Comunicaciones autorizadas | 4/4 |
+| Comunicaciones bloqueadas | 3/3 |
+| Correlación de categorías | 7/7 |
+| Consultas automatizadas | 24/24 |
+| Equivalencia JSON/CSV | 2/2 |
+| Validación de metadatos | 13/13 |
+| Reproducibilidad | 4/4 |
+| Correlación complementaria | 7/7 |
+| Integridad de capturas | 5/5 |
+| Integridad de registros | 10/10 |
+| Recuperación de comunicaciones | 3/3 |
+| **Total** | **98/98** |
+
+El total corresponde a comprobaciones experimentales y automatizadas agrupadas, sin contabilizar las repeticiones de las mismas verificaciones. No representa 98 criterios independientes de la rúbrica docente.
+
+| Indicador adicional | Resultado |
+|---|---:|
+| Eventos NFLOG | 18 |
+| Campos por evento | 16 |
+| Categorías definitivas | 7 |
+| Archivos PCAP | 5 |
+| Conjuntos JSON y CSV | 3 |
+| Servicios experimentales detenidos | 5/5 |
+| Namespaces eliminados | 5/5 |
+| Incidencias resueltas | 1/1 |
+| Paquetes adicionales instalados | 0 |
+| Archivos técnicos | 37 |
+| Evidencias PNG | 83 |
+| Enlaces documentales válidos | 120/120 |
+| Enlaces faltantes | 0 |
+
+### Consecuencias y beneficios
+
+- Registro controlado de comunicaciones autorizadas y bloqueadas.
+- Identificación de eventos mediante prefijos asociados a reglas.
+- Disponibilidad de registros estructurados en formatos JSON y CSV.
+- Consultas históricas mediante filtros individuales y combinados.
+- Correlación automatizada entre eventos NFLOG y contadores nftables.
+- Reproducción de registros a partir de capturas originales.
+- Conservación de metadatos después de eliminar la infraestructura experimental.
+- Verificación de integridad mediante SHA-256.
+- Reutilización de herramientas y procedimientos de actividades anteriores.
+- Ausencia de nuevas dependencias externas y cambios globales de registro.
+
+### Limitaciones
+
+- La implementación se realizó en un laboratorio aislado mediante Ubuntu WSL2.
+- Los servicios de datos fueron representaciones sintéticas de PostgreSQL y MongoDB.
+- No se analizaron comunicaciones de usuarios reales.
+- El analizador se limita al formato PCAP clásico con registros NFLOG IPv4 dentro del alcance evaluado.
+- No se registraron todos los paquetes de conexiones establecidas ni todos los eventos posibles de seguridad.
+- No se implementó monitoreo permanente, rotación automática de registros ni un SIEM de producción.
+- No se verificó específicamente la persistencia después de reiniciar el equipo.
+- Los manifiestos SHA-256 no constituyen por sí solos un mecanismo de protección contra modificaciones maliciosas.
+- La revisión preliminar de privacidad no constituye una auditoría exhaustiva.
+- La revisión independiente y la verificación posterior al versionamiento permanecen pendientes.
+
+### Archivos asociados
+
+- Documento técnico: `docs/seguridad/seg18_registro_eventos_red.md`.
+- Configuraciones y scripts: `docs/seguridad/configuraciones/seg18/`.
+- Capturas PCAP: `docs/seguridad/configuraciones/seg18/capturas/`.
+- Registros estructurados: `docs/seguridad/configuraciones/seg18/registros/`.
+- Resultados de pruebas: `docs/seguridad/configuraciones/seg18/pruebas/`.
+- Evidencias: `docs/seguridad/evidencias/issue_183/`.
+- Bitácora IA: `docs/bitacora_ia.md`.
+
+### Trazabilidad
+
+- **Issue:** #183.
+- **Rúbrica:** SEG-18.
+- **Bloque:** 3.
+- **Decisión técnica:** DEC-055.
+- **Rama:** `feature/seg18-registro-eventos-red`.
+- **Commit de implementación:** Pendiente.
+- **Pull Request:** Pendiente.
+- **Commit de integración:** Pendiente.
+
+### Antecedentes
+
+- SEG-08 — HTTPS/TLS, Issue #20.
+- SEG-11 — Firewall, Issue #160, PR #163 y DEC-048.
+- SEG-12 — NAT, Issue #164, PR #168 y DEC-049.
+- SEG-13 — ACL, Issue #169, PR #172 y DEC-050.
+- SEG-25 — Captura y análisis de tráfico, Issue #173, PR #182 y DEC-054.
+
+### Conclusión
+
+Se adopta NFLOG junto con nftables, tcpdump y Python como mecanismo experimental de registro, procesamiento y consulta de eventos de red del proyecto Cafeterías UAA.
+Se obtuvieron 98/98 comprobaciones satisfactorias, 18 eventos NFLOG, cinco archivos PCAP, tres conjuntos de registros JSON y CSV y 83 evidencias documentales.
+Se verificaron la correspondencia entre eventos y contadores, la integridad de los archivos y la persistencia de los registros después de eliminar el laboratorio.
+La implementación satisface los criterios experimentales definidos para SEG-18 dentro del alcance documentado, sin acreditar monitoreo permanente ni seguridad integral de producción.

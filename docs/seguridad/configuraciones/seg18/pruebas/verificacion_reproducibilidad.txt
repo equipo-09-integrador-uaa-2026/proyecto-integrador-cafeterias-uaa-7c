@@ -1,0 +1,7 @@
+preliminar/eventos.json | IDENTICO | PASS
+preliminar/eventos.csv | IDENTICO | PASS
+definitivo/eventos.json | IDENTICO | PASS
+definitivo/eventos.csv | IDENTICO | PASS
+===== RESULTADOS =====
+Aprobadas: 4
+Fallidas: 0

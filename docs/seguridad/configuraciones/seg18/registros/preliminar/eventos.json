@@ -1,0 +1,38 @@
+[
+  {
+    "id": 1,
+    "fecha_utc": "2026-12-03T19:43:52.842057+00:00",
+    "grupo_nflog": 18,
+    "evento": "SEG18_PRUEBA",
+    "accion": "PRUEBA",
+    "indice_entrada": 11,
+    "interfaz_entrada": "s18-r-cli",
+    "indice_salida": 13,
+    "interfaz_salida_prevista": "s18-r-api",
+    "ip_origen": "10.218.1.2",
+    "ip_destino": "10.218.2.2",
+    "protocolo": "ICMP",
+    "puerto_origen": null,
+    "puerto_destino": null,
+    "banderas_tcp": null,
+    "bytes_ip": 84
+  },
+  {
+    "id": 2,
+    "fecha_utc": "2026-12-03T19:43:53.855423+00:00",
+    "grupo_nflog": 18,
+    "evento": "SEG18_PRUEBA",
+    "accion": "PRUEBA",
+    "indice_entrada": 11,
+    "interfaz_entrada": "s18-r-cli",
+    "indice_salida": 13,
+    "interfaz_salida_prevista": "s18-r-api",
+    "ip_origen": "10.218.1.2",
+    "ip_destino": "10.218.2.2",
+    "protocolo": "ICMP",
+    "puerto_origen": null,
+    "puerto_destino": null,
+    "banderas_tcp": null,
+    "bytes_ip": 84
+  }
+]

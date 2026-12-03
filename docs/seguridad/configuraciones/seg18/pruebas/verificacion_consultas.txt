@@ -1,0 +1,27 @@
+CON-01 | Esperado: 13 | Obtenido: 13 | PASS
+CON-02 | Esperado: 4 | Obtenido: 4 | PASS
+CON-03 | Esperado: 9 | Obtenido: 9 | PASS
+CON-04 | Esperado: 11 | Obtenido: 11 | PASS
+CON-05 | Esperado: 2 | Obtenido: 2 | PASS
+CON-06 | Esperado: 4 | Obtenido: 4 | PASS
+CON-07 | Esperado: 4 | Obtenido: 4 | PASS
+CON-08 | Esperado: 5 | Obtenido: 5 | PASS
+CON-09 | Esperado: 1 | Obtenido: 1 | PASS
+CON-10 | Esperado: 1 | Obtenido: 1 | PASS
+CON-11 | Esperado: 4 | Obtenido: 4 | PASS
+CON-12 | Esperado: 4 | Obtenido: 4 | PASS
+CON-13 | Esperado: 3 | Obtenido: 3 | PASS
+CON-14 | Esperado: 13 | Obtenido: 13 | PASS
+CON-15 | Esperado: 0 | Obtenido: 0 | PASS
+CON-16 | Esperado: 0 | Obtenido: 0 | PASS
+CON-17 | Esperado: 3 | Obtenido: 3 | PASS
+CON-18 | Esperado: 3 | Obtenido: 3 | PASS
+CON-19 | Esperado: 0 | Obtenido: 0 | PASS
+CON-20 | Esperado: 11 | Obtenido: 11 | PASS
+CON-21 | Esperado: 2 | Obtenido: 2 | PASS
+CON-22 | Esperado: 3 | Obtenido: 3 | PASS
+CON-23 | Esperado: 3 | Obtenido: 3 | PASS
+CON-24 | Esperado: 0 | Obtenido: 0 | PASS
+===== RESULTADOS =====
+Aprobadas: 24
+Fallidas: 0
