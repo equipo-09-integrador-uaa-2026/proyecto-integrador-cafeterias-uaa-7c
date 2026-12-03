@@ -6782,3 +6782,424 @@ El Issue #33 permanecerá abierto mientras no se acrediten los criterios pendien
 **Pull Request:** #159.
 
 **GitHub Actions:** pendiente de verificación.
+
+## DEC-047 — Firewall restrictivo mediante nftables en espacios de nombres de red aislados
+
+- **Fecha:** 2026-12-02.
+- **Responsable:** Vanessa Carolina Torres Rojas (@carii-tr).
+- **Estado:** Propuesta técnica validada experimentalmente en laboratorio local, pendiente de aprobación del equipo y aplicación en la infraestructura definitiva.
+- **Materia:** Seguridad en Sistemas de Cómputo I.
+- **Rúbrica:** SEG-11.
+- **Entrega original:** Segunda.
+- **Antecedentes:** SEG-08, SEG-09, SEG-10, SEG-26 y SEG-30.
+
+### Contexto
+
+El proyecto Cafeterías UAA requiere establecer controles de exposición mínima para los servicios de API, administración remota, bases de datos y comunicaciones privadas entre nodos.
+
+La rúbrica SEG-11 solicita configurar firewall y exponer únicamente los puertos imprescindibles de API, SSH/VPN y redes privadas.
+
+Durante las actividades SEG-26 y SEG-30 se identificó que PostgreSQL nativo escucha en todas las interfaces de Windows, mientras que varios servicios Docker utilizan publicaciones limitadas a localhost o redes internas.
+
+Se requiere comprobar experimentalmente el funcionamiento de una política restrictiva y evaluar los servicios existentes sin comprometer la disponibilidad de la infraestructura previamente implementada.
+
+El entorno de desarrollo también contiene servicios SSH, Apache, PostgreSQL, interfaces de virtualización y contenedores utilizados en Ingeniería de Datos.
+
+Una modificación directa de las reglas generales de firewall podría afectar estas dependencias.
+
+### Alternativas consideradas
+
+1. **Modificar directamente Windows Defender Firewall:** permite controlar la exposición del anfitrión, pero requiere conocer las reglas existentes, perfiles activos, aplicaciones, interfaces y dependencias de todos los servicios. Una configuración incorrecta podría afectar otros proyectos o comunicaciones necesarias.
+
+2. **Configurar UFW en el entorno principal de Ubuntu WSL2:** proporciona una interfaz simplificada para administrar reglas, pero modificaría la política general del entorno Linux y no garantizaría aislamiento respecto a los servicios existentes.
+
+3. **Implementar nftables dentro de contenedores Docker:** permitiría construir un entorno experimental, pero requeriría revisar capacidades administrativas, configuración de redes y efectos sobre la infraestructura de contenedores.
+
+4. **Implementar nftables dentro de espacios de nombres de red independientes:** permite utilizar mecanismos reales de filtrado del kernel Linux, crear interfaces y rutas propias, controlar los servicios experimentales y retirar las reglas sin modificar el firewall general del anfitrión.
+
+### Decisión tomada
+
+Seleccionar la cuarta alternativa: implementar nftables dentro de un laboratorio aislado mediante espacios de nombres de red de Linux.
+
+Se utilizarán:
+
+- Ubuntu WSL2 como entorno de ejecución.
+- nftables como herramienta de filtrado.
+- Tres espacios de nombres de red.
+- Dos pares de interfaces virtuales veth.
+- Dos servicios HTTP con contenido sintético.
+- curl para las pruebas de conectividad.
+- SHA-256 y comparación byte por byte para verificar integridad.
+- Contadores de nftables para comprobar aceptación y descarte de paquetes.
+
+El servicio general de nftables permanecerá enmascarado e inactivo.
+
+La configuración se aplicará exclusivamente mediante `ip netns exec` dentro del namespace experimental.
+
+No se modificarán las reglas generales de Windows Defender Firewall, Hyper-V ni Ubuntu durante la validación local.
+
+### Arquitectura experimental
+
+| Namespace | Interfaz | Dirección IPv4 |
+|---|---|---|
+| seg11-cliente-ok | s11-ok | 10.211.11.2/24 |
+| seg11-cliente-no | s11-no | 10.211.12.2/24 |
+| seg11-servidor | s11-srv-ok | 10.211.11.1/24 |
+| seg11-servidor | s11-srv-no | 10.211.12.1/24 |
+
+El servidor experimental contiene dos servicios HTTP:
+
+- TCP 18080: servicio autorizado.
+- TCP 18081: servicio restringido.
+
+Ambos servicios permanecen activos durante las pruebas de línea base, aplicación de firewall y recuperación.
+
+No se configuran rutas predeterminadas IPv4 ni conexiones deliberadas con las redes existentes de Docker, Wi-Fi, Tailscale o VirtualBox.
+
+Se deshabilita el reenvío IPv4 exclusivamente dentro del namespace del servidor experimental.
+
+### Política de filtrado
+
+| Cadena | Política |
+|---|---|
+| input | drop |
+| forward | drop |
+| output | accept |
+
+Las reglas de entrada establecen:
+
+- Descarte de conexiones inválidas.
+- Permisión de comunicaciones loopback.
+- Permisión de conexiones establecidas y relacionadas.
+- Permisión de conexiones nuevas TCP 18080 únicamente desde la interfaz `s11-srv-ok`, origen `10.211.11.2` y destino `10.211.11.1`.
+- Descarte de conexiones restantes hacia TCP 18081.
+- Descarte de conexiones restantes hacia TCP 18080.
+- Registro limitado del tráfico residual.
+- Descarte del tráfico entrante no autorizado.
+
+Las reglas de aceptación y bloqueo incluyen contadores de paquetes y bytes.
+
+Las restricciones por dirección e interfaz no sustituyen los mecanismos de autenticación criptográfica.
+
+### Justificación con datos del sistema
+
+El diagnóstico confirmó que el kernel WSL2 dispone de las capacidades necesarias:
+
+| Capacidad | Estado |
+|---|---|
+| CONFIG_NET_NS | Habilitada |
+| CONFIG_NETFILTER | Habilitada |
+| CONFIG_NF_TABLES | Habilitada |
+| CONFIG_NF_CONNTRACK | Habilitada |
+| CONFIG_VETH | Habilitada |
+
+Se verificó experimentalmente la creación de espacios de nombres temporales, interfaces virtuales y tablas nftables.
+
+La validación de sintaxis de la configuración y su aplicación dentro del namespace experimental devolvieron código de salida 0.
+
+### Resultados experimentales
+
+| Indicador | Resultado |
+|---|---|
+| Etapas experimentales ejecutadas | 8/8 |
+| Namespaces creados | 3 |
+| Pares veth creados | 2 |
+| Interfaces virtuales | 4 |
+| Servicios HTTP sintéticos | 2 |
+| Solicitudes HTTP de línea base | 4/4 satisfactorias |
+| Solicitudes HTTP autorizadas con firewall | 9/9 satisfactorias |
+| Conexiones TCP no autorizadas | 3/3 bloqueadas |
+| Solicitudes ICMP no autorizadas | 3/3 bloqueadas |
+| Paquetes descartados | 12 |
+| Bytes descartados | 792 |
+| Integridad del contenido autorizado | Coincidente |
+| Integridad de paquetes instalados | 3/3 coincidentes |
+| Recuperación HTTP | 4/4 |
+| Recuperación ICMP | 3/3 |
+| Namespaces eliminados | 3/3 |
+| Evidencias originales recibidas | 96 |
+| Evidencias seleccionadas | 85 |
+| Enlaces de evidencias verificados | 85/85 |
+
+### Comparación experimental
+
+| Comunicación | Sin firewall | Con firewall | Después de recuperación |
+|---|---|---|---|
+| Cliente autorizado hacia TCP 18080 | HTTP 200 | HTTP 200 | HTTP 200 |
+| Cliente autorizado hacia TCP 18081 | HTTP 200 | Bloqueada | HTTP 200 |
+| Cliente no autorizado hacia TCP 18080 | HTTP 200 | Bloqueada | HTTP 200 |
+| Cliente no autorizado hacia TCP 18081 | HTTP 200 | Bloqueada | HTTP 200 |
+| ICMP echo desde cliente autorizado | 3/3 | 0/3 | 3/3 |
+
+La conservación de los mismos procesos HTTP permitió demostrar que las restricciones correspondieron a las reglas del firewall y no a la detención de los servicios.
+
+Las conexiones TCP bloqueadas presentaron código curl 28 y no recibieron contenido HTTP.
+
+### Contadores de filtrado
+
+| Regla | Paquetes | Bytes |
+|---|---:|---:|
+| Conexiones establecidas y relacionadas | 47 | 3164 |
+| Conexiones nuevas autorizadas | 9 | 540 |
+| Bloqueo TCP 18081 | 6 | 360 |
+| Bloqueo TCP 18080 | 3 | 180 |
+| Descarte residual | 3 | 252 |
+
+Los contadores corresponden a paquetes y bytes procesados por las reglas, no a solicitudes HTTP individuales.
+
+El total de doce paquetes y 792 bytes descartados acredita el funcionamiento de los bloqueos experimentales.
+
+### Integridad de la configuración
+
+La configuración original utilizada durante las pruebas se incorporó al repositorio sin modificaciones.
+
+**Archivo:**
+
+`docs/seguridad/configuraciones/seg11/seg11_firewall.nft`
+
+**SHA-256:**
+
+`1d9f4b5060d7d3c07b9273679e3ac46d1051f09c43502fb001f4a05cd8e1e280`
+
+El hash obtenido en Ubuntu coincidió con el calculado posteriormente en Windows.
+
+También se comprobó que el identificador Git del archivo original coincidiera con el identificador del contenido incorporado al índice.
+
+**Identificador Git del contenido:**
+
+`09fe6a7f01b8aa0c01eb3b31dc5b4ca659a9cef5`
+
+La configuración versionada corresponde al archivo efectivamente probado.
+
+### Incidencias y correcciones
+
+**INC-SEG11-01 — Herramientas de firewall inicialmente ausentes.**
+
+El entorno Ubuntu no disponía inicialmente de nftables, iptables, UFW ni firewalld como comandos disponibles.
+
+Se verificaron las capacidades del kernel y se seleccionó nftables como herramienta experimental.
+
+**INC-SEG11-02 — Conectividad externa de WSL2.**
+
+La instalación mediante APT falló debido a errores de conectividad IPv6 y tiempos de espera agotados en IPv4.
+
+Windows pudo establecer conexiones con el repositorio oficial de Ubuntu mediante TCP 80 y TCP 443.
+
+Ubuntu pudo comunicarse con su gateway virtual, pero no con los destinos externos probados.
+
+Se identificó un solapamiento entre la subred Wi-Fi y la subred virtual WSL2.
+
+El solapamiento constituye una hipótesis de la incidencia, no una causa demostrada.
+
+No se modificaron rutas, DNS, interfaces ni configuraciones de virtualización.
+
+**INC-SEG11-03 — Descarga e instalación alternativa.**
+
+Se descargaron desde Windows tres paquetes oficiales de Ubuntu mediante HTTPS.
+
+Se verificó la coincidencia de sus hashes SHA-256 con los registrados en el catálogo APT local.
+
+Los paquetes se copiaron al sistema de archivos de Linux y se verificaron nuevamente sus hashes.
+
+La preparación de instalación local mediante APT con `--no-download` presentó un error.
+
+Se sustituyó el procedimiento por una simulación y posterior instalación directa mediante dpkg.
+
+La instalación definitiva devolvió código 0 y la auditoría de dpkg no reportó incidencias.
+
+**INC-SEG11-04 — Reenvío IPv4 habilitado.**
+
+El namespace experimental del servidor presentó inicialmente `net.ipv4.ip_forward = 1`.
+
+Se corrigió exclusivamente dentro del namespace experimental.
+
+El entorno principal conservó el valor original 1.
+
+**INC-SEG11-05 — Registros del kernel no observados.**
+
+Se implementó una regla de registro limitado con prefijo `SEG11-DROP:`.
+
+Durante las pruebas ICMP no se observaron mensajes correspondientes en journalctl ni dmesg.
+
+El descarte sí quedó acreditado mediante los contadores de nftables.
+
+No se modificaron parámetros globales del kernel para habilitar el registro.
+
+La emisión efectiva de eventos de bloqueo permanece pendiente de verificación.
+
+**INC-SEG11-06 — Errores de concatenación de comandos.**
+
+Durante la descarga de paquetes y la conciliación Docker se concatenaron accidentalmente comandos independientes.
+
+Se repitieron individualmente y se obtuvieron los resultados esperados.
+
+Las incidencias no afectaron la configuración ni los resultados de filtrado.
+
+### Evaluación de infraestructura del proyecto
+
+Se confirmó que los tres perfiles del firewall de Windows permanecían habilitados, con política predeterminada de entrada Block y salida Allow.
+
+PostgreSQL nativo continuó escuchando en `0.0.0.0:5432` y `[::]:5432`.
+
+La conexión TCP local desde Windows fue satisfactoria.
+
+La conexión TCP desde Ubuntu WSL2 hacia el puerto 5432 del anfitrión presentó timeout.
+
+Este resultado no puede atribuirse exclusivamente al firewall debido a la incidencia de conectividad previamente identificada.
+
+No se comprobó accesibilidad desde otros equipos físicos.
+
+De los dieciséis puertos consultados mediante Windows localhost IPv4, únicamente TCP 22 y TCP 5432 aceptaron conexiones durante las pruebas.
+
+Los resultados negativos de los demás puertos no acreditan automáticamente un bloqueo de firewall, debido a servicios detenidos y diferencias de interfaces o familias de direcciones.
+
+### Política propuesta para la infraestructura definitiva
+
+| Servicio | Puerto | Acceso propuesto |
+|---|---|---|
+| API HTTPS | 443 o puerto TLS acordado | Clientes autorizados |
+| FastAPI interno | 8000/8001 según configuración | Proxy o componentes internos |
+| SSH | 22 o puerto acordado | Administradores autorizados |
+| PostgreSQL | 5432 | Backend y nodos requeridos |
+| Replicación PostgreSQL | Según topología | Nodos autorizados |
+| MongoDB | 27017 | Componentes internos autorizados |
+| Túneles | Según mecanismo seleccionado | Nodos autorizados |
+| Puertos experimentales | Según laboratorio | Entornos aislados |
+| Otros puertos innecesarios | Cualquiera | Denegar por defecto |
+
+La política definitiva deberá adaptarse a las direcciones, interfaces, servicios y dependencias reales.
+
+Esta propuesta no implica que las reglas hayan sido aplicadas a la infraestructura distribuida.
+
+### Recuperación y conservación de infraestructura
+
+Antes de retirar las reglas se guardaron la configuración efectiva y los contadores finales.
+
+Se eliminó exclusivamente la tabla `inet seg11_firewall` dentro del namespace experimental.
+
+Se recuperaron las cuatro conexiones HTTP iniciales y la conectividad ICMP.
+
+Posteriormente se detuvieron los dos servicios HTTP y se eliminaron los tres namespaces junto con sus interfaces virtuales.
+
+La conciliación final registró:
+
+| Recurso | Inicial | Final |
+|---|---|---|
+| Interfaces principales Ubuntu | lo, eth0 | lo, eth0 |
+| Namespaces registrados | 0 | 0 |
+| Reglas nftables principales visibles | Ninguna | Ninguna |
+| Reenvío IPv4 principal | 1 | 1 |
+| SSH Service | Active | Active |
+| SSH Socket | Active | Active |
+| Apache | Active | Active |
+| Contenedores Docker | 16 | 16 |
+| Contenedores activos | 1 | 1 |
+| Redes Docker | 8 | 8 |
+| Volúmenes Docker | 40 | 40 |
+| Réplica DAT-12 | Healthy | Healthy |
+| Perfiles de firewall Windows habilitados | 3 | 3 |
+| Reglas Windows identificadas | 796 | 796 |
+| PostgreSQL nativo | Running | Running |
+| Conectividad TCP local PostgreSQL | Disponible | Disponible |
+
+La comparación de archivos de reglas nftables del entorno principal devolvió código 0.
+
+La conciliación de Windows se realizó mediante políticas y cantidades, no mediante una comparación exhaustiva de cada regla individual.
+
+Se conservaron los paquetes nftables y sus dos dependencias, el servicio enmascarado e inactivo y los archivos reproducibles del laboratorio.
+
+No se realizó una reversión completa de la instalación de herramientas.
+
+### Consecuencias positivas
+
+- Se implementa un mecanismo real de firewall utilizando Netfilter.
+- Se comprueba el filtrado por interfaz, origen y puerto.
+- Se verifica el principio de denegación por defecto.
+- Se conserva la disponibilidad de las comunicaciones autorizadas.
+- Se comprueba la integridad del contenido recibido.
+- Se demuestra la recuperación de conectividad al retirar las restricciones.
+- Se conserva la infraestructura existente durante el laboratorio.
+- Se proporciona una configuración reproducible y verificable mediante hash.
+- Se identifican riesgos de exposición de servicios.
+- Se establecen antecedentes técnicos para SEG-12 y SEG-13.
+- Se conservan evidencias de resultados satisfactorios, errores y limitaciones.
+
+### Limitaciones y riesgos residuales
+
+- El laboratorio se ejecutó dentro de una misma computadora.
+- Los namespaces no equivalen a servidores físicos independientes.
+- Los servicios experimentales no corresponden a la API ni a las bases de datos reales.
+- No se acredita la aplicación de una política definitiva entre nodos reales.
+- No se comprobó accesibilidad desde otros equipos físicos o Internet.
+- No se realizó una evaluación exhaustiva de IPv6.
+- La política experimental de salida es permisiva.
+- El bloqueo general de nuevas solicitudes ICMP deberá adaptarse a los requisitos de una red definitiva.
+- No se realizaron pruebas de carga, saturación o resistencia frente a ataques.
+- No se observaron registros del kernel asociados a los bloqueos.
+- La conectividad externa de WSL2 continúa pendiente de resolución.
+- El solapamiento de subredes es una hipótesis de la incidencia.
+- PostgreSQL continúa escuchando en todas las interfaces.
+- No se acredita que el timeout hacia PostgreSQL sea causado exclusivamente por el firewall.
+- La conciliación de Windows no constituye una auditoría exhaustiva de todas las reglas individuales.
+- Los paquetes nftables permanecen instalados con el servicio enmascarado.
+- La revisión independiente permanece pendiente.
+- GitHub Actions permanece pendiente de verificación sobre el nuevo PR.
+
+### Integración futura
+
+El equipo deberá identificar los nodos, servicios, interfaces y puertos definitivos de Cafeterías UAA.
+
+Será necesario establecer una matriz de comunicaciones autorizadas y coordinar las reglas de firewall con los requisitos de NAT y ACL correspondientes a SEG-12 y SEG-13.
+
+Se deberán aplicar reglas adaptadas a la topología real, mantener mecanismos de recuperación y verificar conexiones desde orígenes autorizados y no autorizados.
+
+La configuración experimental no deberá aplicarse directamente a servidores remotos o al entorno principal sin adaptar previamente sus reglas.
+
+### Criterio de cumplimiento
+
+La validación experimental local de SEG-11 se considera completada.
+
+El cumplimiento integral permanece pendiente de verificar la exposición mínima de los servicios en la infraestructura definitiva.
+
+La emisión de registros de bloqueo y la revisión independiente también permanecen pendientes.
+
+El Issue #160 deberá mantenerse abierto mientras no se acrediten los criterios restantes.
+
+### Trazabilidad
+
+**Rúbrica:** SEG-11.
+
+**Issue:** #160.
+
+**Rama:** `feature/seg11-firewall`.
+
+**Antecedentes:**
+
+- SEG-08 — Issue #20, DEC-040.
+- SEG-09 — Issue #24, DEC-043.
+- SEG-10 — Issue #33, DEC-046.
+- SEG-26 — Issue #139, DEC-038.
+- SEG-30 — Issue #55, DEC-039.
+
+**Documento técnico:** `docs/seguridad/seg11_firewall.md`.
+
+**Configuración reproducible:** `docs/seguridad/configuraciones/seg11/seg11_firewall.nft`.
+
+**Evidencias:** `docs/seguridad/evidencias/issue_160/`.
+
+**Cantidad de evidencias:** 85 imágenes PNG.
+
+**Bitácora IA:** `docs/bitacora_ia.md`.
+
+
+**Commit de implementación y documentación:** `4217d59`.
+
+**Commit de trazabilidad:** `f47a859`.
+
+**Commit de sincronización con main:** `b5f4a88`.
+
+**Pull Request:** [#163](https://github.com/equipo-09-integrador-uaa-2026/proyecto-integrador-cafeterias-uaa-7c/pull/163).
+
+**GitHub Actions:** pendiente de verificación.
+
+**Integración en main:** pendiente.
