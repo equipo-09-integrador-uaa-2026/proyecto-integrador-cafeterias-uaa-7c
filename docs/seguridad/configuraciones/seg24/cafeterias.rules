@@ -1,0 +1,4 @@
+
+alert http any any -> any 8000 (msg:"CUAA SEG24 marcador HTTP de prueba"; flow:established,to_server; http.uri; content:"seg24_alerta=1"; sid:1000024; rev:1;)
+
+alert http any any -> any 8000 (msg:"CUAA SEG24 agente HTTP de prueba"; flow:established,to_server; http.user_agent; content:"CUAA-IDS-TEST"; sid:1000025; rev:1;)
