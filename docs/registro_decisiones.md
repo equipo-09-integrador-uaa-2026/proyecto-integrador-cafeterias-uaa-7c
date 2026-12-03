@@ -9175,8 +9175,8 @@ El total corresponde a comprobaciones experimentales y automatizadas agrupadas, 
 - **Bloque:** 3.
 - **Decisión técnica:** DEC-055.
 - **Rama:** `feature/seg18-registro-eventos-red`.
-- **Commit de implementación:** Pendiente.
-- **Pull Request:** Pendiente.
+- **Commit de implementación:** `6110f73`.
+- **Pull Request:** #186.
 - **Commit de integración:** Pendiente.
 
 ### Antecedentes

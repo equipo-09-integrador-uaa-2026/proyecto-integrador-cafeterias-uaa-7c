@@ -9,10 +9,10 @@
 - **Issue:** #183.
 - **Decisión técnica:** DEC-055.
 - **Rama:** `feature/seg18-registro-eventos-red`.
-- **Commit de implementación:** Pendiente.
-- **Pull Request:** Pendiente.
+- **Commit de implementación:** `6110f73`.
+- **Pull Request:** #186.
 - **Estado:** Implementado y validado experimentalmente.
-- **Estado de integración:** Pendiente de merge a main.
+- **Estado de integración:** PR #186 abierto, pendiente de merge a main.
 - **Revisión independiente:** Pendiente.
 
 ## Objetivo y alcance
@@ -431,8 +431,8 @@ Los criterios son los propuestos para la implementación; no se dispone aquí de
 - **Rúbrica:** SEG-18.
 - **Decisión técnica:** DEC-055.
 - **Rama:** `feature/seg18-registro-eventos-red`.
-- **Commit de implementación:** Pendiente.
-- **Pull Request:** Pendiente.
+- **Commit de implementación:** `6110f73`.
+- **Pull Request:** #186.
 - **Estado de integración:** Pendiente de merge a main.
 - **Bitácora IA:** Actualizada.
 - **Registro de decisiones:** Actualizado.
