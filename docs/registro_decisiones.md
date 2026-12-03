@@ -8680,3 +8680,218 @@ Las ocho etapas experimentales se documentaron mediante 84 evidencias y siete co
 Para Cafeterías UAA se establece como propuesta utilizar enrutamiento privado cuando resulte suficiente, reutilizar los mecanismos de publicación proporcionados por Docker y aplicar NAT únicamente cuando la topología definitiva lo justifique.
 
 La decisión queda validada dentro del alcance experimental local, sin acreditar todavía su aplicación en la infraestructura definitiva.
+
+## DEC-050 — Listas de control de acceso entre servicios y nodos mediante nftables
+
+**Fecha:** 03/12/2026.
+
+**Responsable:** Vanessa Carolina Torres Rojas.
+
+**Materia:** Seguridad en Sistemas de Cómputo I.
+
+**Rúbrica:** SEG-13 — Definir ACL entre servicios/nodos.
+
+**Issue:** #169.
+
+**Estado:** Implementada y verificada experimentalmente. Pendiente de integración en main, revisión independiente y aplicación en la infraestructura definitiva.
+
+### Contexto
+
+El proyecto Cafeterías UAA contempla comunicaciones entre clientes Flutter, servicios FastAPI, bases de datos PostgreSQL y MongoDB, nodos de replicación y servicios administrativos.
+
+Las actividades SEG-11 y SEG-12 permitieron comprobar mecanismos de firewall restrictivo y traducción de direcciones mediante nftables en entornos aislados.
+
+Sin embargo, era necesario definir restricciones específicas de comunicación entre componentes, aplicando el principio de mínimo privilegio y verificando experimentalmente los flujos permitidos y denegados.
+
+### Alternativas consideradas
+
+| Alternativa | Consideración |
+|---|---|
+| Firewall principal de Windows | Puede controlar conexiones del anfitrión, pero modificarlo directamente podría afectar los servicios existentes. |
+| Redes y publicaciones Docker | Permiten segmentación y restricciones de exposición, pero no sustituyen por sí solas una política explícita de ACL. |
+| nftables en namespaces aislados | Permite comprobar reglas específicas de origen, destino, interfaz y puerto sin alterar la infraestructura principal. |
+| Controles de autenticación de aplicaciones y bases de datos | Complementan las ACL de red, pero operan en niveles diferentes. |
+
+### Decisión
+
+Se decidió implementar y verificar una política experimental de ACL mediante nftables dentro de un namespace de red independiente, utilizando una política de denegación predeterminada y permisos explícitos para los flujos autorizados.
+
+El laboratorio representa cinco componentes del proyecto mediante seis namespaces, incluyendo un router experimental.
+
+Las reglas consideran:
+
+- Interfaz de entrada y salida.
+- Dirección IPv4 de origen y destino.
+- Protocolo y puerto TCP.
+- Estado de las conexiones.
+- Contadores de paquetes y bytes.
+- Denegación predeterminada de comunicaciones no autorizadas.
+- Registro limitado de descartes restantes.
+
+No se modificaron las reglas nftables del anfitrión ni las configuraciones Docker existentes.
+
+### Matriz experimental de comunicaciones
+
+| ID | Origen | Destino | Puerto TCP | Política |
+|---|---|---|---:|---|
+| ACL-01 | Cliente | API | 443 | Permitir |
+| ACL-02 | API | PostgreSQL | 5432 | Permitir |
+| ACL-03 | API | MongoDB | 27017 | Permitir |
+| ACL-04 | Administrador | API | 22 | Permitir |
+| ACL-05 | Administrador | PostgreSQL | 22 | Permitir |
+| ACL-06 | Administrador | MongoDB | 22 | Permitir |
+| ACL-07 | Cliente | PostgreSQL | 5432 | Denegar |
+| ACL-08 | Cliente | MongoDB | 27017 | Denegar |
+| ACL-09 | Cliente | API | 22 | Denegar |
+| ACL-10 | API | PostgreSQL | 22 | Denegar |
+| ACL-11 | PostgreSQL | MongoDB | 27017 | Denegar |
+| ACL-12 | MongoDB | PostgreSQL | 5432 | Denegar |
+| ACL-13 | Cliente | API | 8080 | Denegar |
+
+Los flujos nuevos restantes se deniegan por defecto. Se permite el tráfico establecido y relacionado conforme al seguimiento de conexiones.
+
+### Resultados experimentales
+
+| Indicador | Resultado |
+|---|---:|
+| Namespaces experimentales | 6 |
+| Pares veth | 5 |
+| Interfaces virtuales | 10 |
+| Segmentos IPv4 | 5 |
+| Servicios HTTP sintéticos | 7 |
+| Respuestas ICMP iniciales | 22/22 |
+| Conexiones TCP de línea base | 7/7 |
+| Pruebas positivas ACL | 6/6 |
+| Pruebas negativas ACL | 7/7 |
+| Pruebas principales satisfactorias | 13/13 |
+| Transferencias HTTP | 3/3 |
+| Paquetes aceptados | 78 |
+| Bytes aceptados | 5103 |
+| Paquetes descartados | 14 |
+| Bytes descartados | 840 |
+| Conexiones recuperadas | 7/7 |
+| Namespaces eliminados | 6/6 |
+| Incidencias resueltas | 1/1 |
+| Configuraciones nftables | 2 |
+| Capturas originales | 61 |
+| Evidencias seleccionadas | 60 |
+| Enlaces válidos | 60/60 |
+
+Las pruebas confirmaron la correspondencia entre las reglas de filtrado, los resultados de conectividad y los contadores experimentales.
+
+### Incidencias
+
+**INC-01 — Incompatibilidad de saltos de línea CRLF.**
+
+La aplicación inicial de las reglas nftables produjo errores de sintaxis y código de salida 1.
+
+Se identificaron terminadores de línea CRLF mediante los comandos `file` y `cat -A`.
+
+El archivo fue convertido a formato LF mediante `sed`. Posteriormente se obtuvieron códigos de validación y aplicación iguales a 0.
+
+No fue necesario modificar la lógica de las ACL.
+
+Se recomienda utilizar terminadores LF en los archivos `.nft` destinados a Linux.
+
+### Evaluación de la arquitectura del proyecto
+
+Se revisaron siete archivos Docker Compose y seis publicaciones declaradas:
+
+| Servicio | Publicación declarada |
+|---|---|
+| FastAPI | 127.0.0.1:8001 hacia 8000 |
+| MongoDB | 127.0.0.1:27018 hacia 27017 |
+| PostgreSQL N0 | 127.0.0.1:5433 hacia 5432 |
+| PostgreSQL N1 | 127.0.0.1:5434 hacia 5432 |
+| PostgreSQL N2 | 127.0.0.1:5435 hacia 5432 |
+| PostgreSQL N3 | 127.0.0.1:5436 hacia 5432 |
+
+Las publicaciones declaradas se encuentran restringidas a localhost.
+
+Se identificó que PostgreSQL nativo escucha en todas las interfaces IPv4 e IPv6 del anfitrión Windows. Esta condición requiere evaluación complementaria de accesibilidad y no demuestra por sí misma exposición externa.
+
+Se propone que Flutter acceda exclusivamente a la API, que los servicios de datos permanezcan restringidos a los componentes autorizados y que la administración se realice mediante canales protegidos.
+
+Las comunicaciones de replicación PostgreSQL deberán autorizarse expresamente según el origen, destino y puerto requeridos por la configuración definitiva.
+
+### Conservación de infraestructura
+
+| Recurso | Inicial | Final |
+|---|---:|---:|
+| Contenedores Docker | 16 | 16 |
+| Contenedores activos | 1 | 1 |
+| Redes Docker | 8 | 8 |
+| Volúmenes Docker | 40 | 40 |
+| Namespaces registrados | 0 | 0 |
+| Interfaces principales Ubuntu | 2 | 2 |
+| Reenvío IPv4 del anfitrión | 1 | 1 |
+| Reglas nftables principales visibles | Ninguna | Ninguna |
+| Réplica DAT-12 | Healthy | Healthy |
+| SSH | Active | Active |
+| Apache | Active | Active |
+| Servicio nftables | Inactive | Inactive |
+
+Los recursos originales evaluados conservaron su estado operativo observado.
+
+La conciliación no constituye una comprobación exhaustiva de todos los estados internos ni de la integridad de los datos almacenados.
+
+### Consecuencias y beneficios
+
+- Aplicación experimental del principio de mínimo privilegio.
+- Separación de comunicaciones de aplicación, datos y administración.
+- Restricción de accesos directos no autorizados.
+- Verificación de permisos y bloqueos mediante pruebas reproducibles.
+- Obtención de contadores de aceptación y descarte.
+- Conservación de la infraestructura existente.
+- Disponibilidad de una configuración reutilizable para actividades posteriores de seguridad.
+
+### Limitaciones y riesgos pendientes
+
+- Los servicios utilizados fueron simulaciones HTTP sobre puertos TCP representativos.
+- No se verificaron los protocolos reales HTTPS, PostgreSQL, MongoDB ni SSH mediante estas ACL.
+- No se comprobó la replicación PostgreSQL real bajo la política experimental.
+- Las ACL controlan principalmente el tráfico reenviado por el router experimental.
+- No se realizó una auditoría integral de tráfico IPv6.
+- No se verificaron todos los mecanismos de registro del kernel.
+- No se acredita aislamiento absoluto entre componentes.
+- No se aplicaron las reglas sobre la infraestructura definitiva.
+- No se acredita seguridad de producción.
+- La revisión independiente por otra integrante permanece pendiente.
+
+### Archivos asociados
+
+- Documento técnico: `docs/seguridad/seg13_acl_servicios_nodos.md`.
+- Configuración reproducible: `docs/seguridad/configuraciones/seg13/seg13_acl.nft`.
+- Respaldo experimental: `docs/seguridad/configuraciones/seg13/seg13_acl_aplicada.nft`.
+- Evidencias: `docs/seguridad/evidencias/issue_169/`.
+- Bitácora IA: `docs/bitacora_ia.md`.
+
+### Trazabilidad
+
+- **Issue:** #169.
+- **Rúbrica:** SEG-13.
+- **Decisión técnica:** DEC-050.
+- **Rama:** `feature/seg13-acl-servicios-nodos`.
+- **Commit de implementación:** Pendiente.
+- **Pull Request:** Pendiente.
+- **Commit de integración:** Pendiente.
+
+### Antecedentes
+
+- SEG-11 — Issue #160, PR #163 y DEC-048.
+- SEG-12 — Issue #164, PR #168 y DEC-049.
+- SEG-08 — Issue #20.
+- SEG-09 — Issue #24.
+- SEG-10 — Issue #33.
+- SEG-26 — Issue #139.
+- SEG-30 — Issue #55.
+- DAT-11 — Issue #44.
+- DAT-12 — Issue #51.
+
+### Conclusión
+
+Se adopta una política de ACL basada en permisos explícitos y denegación predeterminada, validada experimentalmente mediante nftables en espacios de nombres de red aislados.
+
+Las 13 pruebas principales fueron satisfactorias y se comprobó la recuperación de las siete conexiones previamente bloqueadas al retirar las reglas.
+
+La implementación satisface el requisito técnico de SEG-13 dentro del alcance experimental documentado. La aplicación en la infraestructura definitiva y la revisión independiente deberán completarse posteriormente.

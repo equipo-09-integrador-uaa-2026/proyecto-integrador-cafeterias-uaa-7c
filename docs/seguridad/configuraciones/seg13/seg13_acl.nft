@@ -1,0 +1,56 @@
+
+table inet seg13_acl {
+
+    chain forward {
+        type filter hook forward priority filter;
+        policy drop;
+
+        # Descartar conexiones invalidas
+        ct state invalid counter drop
+
+        # Permitir respuestas de conexiones autorizadas
+        ct state established,related counter accept
+
+        # ACL-01: Cliente hacia API
+        iifname "s13-r-cli" oifname "s13-r-api" ip saddr 10.213.1.2 ip daddr 10.213.3.2 tcp dport 443 ct state new counter accept
+
+        # ACL-02: API hacia PostgreSQL
+        iifname "s13-r-api" oifname "s13-r-pg" ip saddr 10.213.3.2 ip daddr 10.213.4.2 tcp dport 5432 ct state new counter accept
+
+        # ACL-03: API hacia MongoDB
+        iifname "s13-r-api" oifname "s13-r-mon" ip saddr 10.213.3.2 ip daddr 10.213.5.2 tcp dport 27017 ct state new counter accept
+
+        # ACL-04: Administrador hacia API
+        iifname "s13-r-adm" oifname "s13-r-api" ip saddr 10.213.2.2 ip daddr 10.213.3.2 tcp dport 22 ct state new counter accept
+
+        # ACL-05: Administrador hacia PostgreSQL
+        iifname "s13-r-adm" oifname "s13-r-pg" ip saddr 10.213.2.2 ip daddr 10.213.4.2 tcp dport 22 ct state new counter accept
+
+        # ACL-06: Administrador hacia MongoDB
+        iifname "s13-r-adm" oifname "s13-r-mon" ip saddr 10.213.2.2 ip daddr 10.213.5.2 tcp dport 22 ct state new counter accept
+
+        # ACL-07: Denegar cliente hacia PostgreSQL
+        iifname "s13-r-cli" oifname "s13-r-pg" counter drop
+
+        # ACL-08: Denegar cliente hacia MongoDB
+        iifname "s13-r-cli" oifname "s13-r-mon" counter drop
+
+        # ACL-09: Denegar cliente hacia administracion API
+        iifname "s13-r-cli" oifname "s13-r-api" tcp dport 22 counter drop
+
+        # ACL-10: Denegar API hacia administracion PostgreSQL
+        iifname "s13-r-api" oifname "s13-r-pg" tcp dport 22 counter drop
+
+        # ACL-11: Denegar PostgreSQL hacia MongoDB
+        iifname "s13-r-pg" oifname "s13-r-mon" counter drop
+
+        # ACL-12: Denegar MongoDB hacia PostgreSQL
+        iifname "s13-r-mon" oifname "s13-r-pg" counter drop
+
+        # Registrar descartes restantes de forma limitada
+        limit rate 5/second burst 10 packets log prefix "SEG13-DROP: " level info
+
+        # ACL-13: Denegar cualquier otro flujo
+        counter drop
+    }
+}

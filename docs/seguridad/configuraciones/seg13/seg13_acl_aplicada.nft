@@ -1,0 +1,21 @@
+table inet seg13_acl {
+	chain forward {
+		type filter hook forward priority filter; policy drop;
+		ct state invalid counter packets 0 bytes 0 drop
+		ct state established,related counter packets 69 bytes 4563 accept
+		iifname "s13-r-cli" oifname "s13-r-api" ip saddr 10.213.1.2 ip daddr 10.213.3.2 tcp dport 443 ct state new counter packets 2 bytes 120 accept
+		iifname "s13-r-api" oifname "s13-r-pg" ip saddr 10.213.3.2 ip daddr 10.213.4.2 tcp dport 5432 ct state new counter packets 2 bytes 120 accept
+		iifname "s13-r-api" oifname "s13-r-mon" ip saddr 10.213.3.2 ip daddr 10.213.5.2 tcp dport 27017 ct state new counter packets 2 bytes 120 accept
+		iifname "s13-r-adm" oifname "s13-r-api" ip saddr 10.213.2.2 ip daddr 10.213.3.2 tcp dport 22 ct state new counter packets 1 bytes 60 accept
+		iifname "s13-r-adm" oifname "s13-r-pg" ip saddr 10.213.2.2 ip daddr 10.213.4.2 tcp dport 22 ct state new counter packets 1 bytes 60 accept
+		iifname "s13-r-adm" oifname "s13-r-mon" ip saddr 10.213.2.2 ip daddr 10.213.5.2 tcp dport 22 ct state new counter packets 1 bytes 60 accept
+		iifname "s13-r-cli" oifname "s13-r-pg" counter packets 2 bytes 120 drop
+		iifname "s13-r-cli" oifname "s13-r-mon" counter packets 2 bytes 120 drop
+		iifname "s13-r-cli" oifname "s13-r-api" tcp dport 22 counter packets 2 bytes 120 drop
+		iifname "s13-r-api" oifname "s13-r-pg" tcp dport 22 counter packets 2 bytes 120 drop
+		iifname "s13-r-pg" oifname "s13-r-mon" counter packets 2 bytes 120 drop
+		iifname "s13-r-mon" oifname "s13-r-pg" counter packets 2 bytes 120 drop
+		limit rate 5/second burst 10 packets log prefix "SEG13-DROP: " level info
+		counter packets 2 bytes 120 drop
+	}
+}
