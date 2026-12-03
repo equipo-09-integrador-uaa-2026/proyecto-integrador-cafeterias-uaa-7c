@@ -1272,9 +1272,9 @@ Los puertos y direcciones del laboratorio no deben trasladarse automáticamente 
 
 ### 19.2. Integración y cumplimiento definitivo
 
-- [ ] Registrar uso de IA.
-- [ ] Incorporar decisión de diseño.
-- [ ] Crear y vincular PR.
+- [x] Registrar uso de IA.
+- [x] Incorporar decisión de diseño.
+- [x] Crear y vincular PR.
 - [ ] Verificar GitHub Actions.
 - [ ] Integrar cambios en main.
 - [ ] Obtener revisión independiente.
@@ -1330,7 +1330,7 @@ El uso de IA se registrará en `docs/bitacora_ia.md`.
 
 **Decisión complementaria SEG-10:** DEC-045.
 
-**Pull Request complementario:** pendiente de creación.
+**Pull Request complementario:** #159.
 
 ## 22. Conclusión
 

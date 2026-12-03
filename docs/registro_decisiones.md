@@ -6763,6 +6763,6 @@ El Issue #33 permanecerá abierto mientras no se acrediten los criterios pendien
 
 **Commit de documentación y evidencias:** `9d1e9cb`.
 
-**Pull Request:** pendiente de creación.
+**Pull Request:** #159.
 
 **GitHub Actions:** pendiente de verificación.
