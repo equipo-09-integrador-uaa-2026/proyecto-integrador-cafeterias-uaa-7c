@@ -167,4 +167,6 @@ Revisar también `docker compose config --quiet`, `docker compose ps`, los endpo
 
 **Trazabilidad:** Issue #156; rama `feature/python-docker-fastapi`; archivo de CI `.github/workflows/python-ci.yml`; bitácora `docs/bitacora_ia.md`; decisión `DEC-044` (verificar numeración frente al estado final de `main`); PR y commit por registrar tras la revisión.
 
+> **Cierre confirmado — 02/12/2026:** El PR #157 fue fusionado a `main` y el Issue #156 se cerró. El workflow Python CI del commit integrado terminó satisfactoriamente: 582 pruebas aprobadas, cobertura 94.26 %, Ruff aprobado, Bandit aprobado con el umbral configurado y pip-audit sin vulnerabilidades conocidas detectadas. Las pruebas locales previas confirmaron que Docker funciona con PostgreSQL, autenticación y un volumen persistente. Las observaciones históricas de verificación pendiente corresponden al momento anterior a la fusión.
+
 **Uso de IA:** ChatGPT asistió en la revisión, el diseño de Docker Compose, comandos de validación y borradores documentales. La responsable creó y probó los archivos localmente, ejecutó las operaciones Docker/PostgreSQL y revisó manualmente las respuestas. No se compartieron secretos ni se modificó directamente la infraestructura del equipo mediante IA.

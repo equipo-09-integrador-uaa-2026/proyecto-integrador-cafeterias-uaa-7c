@@ -6464,3 +6464,19 @@ El Issue #24 deberá permanecer abierto mientras no se acrediten los criterios p
 - **Consecuencias positivas:** Reproducibilidad del backend, separación de las configuraciones por servicio, preservación de la base existente, privilegios acotados y almacenamiento persistente de imágenes.
 - **Limitaciones y riesgos residuales:** El despliegue es local, HTTP limitado a loopback, no prueba TLS ni la arquitectura de nodos distribuidos; `GET /health` es estático. PostgreSQL informó `listen_addresses='*'` y requiere revisión de exposición, firewall y `pg_hba.conf` para escenarios externos. El volumen no equivale a un respaldo; las imágenes históricas requieren migración manual. Las variables de entorno son visibles para administradores de Docker. Las comprobaciones de MongoDB y CI deben registrarse después de ejecutarse.
 - **Trazabilidad:** `backend/Dockerfile`, `backend/.dockerignore`, `backend/compose.yaml`, `backend/.env.example`, `docs/python/docker_fastapi.md`, evidencias del Issue #156, bitácora IA y PR por registrar.
+  - **Actualización de cierre (02/12/2026, hora local):** PR #157 fusionado a `main`, Issue #156 cerrado y Python CI exitoso después de la fusión (582 pruebas, 94.26 % de cobertura). La documentación de despliegue y seis capturas de evidencia quedaron incluidas en el PR. La comprobación específica del GET posterior a la copia de imagen debe conservar su estado real, sin inventar un HTTP 200.
+
+## DEC-045 — Indicadores de pedidos PostgreSQL por establecimiento para Flutter FL-14
+
+- **Fecha:** 2026-12-02.
+- **Responsable:** Equipo Python, en coordinación con Programación Móvil.
+- **Estado:** Aceptada para el prototipo de laboratorio, pendiente de validar la consulta real y la integración visual antes del cierre.
+- **Contexto:** El panel del gestor FL-14 requiere series de pedidos por día y productos más vendidos; la API existente no expone una agregación protegida para este uso.
+- **Alternativas:** (1) calcular las estadísticas desde Flutter descargando pedidos; (2) derivarlas de eventos sintéticos de MongoDB; (3) agregar una ruta de consulta sobre PostgreSQL con autorización por establecimiento.
+- **Decisión:** Adoptar la tercera alternativa. Exponer `GET /api/v1/admin/establecimientos/{id_establecimiento}/indicadores`, con JWT, autorización del actor en PostgreSQL, siete fechas locales incluyendo ceros, y hasta cinco productos de pedidos con estado actual `ENTREGADO`.
+- **Fundamento:** PostgreSQL ya almacena `pedido`, `detalle_pedido` y `producto`. La consulta usa los datos operativos del establecimiento y evita transferir el historial completo a Flutter o presentar eventos sintéticos como ventas.
+- **Seguridad:** Cuenta `cafeterias_indicadores` con permisos de lectura por columnas, SQL parametrizado y comprobación de roles/asignación. El servicio no debe exponer datos de establecimientos ajenos al actor autorizado.
+- **Verificación automatizada:** Ruff aprobado; 10 pruebas FL-14 y 592 pruebas globales aprobadas; cobertura global 93.95 %. Docker actualizado y contenedor `healthy`, según salidas de la responsable del 02/12/2026.
+- **Pendiente de evidencia:** consulta real de PostgreSQL desde Swagger con respuestas HTTP 200/401/403, documentación de resultados, aprobación CI sobre el futuro PR e integración FL-14 en Flutter.
+- **Límites:** Los pedidos diarios incluyen todos los estados; los productos vendidos se calculan a partir del estado actual `ENTREGADO` y fecha de creación del pedido, no de la fecha efectiva de entrega. Las gráficas Flutter aún no están incluidas en este backend.
+- **Trazabilidad:** `docs/python/indicadores_gestor_fl14.md`; Issue y PR a consignar después de su creación.
