@@ -6910,7 +6910,7 @@ La generación temporal de claves reduce la necesidad de almacenar secretos dura
 
 - **Fecha:** 2026-12-02.
 - **Responsable:** Vanessa Carolina Torres Rojas (@carii-tr).
-- **Estado:** Propuesta técnica validada experimentalmente en laboratorio local, pendiente de aprobación del equipo y aplicación en la infraestructura definitiva.
+- **Estado:** Implementada, validada experimentalmente e integrada en main mediante el PR #163. Pendiente de aplicación y verificación en la infraestructura definitiva.
 - **Materia:** Seguridad en Sistemas de Cómputo I.
 - **Rúbrica:** SEG-11.
 - **Entrega original:** Segunda.
@@ -7099,81 +7099,55 @@ La configuración versionada corresponde al archivo efectivamente probado.
 **INC-SEG11-01 — Herramientas de firewall inicialmente ausentes.**
 
 El entorno Ubuntu no disponía inicialmente de nftables, iptables, UFW ni firewalld como comandos disponibles.
-
 Se verificaron las capacidades del kernel y se seleccionó nftables como herramienta experimental.
 
 **INC-SEG11-02 — Conectividad externa de WSL2.**
 
 La instalación mediante APT falló debido a errores de conectividad IPv6 y tiempos de espera agotados en IPv4.
-
 Windows pudo establecer conexiones con el repositorio oficial de Ubuntu mediante TCP 80 y TCP 443.
-
 Ubuntu pudo comunicarse con su gateway virtual, pero no con los destinos externos probados.
-
 Se identificó un solapamiento entre la subred Wi-Fi y la subred virtual WSL2.
-
 El solapamiento constituye una hipótesis de la incidencia, no una causa demostrada.
-
 No se modificaron rutas, DNS, interfaces ni configuraciones de virtualización.
 
 **INC-SEG11-03 — Descarga e instalación alternativa.**
 
 Se descargaron desde Windows tres paquetes oficiales de Ubuntu mediante HTTPS.
-
 Se verificó la coincidencia de sus hashes SHA-256 con los registrados en el catálogo APT local.
-
 Los paquetes se copiaron al sistema de archivos de Linux y se verificaron nuevamente sus hashes.
-
 La preparación de instalación local mediante APT con `--no-download` presentó un error.
-
 Se sustituyó el procedimiento por una simulación y posterior instalación directa mediante dpkg.
-
 La instalación definitiva devolvió código 0 y la auditoría de dpkg no reportó incidencias.
 
 **INC-SEG11-04 — Reenvío IPv4 habilitado.**
 
 El namespace experimental del servidor presentó inicialmente `net.ipv4.ip_forward = 1`.
-
 Se corrigió exclusivamente dentro del namespace experimental.
-
 El entorno principal conservó el valor original 1.
 
 **INC-SEG11-05 — Registros del kernel no observados.**
 
 Se implementó una regla de registro limitado con prefijo `SEG11-DROP:`.
-
 Durante las pruebas ICMP no se observaron mensajes correspondientes en journalctl ni dmesg.
-
 El descarte sí quedó acreditado mediante los contadores de nftables.
-
 No se modificaron parámetros globales del kernel para habilitar el registro.
-
 La emisión efectiva de eventos de bloqueo permanece pendiente de verificación.
 
 **INC-SEG11-06 — Errores de concatenación de comandos.**
 
 Durante la descarga de paquetes y la conciliación Docker se concatenaron accidentalmente comandos independientes.
-
 Se repitieron individualmente y se obtuvieron los resultados esperados.
-
 Las incidencias no afectaron la configuración ni los resultados de filtrado.
 
 ### Evaluación de infraestructura del proyecto
 
 Se confirmó que los tres perfiles del firewall de Windows permanecían habilitados, con política predeterminada de entrada Block y salida Allow.
-
 PostgreSQL nativo continuó escuchando en `0.0.0.0:5432` y `[::]:5432`.
-
 La conexión TCP local desde Windows fue satisfactoria.
-
 La conexión TCP desde Ubuntu WSL2 hacia el puerto 5432 del anfitrión presentó timeout.
-
 Este resultado no puede atribuirse exclusivamente al firewall debido a la incidencia de conectividad previamente identificada.
-
 No se comprobó accesibilidad desde otros equipos físicos.
-
 De los dieciséis puertos consultados mediante Windows localhost IPv4, únicamente TCP 22 y TCP 5432 aceptaron conexiones durante las pruebas.
-
 Los resultados negativos de los demás puertos no acreditan automáticamente un bloqueo de firewall, debido a servicios detenidos y diferencias de interfaces o familias de direcciones.
 
 ### Política propuesta para la infraestructura definitiva
@@ -7191,17 +7165,13 @@ Los resultados negativos de los demás puertos no acreditan automáticamente un 
 | Otros puertos innecesarios | Cualquiera | Denegar por defecto |
 
 La política definitiva deberá adaptarse a las direcciones, interfaces, servicios y dependencias reales.
-
 Esta propuesta no implica que las reglas hayan sido aplicadas a la infraestructura distribuida.
 
 ### Recuperación y conservación de infraestructura
 
 Antes de retirar las reglas se guardaron la configuración efectiva y los contadores finales.
-
 Se eliminó exclusivamente la tabla `inet seg11_firewall` dentro del namespace experimental.
-
 Se recuperaron las cuatro conexiones HTTP iniciales y la conectividad ICMP.
-
 Posteriormente se detuvieron los dos servicios HTTP y se eliminaron los tres namespaces junto con sus interfaces virtuales.
 
 La conciliación final registró:
@@ -7226,11 +7196,8 @@ La conciliación final registró:
 | Conectividad TCP local PostgreSQL | Disponible | Disponible |
 
 La comparación de archivos de reglas nftables del entorno principal devolvió código 0.
-
 La conciliación de Windows se realizó mediante políticas y cantidades, no mediante una comparación exhaustiva de cada regla individual.
-
 Se conservaron los paquetes nftables y sus dos dependencias, el servicio enmascarado e inactivo y los archivos reproducibles del laboratorio.
-
 No se realizó una reversión completa de la instalación de herramientas.
 
 ### Consecuencias positivas
@@ -7248,7 +7215,6 @@ No se realizó una reversión completa de la instalación de herramientas.
 - Se conservan evidencias de resultados satisfactorios, errores y limitaciones.
 
 ### Limitaciones y riesgos residuales
-
 - El laboratorio se ejecutó dentro de una misma computadora.
 - Los namespaces no equivalen a servidores físicos independientes.
 - Los servicios experimentales no corresponden a la API ni a las bases de datos reales.
@@ -7260,72 +7226,160 @@ No se realizó una reversión completa de la instalación de herramientas.
 - No se realizaron pruebas de carga, saturación o resistencia frente a ataques.
 - No se observaron registros del kernel asociados a los bloqueos.
 - La conectividad externa de WSL2 continúa pendiente de resolución.
-- El solapamiento de subredes es una hipótesis de la incidencia.
+- El solapamiento de subredes es una hipótesis de la incidencia, no una causa demostrada.
 - PostgreSQL continúa escuchando en todas las interfaces.
 - No se acredita que el timeout hacia PostgreSQL sea causado exclusivamente por el firewall.
 - La conciliación de Windows no constituye una auditoría exhaustiva de todas las reglas individuales.
 - Los paquetes nftables permanecen instalados con el servicio enmascarado.
-- La revisión independiente permanece pendiente.
-- GitHub Actions permanece pendiente de verificación sobre el nuevo PR.
+- Los resultados negativos de conectividad local no acreditan automáticamente bloqueos del firewall.
 
 ### Integración futura
+El equipo deberá identificar los nodos, servicios, interfaces y puertos definitivos de Cafeterías UAA. Será necesario establecer una matriz de comunicaciones autorizadas y coordinar las reglas de firewall con los requisitos de NAT y ACL correspondientes a SEG-12 y SEG-13.
 
-El equipo deberá identificar los nodos, servicios, interfaces y puertos definitivos de Cafeterías UAA.
+Para completar la integración definitiva será necesario:
+- Identificar las direcciones, interfaces y servicios reales.
+- Definir los orígenes autorizados para API, SSH, PostgreSQL y MongoDB.
+- Adaptar las reglas experimentales a la arquitectura definitiva.
+- Coordinar la política de firewall con NAT y ACL.
+- Establecer mecanismos de administración y recuperación.
+- Verificar conexiones desde orígenes autorizados y no autorizados.
+- Comprobar la exposición efectiva de los servicios desde otros equipos.
+- Verificar la emisión efectiva de registros de bloqueo y su relación con SEG-18.
+- Evaluar la exposición efectiva de PostgreSQL y MongoDB.
+- Documentar las reglas, resultados y evidencias de integración definitiva.
+- Registrar los pendientes en el seguimiento de integración de infraestructura y Seguridad.
 
-Será necesario establecer una matriz de comunicaciones autorizadas y coordinar las reglas de firewall con los requisitos de NAT y ACL correspondientes a SEG-12 y SEG-13.
-
-Se deberán aplicar reglas adaptadas a la topología real, mantener mecanismos de recuperación y verificar conexiones desde orígenes autorizados y no autorizados.
-
-La configuración experimental no deberá aplicarse directamente a servidores remotos o al entorno principal sin adaptar previamente sus reglas.
+La configuración experimental no deberá aplicarse directamente a servidores remotos o al entorno principal sin adaptar previamente sus reglas y comprobar sus dependencias.
 
 ### Criterio de cumplimiento
+La validación experimental local de SEG-11 se considera completada. Los resultados acreditan el funcionamiento de una política restrictiva mediante nftables, incluyendo la aceptación de conexiones autorizadas, el bloqueo de conexiones no autorizadas, la verificación de contadores y la recuperación controlada de conectividad.
+La implementación original se encuentra integrada en main mediante el PR #163, con GitHub Actions satisfactorio. La emisión efectiva de registros de bloqueo del kernel permanece sin acreditar.
+El cumplimiento integral de la rúbrica permanece pendiente de aplicar y verificar la política de exposición mínima de servicios en la infraestructura definitiva.
+El Issue #160 podrá cerrarse dentro de su alcance experimental y documental, conservando los pendientes técnicos en el seguimiento de integración definitiva de infraestructura y Seguridad.
 
-La validación experimental local de SEG-11 se considera completada.
-
-El cumplimiento integral permanece pendiente de verificar la exposición mínima de los servicios en la infraestructura definitiva.
-
-La emisión de registros de bloqueo y la revisión independiente también permanecen pendientes.
-
-El Issue #160 deberá mantenerse abierto mientras no se acrediten los criterios restantes.
+- **Estado experimental:** Completado.
+- **Estado de la rúbrica SEG-11:** Corregir.
 
 ### Trazabilidad
-
-**Rúbrica:** SEG-11.
-
-**Issue:** #160.
-
-**Rama:** `feature/seg11-firewall`.
+- **Rúbrica:** SEG-11.
+- **Issue:** #160.
+- **Decisión técnica:** DEC-048.
+- **Rama:** `feature/seg11-firewall`.
 
 **Antecedentes:**
-
 - SEG-08 — Issue #20, DEC-040.
 - SEG-09 — Issue #24, DEC-043.
 - SEG-10 — Issue #33, DEC-046.
 - SEG-26 — Issue #139, DEC-038.
 - SEG-30 — Issue #55, DEC-039.
 
-**Documento técnico:** `docs/seguridad/seg11_firewall.md`.
+**Archivos y referencias:**
+- **Documento técnico:** `docs/seguridad/seg11_firewall.md`.
+- **Configuración reproducible:** `docs/seguridad/configuraciones/seg11/seg11_firewall.nft`.
+- **Evidencias:** `docs/seguridad/evidencias/issue_160/`.
+- **Cantidad de evidencias:** 85 imágenes PNG.
+- **Referencias de evidencias verificadas:** 85/85.
+- **Bitácora IA:** `docs/bitacora_ia.md`.
+- **Registro de decisiones:** `docs/registro_decisiones.md`.
 
-**Configuración reproducible:** `docs/seguridad/configuraciones/seg11/seg11_firewall.nft`.
+**Implementación original:**
+- **Commit de implementación y documentación:** `4217d59`.
+- **Commit de trazabilidad:** `f47a859`.
+- **Commit de sincronización con main:** `b5f4a88`.
+- **Commit de vinculación del PR:** `592694c1e740f603b84218fd4e5081df0421ba5b`.
+- **Pull Request:** [#163](https://github.com/equipo-09-integrador-uaa-2026/proyecto-integrador-cafeterias-uaa-7c/pull/163).
+- **GitHub Actions:** [Python CI #402 — Success](https://github.com/equipo-09-integrador-uaa-2026/proyecto-integrador-cafeterias-uaa-7c/actions/runs/47028697219).
+- **ID de ejecución:** `47028697219`.
+- **Merge commit:** `e6c67a5b423029178b91323e72e33c69b4a3f5ce`.
+- **Integración en main:** Completada el 02/12/2026.
 
-**Evidencias:** `docs/seguridad/evidencias/issue_160/`.
+### Actualización de integración y cierre experimental — 03/12/2026
+Se realizó una revisión complementaria de la implementación experimental de SEG-11 para consolidar los resultados, la documentación y su trazabilidad. Se verificaron la configuración nftables incorporada en main, los resultados experimentales documentados, los contadores de filtrado, la correspondencia de las referencias de evidencias y la integración del PR #163.
 
-**Cantidad de evidencias:** 85 imágenes PNG.
+| Elemento | Resultado |
+|---|---|
+| Issue | #160 |
+| Decisión técnica | DEC-048 |
+| Etapas experimentales | 8/8 |
+| Solicitudes HTTP de línea base | 4/4 |
+| Solicitudes HTTP autorizadas con firewall | 9/9 |
+| Conexiones TCP no autorizadas bloqueadas | 3/3 |
+| Solicitudes ICMP bloqueadas | 3/3 |
+| Paquetes aceptados por conexiones establecidas y relacionadas | 47 |
+| Bytes aceptados por conexiones establecidas y relacionadas | 3164 |
+| Paquetes correspondientes a conexiones nuevas autorizadas | 9 |
+| Bytes correspondientes a conexiones nuevas autorizadas | 540 |
+| Paquetes descartados | 12 |
+| Bytes descartados | 792 |
+| Integridad de contenido autorizado | Coincidente |
+| Integridad de paquetes instalados | 3/3 |
+| Integridad de configuración reproducible | Coincidente |
+| Recuperación HTTP | 4/4 |
+| Recuperación ICMP | 3/3 |
+| Namespaces eliminados | 3/3 |
+| Contenedores Docker conservados | 16 |
+| Redes Docker conservadas | 8 |
+| Volúmenes Docker conservados | 40 |
+| Reglas Windows identificadas | 796 |
+| Configuraciones nftables | 1 |
+| Evidencias originales recibidas | 96 |
+| Evidencias seleccionadas | 85 |
+| Referencias de evidencias coincidentes | 85/85 |
+| Emisión de registros de bloqueo | No acreditada |
+| Pull Request de implementación | #163 |
+| Merge commit | `e6c67a5b423029178b91323e72e33c69b4a3f5ce` |
+| GitHub Actions | Python CI #402 — Success |
+| Integración en main | Completada |
 
-**Bitácora IA:** `docs/bitacora_ia.md`.
+#### Regularización de la referencia de decisión técnica
+Durante la revisión documental se identificó que algunos documentos originales de SEG-11 referenciaban DEC-047 como identificador de la decisión técnica de firewall. Sin embargo, en el registro consolidado de decisiones:
+- DEC-047 corresponde a criptografía aplicada a reportes de auditoría y gestión de secretos.
+- DEC-048 corresponde a firewall restrictivo mediante nftables en espacios de nombres de red aislados.
 
+Se regulariza la referencia de SEG-11 utilizando DEC-048 en el documento técnico y la bitácora IA. La descripción del Issue #160 deberá actualizarse con la misma referencia durante su cierre documental.
 
-**Commit de implementación y documentación:** `4217d59`.
+Esta corrección es exclusivamente documental y no modifica los resultados originales, las configuraciones experimentales ni las evidencias.
 
-**Commit de trazabilidad:** `f47a859`.
+#### Verificación de integración
+Se confirmó que el PR #163 incorporó 89 archivos:
+- 85 evidencias PNG.
+- Una configuración nftables reproducible.
+- Un documento técnico.
+- El registro de decisiones.
+- La bitácora IA.
 
-**Commit de sincronización con main:** `b5f4a88`.
+Se verificó la correspondencia de las 85 referencias de evidencias registradas en el documento técnico con los archivos incorporados mediante el PR #163. No se identificaron referencias faltantes ni archivos PNG adicionales respecto al inventario documental.
 
-**Pull Request:** [#163](https://github.com/equipo-09-integrador-uaa-2026/proyecto-integrador-cafeterias-uaa-7c/pull/163).
+También se confirmó que la configuración nftables se encuentra disponible en main. El identificador Git del contenido publicado corresponde a:
+`09fe6a7f01b8aa0c01eb3b31dc5b4ca659a9cef5`
 
-**GitHub Actions:** pendiente de verificación.
+La ejecución de GitHub Actions correspondiente al commit de vinculación del PR obtuvo resultado Success.
 
-**Integración en main:** pendiente.
+[Consultar GitHub Actions — Python CI #402](https://github.com/equipo-09-integrador-uaa-2026/proyecto-integrador-cafeterias-uaa-7c/actions/runs/47028697219).
+
+El resultado satisfactorio del CI acredita las comprobaciones automatizadas del repositorio, pero no sustituye las pruebas manuales realizadas dentro del laboratorio experimental. Durante esta revisión documental no se repitieron las pruebas experimentales ni se modificaron las reglas originales, los servicios del proyecto o las evidencias.
+
+### Conclusión
+La decisión de implementar nftables mediante espacios de nombres de red aislados permitió verificar experimentalmente una política de firewall basada en denegación predeterminada de entrada y reenvío, manteniendo disponibles las comunicaciones autorizadas.
+
+Las ocho etapas experimentales se completaron satisfactoriamente y permitieron comprobar nueve solicitudes HTTP autorizadas, tres conexiones TCP no autorizadas bloqueadas, tres solicitudes ICMP descartadas y la recuperación posterior de las comunicaciones. Los contadores acreditaron el descarte de doce paquetes y 792 bytes.
+
+Se comprobó la integridad del contenido sintético recibido, de los paquetes utilizados durante la instalación y de la configuración reproducible incorporada al repositorio. La infraestructura original evaluada permaneció disponible durante el procedimiento experimental.
+
+La implementación quedó respaldada mediante una configuración nftables reproducible, 85 evidencias PNG, documentación técnica, registro de decisiones y bitácora IA. La integración original se completó mediante el PR #163, con Python CI #402 satisfactorio. La referencia técnica correcta corresponde a DEC-048.
+
+La emisión efectiva de registros de bloqueo del kernel permanece sin acreditar y deberá comprobarse durante la integración definitiva, en coordinación con SEG-18.
+
+La política experimental constituye una base técnica para configurar controles de exposición mínima en Cafeterías UAA, pero deberá adaptarse a las necesidades reales de API, SSH, PostgreSQL, MongoDB y comunicaciones entre nodos, en coordinación con SEG-12 y SEG-13.
+
+Los pendientes técnicos se conservarán en el seguimiento de integración definitiva de infraestructura y Seguridad.
+
+- **Estado experimental:** Completado.
+- **Integración de la implementación en main:** Completada.
+- **Integración definitiva:** Pendiente.
+- **Estado de la rúbrica SEG-11:** Corregir.
+
+El cierre experimental no acredita un despliegue definitivo.
 
 ## DEC-049 — Traducción de direcciones mediante nftables y justificación de NAT según topología
 
