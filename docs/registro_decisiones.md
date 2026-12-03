@@ -6464,3 +6464,305 @@ El Issue #24 deberá permanecer abierto mientras no se acrediten los criterios p
 - **Consecuencias positivas:** Reproducibilidad del backend, separación de las configuraciones por servicio, preservación de la base existente, privilegios acotados y almacenamiento persistente de imágenes.
 - **Limitaciones y riesgos residuales:** El despliegue es local, HTTP limitado a loopback, no prueba TLS ni la arquitectura de nodos distribuidos; `GET /health` es estático. PostgreSQL informó `listen_addresses='*'` y requiere revisión de exposición, firewall y `pg_hba.conf` para escenarios externos. El volumen no equivale a un respaldo; las imágenes históricas requieren migración manual. Las variables de entorno son visibles para administradores de Docker. Las comprobaciones de MongoDB y CI deben registrarse después de ejecutarse.
 - **Trazabilidad:** `backend/Dockerfile`, `backend/.dockerignore`, `backend/compose.yaml`, `backend/.env.example`, `docs/python/docker_fastapi.md`, evidencias del Issue #156, bitácora IA y PR por registrar.
+
+## DEC-045 — Túnel SSH con restricciones de reenvío y validación de integridad
+
+- **Fecha:** 2026-12-02.
+- **Responsable de la implementación original:** Valeria Bernal Salcedo.
+- **Responsable de la validación complementaria:** Vanessa Carolina Torres Rojas (@carii-tr).
+- **Estado:** Propuesta técnica validada experimentalmente en laboratorio local, pendiente de aprobación del equipo y aplicación entre nodos reales.
+- **Materia:** Seguridad en Sistemas de Cómputo I.
+- **Rúbrica:** SEG-10.
+- **Antecedente:** SEG-09.
+
+### Contexto
+
+La infraestructura del proyecto Cafeterías UAA contempla comunicaciones entre servicios y nodos que deberán protegerse mediante mecanismos de cifrado, autenticación y control de acceso.
+
+La implementación original de SEG-10 demostró el funcionamiento de un túnel SSH mediante reenvío local de puertos entre Windows y Ubuntu WSL2.
+
+Durante SEG-09 se estableció una instancia independiente de OpenSSH con autenticación obligatoria mediante llaves Ed25519, validación de identidad del servidor y restricciones de acceso administrativo.
+
+La configuración conservada permitía reenvío TCP sin restricciones específicas de destino.
+
+Se requiere comprobar la reproducibilidad del túnel, fortalecer sus controles de autorización y verificar que la información transmitida conserva su integridad.
+
+### Alternativas consideradas
+
+1. **Mantener el reenvío TCP amplio de SEG-09:** facilita la comunicación con diferentes servicios, pero permite solicitar destinos innecesarios para la demostración.
+
+2. **Implementar directamente una VPN entre redes:** permitiría proteger comunicaciones de múltiples servicios, pero requiere identificar y acordar los nodos, interfaces, subredes y reglas de acceso definitivas.
+
+3. **Reutilizar la instancia independiente de SSH y restringir el reenvío a un destino autorizado:** permite comprobar el transporte cifrado y los controles de autorización sin modificar la infraestructura existente.
+
+### Decisión tomada
+
+Reutilizar la instancia independiente de OpenSSH implementada durante SEG-09 para realizar una validación complementaria de SEG-10.
+
+Se establece un túnel SSH autenticado mediante Ed25519 entre Windows y Ubuntu WSL2.
+
+El túnel utiliza:
+
+- Servidor SSH en 127.0.0.1:2222.
+- Puerto local reenviado 127.0.0.1:18766.
+- Servicio HTTP ficticio en 127.0.0.1:18765.
+- Validación estricta de identidad del servidor.
+- Autenticación obligatoria mediante llave pública.
+- Información completamente sintética.
+- Identificación del proceso propietario del puerto reenviado.
+- Verificación SHA-256 del contenido recibido.
+
+Se restringe la configuración del servidor SSH mediante las siguientes directivas:
+
+| Directiva | Configuración anterior | Configuración final |
+|---|---|---|
+| AllowTcpForwarding | yes | local |
+| PermitOpen | any | 127.0.0.1:18765 |
+| PermitListen | any | none |
+| GatewayPorts | no | no |
+| PasswordAuthentication | no | no |
+| AuthenticationMethods | publickey | publickey |
+
+Se permite exclusivamente el reenvío TCP local hacia el destino requerido por el laboratorio.
+
+La política restringe los mecanismos de reenvío de OpenSSH, pero no constituye un aislamiento completo de las operaciones que puede realizar una cuenta con acceso a terminal.
+
+### Arquitectura experimental
+
+Windows → Puerto local 18766 → Cliente OpenSSH → Transporte SSH cifrado → OpenSSH independiente en Ubuntu WSL2 → Servicio HTTP ficticio 18765.
+
+El transporte SSH protege la comunicación entre el cliente y el servidor SSH.
+
+El servicio HTTP no utiliza TLS directamente.
+
+El laboratorio utiliza Windows y Ubuntu WSL2 dentro de una misma computadora y no equivale a una VPN de red completa.
+
+### Justificación con datos del sistema
+
+| Indicador | Resultado observado |
+|---|---|
+| Distribución Linux | Ubuntu 24.04.2 LTS |
+| Entorno | WSL2 |
+| Cliente OpenSSH | 9.5p2 |
+| Servidor OpenSSH | 9.6p1 |
+| Python | 3.12.3 |
+| curl | 8.5.0 |
+| Autenticación | Ed25519 |
+| Identidad del servidor | Verificada |
+| Protocolo | SSH 2.0 |
+| Intercambio de llaves | curve25519-sha256 |
+| Cifrado negociado | chacha20-poly1305@openssh.com |
+| Puerto SSH independiente | 2222 |
+| Destino autorizado | 127.0.0.1:18765 |
+| Puerto local del túnel | 18766 |
+| Proceso propietario del túnel | ssh.exe |
+| PID del cliente durante la prueba | 96220 |
+| Etapas experimentales satisfactorias | 8/8 |
+| Solicitudes HTTP consecutivas | 5/5 |
+| Código HTTP observado | 200 |
+| Tamaño del archivo original | 113 bytes |
+| Tamaño del archivo recibido | 113 bytes |
+| Integridad SHA-256 | Coincidente |
+| Pruebas negativas satisfactorias | 2/2 |
+| Reenvío hacia destino no autorizado | Rechazado |
+| Reenvío remoto | Rechazado |
+| Túnel autorizado después de las pruebas negativas | Operativo |
+| Recargas de configuración | 1 |
+| Sintaxis de configuración | Código 0 |
+| Cierre controlado | Satisfactorio |
+| Evidencias complementarias recibidas | 45 |
+| Evidencias complementarias seleccionadas | 35 |
+| Evidencias originales conservadas | 5/5 |
+| Total de evidencias | 40 |
+| Archivos de código fuente modificados | 0 |
+
+La negociación criptográfica se identificó mediante los registros de diagnóstico del cliente OpenSSH.
+
+No se realizó una captura independiente de paquetes.
+
+### Verificación de integridad
+
+Se utilizó un archivo de información sintética de 113 bytes.
+
+El contenido se recuperó desde Windows mediante el puerto local reenviado y se almacenó temporalmente fuera del repositorio.
+
+Se comparó el hash SHA-256 del archivo original en Ubuntu con el del archivo recibido en Windows.
+
+Ambos coincidieron con el siguiente valor:
+
+`d464a9bf33abdff0494d44873a6f3cec58711d61f1edc2c1fec82ae3e4ae8242`
+
+El resultado confirma que los bytes recibidos coincidieron con el archivo original durante la prueba.
+
+La comparación no constituye por sí sola una demostración independiente del cifrado del transporte.
+
+### Validación de restricciones
+
+| Operación | Resultado |
+|---|---|
+| Reenvío local hacia el servicio HTTP autorizado | Permitido |
+| Reenvío local hacia el puerto 80 | Rechazado administrativamente |
+| Reenvío remoto | Rechazado con código 255 |
+| Consulta mediante el túnel autorizado después de las pruebas negativas | HTTP 200 |
+
+Las pruebas negativas se realizaron mediante una identidad SSH autorizada.
+
+El rechazo correspondió a las operaciones de reenvío solicitadas, no a un fallo de autenticación.
+
+Esto permitió comprobar la diferencia entre autenticación y autorización.
+
+### Diferenciación del reenvío automático de WSL2
+
+Durante el diagnóstico se observó que Windows podía acceder al puerto 18765 antes de establecer el túnel SSH.
+
+Esta condición es compatible con los mecanismos de comunicación localhost proporcionados por WSL2.
+
+Para distinguir ambos mecanismos se comprobó:
+
+- Puerto 18766 inaccesible antes de establecer el túnel.
+- Puerto 18766 perteneciente al proceso ssh.exe durante la prueba.
+- Puerto 18766 accesible con el túnel activo.
+- Puerto 18766 inaccesible después de finalizar el túnel.
+- Puerto 18765 todavía disponible después de cerrar el túnel y antes de detener el servicio HTTP.
+
+Estos resultados respaldan la identificación del reenvío proporcionado por OpenSSH.
+
+### Incidencias y correcciones
+
+**INC-SEG10-01 — Bloqueo de terminal Ubuntu.**
+
+Una terminal Ubuntu dejó de responder durante la preparación del laboratorio.
+
+Se abrió una nueva terminal directa mediante WSL2 y se comprobó que la instancia independiente continuaba operativa.
+
+No fue necesario reiniciar WSL2 ni Docker Desktop.
+
+No se determinó la causa raíz del bloqueo.
+
+**INC-SEG10-02 — Error de transcripción de SHA-256.**
+
+ChatGPT proporcionó inicialmente un hash esperado con 63 caracteres hexadecimales, omitiendo una letra f.
+
+La primera comparación devolvió False.
+
+La participante identificó la discrepancia y se corrigió el procedimiento obteniendo directamente el hash original desde Ubuntu mediante sha256sum.
+
+La comparación posterior devolvió True.
+
+No fue necesario reiniciar el túnel ni descargar nuevamente el contenido.
+
+El resultado inicial no acreditaba una alteración del archivo.
+
+**INC-SEG10-03 — Error en argumento de ps.**
+
+Durante la identificación final del proceso SSH se introdujo un argumento incompleto.
+
+Se corrigió la opción args y se verificó la identidad del proceso antes de detenerlo.
+
+La incidencia no afectó los resultados experimentales.
+
+### Conservación y recuperación
+
+Antes de modificar la configuración se creó el respaldo:
+
+`/etc/ssh/sshd_config_seg09.pre_seg10.bak`
+
+Se comprobó su integridad mediante SHA-256 y se validó su sintaxis.
+
+Se conservó la configuración restrictiva al finalizar el laboratorio.
+
+No se realizó una restauración experimental completa del respaldo.
+
+La restauración de dicho archivo implicaría recuperar una política de reenvío más amplia y deberá evaluarse antes de aplicarla.
+
+Se conservaron:
+
+- Llaves Ed25519 de SEG-09.
+- Archivo de identidad conocida del servidor.
+- Autorizaciones del laboratorio.
+- Configuración SSH endurecida.
+- Respaldos.
+- Registros de autenticación y reenvío.
+
+Al finalizar se cerraron los túneles, el servidor HTTP ficticio y exclusivamente la instancia independiente de OpenSSH.
+
+Los servicios originales SSH, ssh.socket y Apache permanecieron activos.
+
+Docker Desktop continuó en ejecución y se observó un contenedor saludable.
+
+No se acredita una conciliación exhaustiva de todos los contenedores, redes y volúmenes.
+
+### Consecuencias positivas
+
+- Se conserva y amplía el trabajo original de SEG-10.
+- Se reutilizan los controles de autenticación de SEG-09.
+- Se restringen los destinos permitidos para el reenvío TCP.
+- Se comprueba el rechazo de operaciones no autorizadas.
+- Se identifica el transporte criptográfico negociado.
+- Se verifica la integridad del contenido transmitido.
+- Se distingue el túnel SSH del reenvío automático de WSL2.
+- Se conservan los servicios originales.
+- Se obtiene un procedimiento reproducible para la futura integración entre nodos.
+- Se conservan íntegramente las evidencias originales.
+
+### Limitaciones y riesgos residuales
+
+- Windows y Ubuntu WSL2 pertenecen a una misma computadora.
+- No se acredita comunicación cifrada entre nodos independientes.
+- No se implementó una VPN de red completa.
+- El servicio HTTP ficticio no utiliza TLS directamente.
+- No se realizó una captura independiente de paquetes.
+- La verificación SHA-256 se limita al archivo sintético utilizado.
+- Las cinco solicitudes consecutivas no constituyen una prueba de carga.
+- No se evaluó rendimiento, latencia ni capacidad máxima del túnel.
+- Las restricciones de reenvío no sustituyen reglas generales de firewall.
+- No se realizaron modificaciones de NAT, ACL o firewall.
+- No se realizó una restauración experimental completa.
+- No se verificó accesibilidad desde la LAN o Internet.
+- No se acredita seguridad de producción.
+- Permanece pendiente la revisión independiente.
+- Permanece pendiente verificar GitHub Actions sobre el nuevo PR.
+
+### Integración futura
+
+El equipo deberá identificar los nodos, servicios, puertos y subredes de la infraestructura definitiva.
+
+Se deberá evaluar el uso de túneles SSH para servicios puntuales o una VPN para comunicaciones permanentes entre redes.
+
+La selección definitiva dependerá de las necesidades de Ingeniería de Datos, FastAPI, Flutter y Seguridad.
+
+Las direcciones y puertos utilizados durante el laboratorio no deberán trasladarse automáticamente al entorno definitivo.
+
+### Criterio de cumplimiento
+
+La validación complementaria local de SEG-10 se considera satisfactoria.
+
+El cumplimiento integral permanece pendiente hasta implementar y verificar comunicaciones protegidas entre nodos reales.
+
+El Issue #33 permanecerá abierto mientras no se acrediten los criterios pendientes de integración y revisión independiente.
+
+### Trazabilidad
+
+**Issue:** #33 — SEG-10.
+
+**Rama:** `feature/seg10-tunel-ssh`.
+
+**Antecedente:** Issue #24 — SEG-09.
+
+**PR antecedente:** #154.
+
+**Decisión antecedente:** DEC-043.
+
+**Documento técnico:** `docs/seguridad/seg10_tunel_ssh.md`.
+
+**Evidencias:** `docs/seguridad/evidencias/issue_33/`.
+
+**Cantidad de evidencias:** 40 imágenes PNG, correspondientes a cinco originales y 35 complementarias.
+
+**Bitácora IA:** `docs/bitacora_ia.md`.
+
+**Commit de documentación y evidencias:** `9d1e9cb`.
+
+**Pull Request:** #159.
+
+**GitHub Actions:** pendiente de verificación.
