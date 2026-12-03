@@ -24,6 +24,8 @@ class Sesion extends ChangeNotifier {
 
   bool get puedeAdministrar => perfil?.puedeAdministrar ?? false;
 
+  bool get esAdminGeneral => perfil?.roles.contains('ADMIN_GENERAL') ?? false;
+
   Future<void> iniciar(String correo, String contrasena) async {
     final token = await _repositorio.iniciarSesion(correo, contrasena);
     final perfil = await _repositorio.obtenerPerfil(token);

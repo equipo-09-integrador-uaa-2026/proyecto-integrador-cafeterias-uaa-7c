@@ -23,6 +23,9 @@ import 'repositorios/foros_repositorio_prueba.dart';
 import 'repositorios/pedidos_repositorio.dart';
 import 'repositorios/pedidos_repositorio_api.dart';
 import 'repositorios/pedidos_repositorio_prueba.dart';
+import 'repositorios/responsables_repositorio.dart';
+import 'repositorios/responsables_repositorio_api.dart';
+import 'repositorios/responsables_repositorio_prueba.dart';
 import 'tema/tema_app.dart';
 
 // Dirección de la API. Se indica al ejecutar con:
@@ -65,6 +68,13 @@ ForosRepositorio crearRepositorioForos() {
   return ForosRepositorioApi(urlBase: urlApi);
 }
 
+ResponsablesRepositorio crearRepositorioResponsables() {
+  if (urlApi.isEmpty) {
+    return const ResponsablesRepositorioPrueba();
+  }
+  return ResponsablesRepositorioApi(urlBase: urlApi);
+}
+
 void main() {
   runApp(const CafeteriasApp());
 }
@@ -84,6 +94,7 @@ class _CafeteriasAppState extends State<CafeteriasApp> {
       crearRepositorioAdministracion();
   final PedidosRepositorio _pedidos = crearRepositorioPedidos();
   final ForosRepositorio _foros = crearRepositorioForos();
+  final ResponsablesRepositorio _responsables = crearRepositorioResponsables();
 
   @override
   void dispose() {
@@ -115,6 +126,7 @@ class _CafeteriasAppState extends State<CafeteriasApp> {
               home: PantallaInicio(
                 repositorio: _repositorio,
                 administracion: _administracion,
+                responsables: _responsables,
               ),
             ),
           ),
