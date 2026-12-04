@@ -5,13 +5,17 @@ import '../repositorios/catalogo_repositorio.dart';
 import '../widgets/tarjeta_opcion.dart';
 import '../widgets/contenido_centrado.dart';
 import 'pantalla_foro.dart';
+import 'pantalla_indicadores.dart';
 import 'pantalla_productos_responsable.dart';
 import '../repositorios/administracion_repositorio.dart';
 import '../repositorios/administracion_repositorio_prueba.dart';
+import '../repositorios/indicadores_repositorio.dart';
+import '../repositorios/indicadores_repositorio_prueba.dart';
 
 class PantallaPanelResponsable extends StatelessWidget {
   final CatalogoRepositorio repositorio;
   final AdministracionRepositorio administracion;
+  final IndicadoresRepositorio indicadores;
   final Establecimiento establecimiento;
 
   const PantallaPanelResponsable({
@@ -19,6 +23,7 @@ class PantallaPanelResponsable extends StatelessWidget {
     required this.repositorio,
     required this.establecimiento,
     this.administracion = const AdministracionRepositorioPrueba(),
+    this.indicadores = const IndicadoresRepositorioPrueba(),
   });
 
   @override
@@ -81,10 +86,18 @@ class PantallaPanelResponsable extends StatelessWidget {
                 ),
               ),
             ),
-            const TarjetaOpcion(
+            TarjetaOpcion(
               icono: Icons.bar_chart,
               titulo: 'Indicadores',
-              subtitulo: 'Gráficas de demanda en la 3ª entrega',
+              subtitulo: 'Pedidos por día y productos más vendidos',
+              alTocar: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => PantallaIndicadores(
+                    indicadores: indicadores,
+                    establecimiento: establecimiento,
+                  ),
+                ),
+              ),
             ),
           ],
         ),

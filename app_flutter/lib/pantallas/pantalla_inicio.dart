@@ -17,17 +17,21 @@ import 'pantalla_mis_pedidos.dart';
 import '../repositorios/responsables_repositorio.dart';
 import '../repositorios/responsables_repositorio_prueba.dart';
 import 'pantalla_administracion_general.dart';
+import '../repositorios/indicadores_repositorio.dart';
+import '../repositorios/indicadores_repositorio_prueba.dart';
 
 class PantallaInicio extends StatelessWidget {
   final CatalogoRepositorio repositorio;
   final AdministracionRepositorio administracion;
   final ResponsablesRepositorio responsables;
+  final IndicadoresRepositorio indicadores;
 
   const PantallaInicio({
     super.key,
     required this.repositorio,
     this.administracion = const AdministracionRepositorioPrueba(),
     this.responsables = const ResponsablesRepositorioPrueba(),
+    this.indicadores = const IndicadoresRepositorioPrueba(),
   });
 
   Future<void> _abrirPanel(BuildContext context, Sesion sesion) async {
@@ -45,6 +49,7 @@ class PantallaInicio extends StatelessWidget {
           builder: (_) => PantallaPanelResponsable(
             repositorio: repositorio,
             administracion: administracion,
+            indicadores: indicadores,
             establecimiento: establecimiento,
           ),
         ),
