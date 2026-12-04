@@ -2,7 +2,7 @@
 
 **Proyecto:** Cafeterías UAA · Programación Python / Seguridad  
 **Issue:** #210 · **Rama:** `feature/python-hardening-compose-final`  
-**Estado:** Implementado en rama; pendiente verificación real y CI.
+**Estado:** Verificación local y CI satisfactorios en los controles indicados; persisten comprobaciones de escritura, volumen y Swagger.
 
 ## Alcance
 
@@ -67,6 +67,29 @@ try { (Invoke-WebRequest http://127.0.0.1:8001/redoc -UseBasicParsing).StatusCod
 ```
 
 Esperado: 200 y 404 respectivamente. Finalmente revisar GitHub Actions del PR; compartir únicamente resultados resumidos y advertencias, sin contraseñas, JWT ni `.env`.
+
+## Resultados observados el 04/12/2026
+
+Fuente: salida de PowerShell y Docker compartida por la responsable; CI del PR #213 consultado en GitHub Actions.
+
+| Comprobación | Resultado confirmado |
+|---|---|
+| Ruff | `All checks passed!` |
+| Pytest completo | **683 pruebas aprobadas**, 1 advertencia conocida de deprecación |
+| Cobertura | **94.23 %**, mínimo exigido 60 % |
+| Configuración y construcción Compose | `docker compose config --quiet`, `build api` y recreación exitosos |
+| Estado Docker después del arranque | `Up (healthy)`, publicación `127.0.0.1:8001->8000/tcp` |
+| `GET /health` | `ok / postgresql / configurada` |
+| `GET /ready` | `listo / postgresql / disponible` |
+| Usuario | `10001:10001` |
+| Raíz de solo lectura | `ReadOnly=true` |
+| Memoria máxima | `1073741824` bytes (1 GiB) |
+| Procesos máximos | `Pids=128` |
+| Capacidades | `CapDrop=["ALL"]` |
+| Nuevos privilegios | `SecurityOpt=["no-new-privileges:true"]` |
+| GitHub Actions (commit inicial del PR #213) | Workflow `47404105617` completado con éxito: Ruff, pytest, cobertura, Bandit y pip-audit aprobados |
+
+**Aún por validar:** escritura en `/tmp`, rechazo de escritura en `/app`, persistencia del volumen tras recreación, Swagger 200 / ReDoc 404 en Docker, y acceso HTTP 200 a una imagen real existente. Estas pruebas no aparecen en la salida compartida y no deben marcarse como realizadas. Si se añaden commits después de la ejecución de CI citada, comprobar el estado de GitHub Actions para la nueva revisión antes de fusionar.
 
 ## Limitaciones y decisiones
 
