@@ -1,0 +1,2 @@
+nodo,documentos_finales,datos_logicos_bytes,almacenamiento_inicial_bytes,almacenamiento_final_bytes,crecimiento_bytes,crecimiento_mib,crecimiento_porcentaje,documentos_almacenamiento_bytes,indices_bytes
+MONGODB-STANDALONE,100000,18796666,16384,8577024,8560640,8.1641,52250.0,5509120,3067904
