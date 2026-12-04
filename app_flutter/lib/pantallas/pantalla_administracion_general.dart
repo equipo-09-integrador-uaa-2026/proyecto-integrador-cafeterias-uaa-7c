@@ -4,6 +4,7 @@ import '../modelos/establecimiento.dart';
 import '../repositorios/catalogo_repositorio.dart';
 import '../repositorios/responsables_repositorio.dart';
 import '../repositorios/responsables_repositorio_prueba.dart';
+import '../widgets/boton_cuenta.dart';
 import '../widgets/carga_asincrona.dart';
 import '../widgets/contenido_centrado.dart';
 import '../widgets/tarjeta_opcion.dart';
@@ -22,7 +23,10 @@ class PantallaAdministracionGeneral extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Administración general')),
+      appBar: AppBar(
+        title: const Text('Administración general'),
+        actions: const [BotonCuenta()],
+      ),
       body: ContenidoCentrado(
         child: CargaAsincrona<List<Establecimiento>>(
           cargar: repositorio.obtenerTodosLosEstablecimientos,

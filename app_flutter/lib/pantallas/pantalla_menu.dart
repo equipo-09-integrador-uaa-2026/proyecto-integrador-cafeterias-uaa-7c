@@ -6,6 +6,7 @@ import '../modelos/establecimiento.dart';
 import '../modelos/producto.dart';
 import '../repositorios/catalogo_repositorio.dart';
 import '../widgets/boton_carrito.dart';
+import '../widgets/boton_cuenta.dart';
 import '../widgets/carga_asincrona.dart';
 import '../widgets/contenido_centrado.dart';
 import '../widgets/tarjeta_producto.dart';
@@ -48,6 +49,7 @@ class PantallaMenu extends StatelessWidget {
             ),
           ),
           const BotonCarrito(),
+          const BotonCuenta(),
         ],
       ),
       body: ContenidoCentrado(

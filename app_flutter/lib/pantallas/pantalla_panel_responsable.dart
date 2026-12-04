@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../modelos/establecimiento.dart';
 import '../repositorios/catalogo_repositorio.dart';
+import '../widgets/boton_cuenta.dart';
 import '../widgets/tarjeta_opcion.dart';
 import '../widgets/contenido_centrado.dart';
 import 'pantalla_foro.dart';
@@ -32,7 +33,10 @@ class PantallaPanelResponsable extends StatelessWidget {
     final colores = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Panel del responsable')),
+      appBar: AppBar(
+        title: const Text('Panel del responsable'),
+        actions: const [BotonCuenta()],
+      ),
       body: ContenidoCentrado(
         child: ListView(
           padding: const EdgeInsets.all(16),

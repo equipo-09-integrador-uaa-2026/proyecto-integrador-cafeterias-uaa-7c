@@ -4,6 +4,7 @@ import '../modelos/cafeteria.dart';
 import '../modelos/campus.dart';
 import '../modelos/establecimiento.dart';
 import '../repositorios/catalogo_repositorio.dart';
+import '../widgets/boton_cuenta.dart';
 import '../widgets/carga_asincrona.dart';
 import '../widgets/contenido_centrado.dart';
 import '../widgets/tarjeta_opcion.dart';
@@ -24,7 +25,10 @@ class PantallaEstablecimientos extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(cafeteria.nombre)),
+      appBar: AppBar(
+        title: Text(cafeteria.nombre),
+        actions: const [BotonCuenta()],
+      ),
       body: ContenidoCentrado(
         child: CargaAsincrona<List<Establecimiento>>(
           cargar: () =>

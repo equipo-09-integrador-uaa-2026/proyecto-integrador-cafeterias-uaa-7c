@@ -7,6 +7,7 @@ import '../repositorios/administracion_repositorio.dart';
 import '../repositorios/administracion_repositorio_prueba.dart';
 import '../repositorios/catalogo_repositorio.dart';
 import '../repositorios/error_datos.dart';
+import '../widgets/boton_cuenta.dart';
 import '../widgets/carga_asincrona.dart';
 import '../widgets/contenido_centrado.dart';
 import '../widgets/tarjeta_producto.dart';
@@ -101,7 +102,10 @@ class _PantallaProductosResponsableState
     final establecimiento = widget.establecimiento;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Productos')),
+      appBar: AppBar(
+        title: const Text('Productos'),
+        actions: const [BotonCuenta()],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _abrirFormulario,
         icon: const Icon(Icons.add),

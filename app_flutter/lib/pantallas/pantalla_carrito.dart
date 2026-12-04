@@ -5,6 +5,7 @@ import '../estado/proveedor_carrito.dart';
 import '../estado/proveedor_pedidos.dart';
 import '../estado/proveedor_sesion.dart';
 import '../repositorios/error_datos.dart';
+import '../widgets/boton_cuenta.dart';
 import '../widgets/contenido_centrado.dart';
 import '../widgets/selector_cantidad.dart';
 import 'pantalla_inicio_sesion.dart';
@@ -106,7 +107,10 @@ class _PantallaCarritoState extends State<PantallaCarrito> {
     final textos = Theme.of(context).textTheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Carrito')),
+      appBar: AppBar(
+        title: const Text('Carrito'),
+        actions: const [BotonCuenta()],
+      ),
       body: ContenidoCentrado(
         child: carrito.estaVacio
             ? const Center(child: Text('Tu carrito está vacío.'))

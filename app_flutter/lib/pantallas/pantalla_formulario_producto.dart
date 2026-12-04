@@ -8,6 +8,7 @@ import '../repositorios/administracion_repositorio.dart';
 import '../repositorios/administracion_repositorio_prueba.dart';
 import '../repositorios/error_datos.dart';
 import '../validaciones/validaciones_producto.dart';
+import '../widgets/boton_cuenta.dart';
 import '../widgets/contenido_centrado.dart';
 
 class PantallaFormularioProducto extends StatefulWidget {
@@ -357,6 +358,7 @@ class _PantallaFormularioProductoState
     return Scaffold(
       appBar: AppBar(
         title: Text(_editando ? 'Editar producto' : 'Nuevo producto'),
+        actions: const [BotonCuenta()],
       ),
       body: ContenidoCentrado(
         child: Form(

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../estado/proveedor_pedidos.dart';
 import '../estado/proveedor_sesion.dart';
 import '../modelos/pedido.dart';
+import '../widgets/boton_cuenta.dart';
 import '../widgets/carga_asincrona.dart';
 import '../widgets/contenido_centrado.dart';
 
@@ -40,6 +41,7 @@ class _PantallaMisPedidosState extends State<PantallaMisPedidos> {
             icon: const Icon(Icons.refresh),
             onPressed: () => setState(() => _version++),
           ),
+          const BotonCuenta(),
         ],
       ),
       body: ContenidoCentrado(
