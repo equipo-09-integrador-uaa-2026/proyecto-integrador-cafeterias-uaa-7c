@@ -296,3 +296,42 @@ def test_rechazar_comentario_invalido(
 
     assert respuesta.status_code == 422
     repositorio.registrar.assert_not_called()
+
+
+@pytest.mark.parametrize("metodo_pago", ["EFECTIVO", "TARJETA_SIMULADA"])
+def test_metodos_pago_simulados_aceptados(entorno, metodo_pago: str) -> None:
+    """Ambos metodos permitidos llegan al servicio sin cobros reales."""
+    cliente, repositorio = entorno
+    datos = solicitud()
+    datos["metodo_pago"] = metodo_pago
+
+    respuesta = cliente.post(
+        "/api/v1/pedidos",
+        json=datos,
+        headers=cabeceras(),
+    )
+
+    assert respuesta.status_code == 201
+    assert repositorio.registrar.call_args.kwargs["metodo_pago"] == metodo_pago
+
+
+@pytest.mark.parametrize(
+    "metodo_pago",
+    ["TARJETA", "TRANSFERENCIA", "", None, 1],
+)
+def test_metodo_pago_fuera_de_contrato_es_rechazado(
+    entorno, metodo_pago
+) -> None:
+    """La API debe rechazar cualquier metodo ajeno al contrato simulado."""
+    cliente, repositorio = entorno
+    datos = solicitud()
+    datos["metodo_pago"] = metodo_pago
+
+    respuesta = cliente.post(
+        "/api/v1/pedidos",
+        json=datos,
+        headers=cabeceras(),
+    )
+
+    assert respuesta.status_code == 422
+    repositorio.registrar.assert_not_called()
