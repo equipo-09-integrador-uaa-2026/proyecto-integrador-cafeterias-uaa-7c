@@ -40,3 +40,7 @@ Registrar los **resultados reales** de Ruff, pytest, cobertura, `docker compose 
 Después de este primer incremento: hardening de Compose, persistencia de imágenes, TLS de conexiones PostgreSQL, conectividad MongoDB y distribuida; validar de forma coordinada, sin alterar nodos ajenos. La integración y el video de Flutter se cierran por separado.
 
 **IA:** ChatGPT asistió en revisión del repositorio, endpoints, pruebas y guía; la validación real debe ejecutarla la responsable.
+
+## Reproducibilidad de dependencias (04/12/2026)
+
+El CI obtuvo una versión más nueva de FastAPI que introdujo telemetría nativa y provocó fallos en manejo de excepciones por `get_logger()` de OpenTelemetry. Aunque el entorno local respondió correctamente, el CI falló con 21 pruebas. Se limita temporalmente FastAPI a `>=0.115,<0.142`, anterior a la incorporación de telemetría nativa, sin cambiar ni desactivar el módulo de auditoría del proyecto. El rango debe reevaluarse tras verificar compatibilidad de dependencias actualizadas. La corrección requiere ejecutar nuevamente CI, pruebas locales y reconstrucción Docker, sin dar por aprobado ningún resultado no observado.
