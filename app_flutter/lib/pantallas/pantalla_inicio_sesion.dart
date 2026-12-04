@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'pantalla_registro.dart';
 import '../estado/proveedor_sesion.dart';
 import '../repositorios/error_datos.dart';
 import '../widgets/contenido_centrado.dart';
@@ -111,6 +112,17 @@ class _PantallaInicioSesionState extends State<PantallaInicioSesion> {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Text('Iniciar sesión'),
+              ),
+              const SizedBox(height: 8),
+              TextButton(
+                onPressed: _cargando
+                    ? null
+                    : () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const PantallaRegistro(),
+                        ),
+                      ),
+                child: const Text('¿No tienes cuenta? Crear cuenta'),
               ),
             ],
           ),
