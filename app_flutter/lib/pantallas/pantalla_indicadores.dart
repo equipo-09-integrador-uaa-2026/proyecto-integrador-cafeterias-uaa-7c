@@ -6,6 +6,7 @@ import '../modelos/indicadores.dart';
 import '../repositorios/error_datos.dart';
 import '../repositorios/indicadores_repositorio.dart';
 import '../repositorios/indicadores_repositorio_prueba.dart';
+import '../widgets/boton_cuenta.dart';
 import '../widgets/carga_asincrona.dart';
 import '../widgets/contenido_centrado.dart';
 import '../widgets/graficas_indicadores.dart';
@@ -71,6 +72,7 @@ class _PantallaIndicadoresState extends State<PantallaIndicadores> {
             icon: const Icon(Icons.refresh),
             onPressed: () => setState(() => _version++),
           ),
+          const BotonCuenta(),
         ],
       ),
       body: ContenidoCentrado(

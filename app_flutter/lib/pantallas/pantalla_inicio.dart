@@ -1,24 +1,25 @@
 import 'package:flutter/material.dart';
 
 import '../estado/proveedor_sesion.dart';
+import '../estado/rol_sesion.dart';
 import '../estado/sesion.dart';
 import '../modelos/campus.dart';
+import '../repositorios/administracion_repositorio.dart';
+import '../repositorios/administracion_repositorio_prueba.dart';
 import '../repositorios/catalogo_repositorio.dart';
+import '../repositorios/indicadores_repositorio.dart';
+import '../repositorios/indicadores_repositorio_prueba.dart';
+import '../repositorios/responsables_repositorio.dart';
+import '../repositorios/responsables_repositorio_prueba.dart';
+import '../widgets/boton_cuenta.dart';
 import '../widgets/carga_asincrona.dart';
 import '../widgets/contenido_centrado.dart';
 import '../widgets/tarjeta_opcion.dart';
+import 'pantalla_administracion_general.dart';
 import 'pantalla_cafeterias.dart';
 import 'pantalla_foro.dart';
-import 'pantalla_inicio_sesion.dart';
-import 'pantalla_panel_responsable.dart';
-import '../repositorios/administracion_repositorio.dart';
-import '../repositorios/administracion_repositorio_prueba.dart';
 import 'pantalla_mis_pedidos.dart';
-import '../repositorios/responsables_repositorio.dart';
-import '../repositorios/responsables_repositorio_prueba.dart';
-import 'pantalla_administracion_general.dart';
-import '../repositorios/indicadores_repositorio.dart';
-import '../repositorios/indicadores_repositorio_prueba.dart';
+import 'pantalla_panel_responsable.dart';
 
 class PantallaInicio extends StatelessWidget {
   final CatalogoRepositorio repositorio;
@@ -64,10 +65,51 @@ class PantallaInicio extends StatelessWidget {
     }
   }
 
+  // Saludo y accesos según el rol de la sesión.
+  List<Widget> _seccionSesion(BuildContext context, Sesion sesion) {
+    final rol = sesion.rol ?? RolSesion.usuario;
+    final colores = Theme.of(context).colorScheme;
+
+    return [
+      Card(
+        color: colores.secondaryContainer,
+        child: ListTile(
+          leading: Icon(rol.icono, color: colores.onSecondaryContainer),
+          title: Text(
+            'Sesión iniciada como ${sesion.usuario} · ${rol.nombre}',
+            style: TextStyle(color: colores.onSecondaryContainer),
+          ),
+        ),
+      ),
+      const SizedBox(height: 8),
+      if (sesion.esAdminGeneral)
+        TarjetaOpcion(
+          icono: RolSesion.administrador.icono,
+          titulo: 'Administración general',
+          subtitulo: 'Asignar y quitar responsables de establecimientos',
+          alTocar: () => Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (_) => PantallaAdministracionGeneral(
+                repositorio: repositorio,
+                responsables: responsables,
+              ),
+            ),
+          ),
+        ),
+      if (sesion.puedeAdministrar)
+        TarjetaOpcion(
+          icono: RolSesion.responsable.icono,
+          titulo: 'Panel del responsable',
+          subtitulo: 'Productos, preguntas e indicadores de tu establecimiento',
+          alTocar: () => _abrirPanel(context, sesion),
+        ),
+      const SizedBox(height: 16),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final sesion = ProveedorSesion.deOpcional(context);
-    final perfil = sesion?.perfil;
 
     return Scaffold(
       appBar: AppBar(
@@ -85,25 +127,6 @@ class PantallaInicio extends StatelessWidget {
               ),
             ),
           ),
-          if (sesion != null && sesion.esAdminGeneral)
-            IconButton(
-              tooltip: 'Administración general',
-              icon: const Icon(Icons.manage_accounts_outlined),
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => PantallaAdministracionGeneral(
-                    repositorio: repositorio,
-                    responsables: responsables,
-                  ),
-                ),
-              ),
-            ),
-          if (sesion != null && sesion.puedeAdministrar)
-            IconButton(
-              tooltip: 'Panel del responsable',
-              icon: const Icon(Icons.admin_panel_settings_outlined),
-              onPressed: () => _abrirPanel(context, sesion),
-            ),
           if (sesion != null && sesion.iniciada)
             IconButton(
               tooltip: 'Mis pedidos',
@@ -112,22 +135,7 @@ class PantallaInicio extends StatelessWidget {
                 MaterialPageRoute(builder: (_) => const PantallaMisPedidos()),
               ),
             ),
-          if (sesion != null)
-            sesion.iniciada
-                ? IconButton(
-                    tooltip: 'Cerrar sesión',
-                    icon: const Icon(Icons.logout),
-                    onPressed: sesion.cerrar,
-                  )
-                : IconButton(
-                    tooltip: 'Iniciar sesión',
-                    icon: const Icon(Icons.login),
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => const PantallaInicioSesion(),
-                      ),
-                    ),
-                  ),
+          const BotonCuenta(),
         ],
       ),
       body: ContenidoCentrado(
@@ -136,15 +144,8 @@ class PantallaInicio extends StatelessWidget {
           construir: (context, listaCampus) => ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              if (sesion != null && sesion.iniciada) ...[
-                Text(
-                  perfil != null
-                      ? 'Sesión iniciada como ${perfil.nombre}'
-                      : 'Sesión iniciada',
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-                const SizedBox(height: 8),
-              ],
+              if (sesion != null && sesion.iniciada)
+                ..._seccionSesion(context, sesion),
               Text(
                 'Elige un campus',
                 style: Theme.of(context).textTheme.titleLarge,

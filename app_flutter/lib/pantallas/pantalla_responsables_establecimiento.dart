@@ -6,6 +6,7 @@ import '../modelos/usuario_administrable.dart';
 import '../repositorios/error_datos.dart';
 import '../repositorios/responsables_repositorio.dart';
 import '../repositorios/responsables_repositorio_prueba.dart';
+import '../widgets/boton_cuenta.dart';
 import '../widgets/carga_asincrona.dart';
 import '../widgets/contenido_centrado.dart';
 
@@ -140,7 +141,10 @@ class _PantallaResponsablesEstablecimientoState
     final token = ProveedorSesion.deOpcional(context)?.token;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Responsables')),
+      appBar: AppBar(
+        title: const Text('Responsables'),
+        actions: const [BotonCuenta()],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _ocupado ? null : _asignar,
         icon: const Icon(Icons.person_add_alt),

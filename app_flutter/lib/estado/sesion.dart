@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'rol_sesion.dart';
 
 import '../modelos/perfil.dart';
 import '../repositorios/autenticacion_repositorio.dart';
@@ -11,6 +12,7 @@ class Sesion extends ChangeNotifier {
 
   String? _token;
   Perfil? _perfil;
+  String? _correo;
   DateTime? _expira;
 
   Sesion(this._repositorio);
@@ -26,12 +28,27 @@ class Sesion extends ChangeNotifier {
 
   bool get esAdminGeneral => perfil?.roles.contains('ADMIN_GENERAL') ?? false;
 
+  String? get correo => iniciada ? _correo : null;
+
+  // Lo que va antes de la @, para mostrarlo en la barra.
+  String? get usuario => correo?.split('@').first;
+
+  // Si tiene varios roles, se muestra el de más permisos.
+  RolSesion? get rol {
+    final datos = perfil;
+    if (datos == null) return null;
+    if (datos.roles.contains('ADMIN_GENERAL')) return RolSesion.administrador;
+    if (datos.puedeAdministrar) return RolSesion.responsable;
+    return RolSesion.usuario;
+  }
+
   Future<void> iniciar(String correo, String contrasena) async {
     final token = await _repositorio.iniciarSesion(correo, contrasena);
     final perfil = await _repositorio.obtenerPerfil(token);
 
     _token = token;
     _perfil = perfil;
+    _correo = correo.trim().toLowerCase();
     _expira = DateTime.now().add(duracionToken);
     notifyListeners();
   }
@@ -39,6 +56,7 @@ class Sesion extends ChangeNotifier {
   void cerrar() {
     _token = null;
     _perfil = null;
+    _correo = null;
     _expira = null;
     notifyListeners();
   }

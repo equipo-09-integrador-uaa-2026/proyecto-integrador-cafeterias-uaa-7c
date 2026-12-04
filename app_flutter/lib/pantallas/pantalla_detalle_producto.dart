@@ -7,6 +7,7 @@ import '../modelos/campus.dart';
 import '../modelos/establecimiento.dart';
 import '../modelos/producto.dart';
 import '../widgets/boton_carrito.dart';
+import '../widgets/boton_cuenta.dart';
 import '../widgets/contenido_centrado.dart';
 import '../widgets/etiqueta_disponibilidad.dart';
 import '../widgets/selector_cantidad.dart';
@@ -80,7 +81,7 @@ class _PantallaDetalleProductoState extends State<PantallaDetalleProducto> {
     return Scaffold(
       appBar: AppBar(
         title: Text(producto.nombre),
-        actions: const [BotonCarrito()],
+        actions: const [BotonCarrito(), BotonCuenta()],
       ),
       body: ContenidoCentrado(
         child: ListView(

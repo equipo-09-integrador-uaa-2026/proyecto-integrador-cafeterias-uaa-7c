@@ -34,7 +34,7 @@ void main() {
     await tester.pumpWidget(crearApp(sesion));
     await tester.pumpAndSettle();
 
-    await tocar(tester, find.byTooltip('Panel del responsable'));
+    await tocar(tester, find.text('Panel del responsable'));
 
     expect(find.text('Antojitos'), findsOneWidget);
     expect(find.text('Productos'), findsOneWidget);
@@ -50,7 +50,7 @@ void main() {
     await tester.pumpWidget(crearApp(sesion));
     await tester.pumpAndSettle();
 
-    await tocar(tester, find.byTooltip('Panel del responsable'));
+    await tocar(tester, find.text('Panel del responsable'));
     await tocar(tester, find.text('Productos'));
 
     expect(find.text('Molletes'), findsOneWidget);
@@ -66,8 +66,8 @@ void main() {
     await tester.pumpWidget(crearApp(sesion));
     await tester.pumpAndSettle();
 
-    expect(find.byTooltip('Panel del responsable'), findsNothing);
-    expect(find.byTooltip('Cerrar sesión'), findsOneWidget);
+    expect(find.text('Panel del responsable'), findsNothing);
+    expect(find.byTooltip('Cuenta'), findsOneWidget);
   });
 
   testWidgets('Sin sesión no se ve el acceso al panel', (tester) async {
@@ -75,7 +75,7 @@ void main() {
     await tester.pumpWidget(crearApp(sesion));
     await tester.pumpAndSettle();
 
-    expect(find.byTooltip('Panel del responsable'), findsNothing);
+    expect(find.text('Panel del responsable'), findsNothing);
     expect(find.byTooltip('Iniciar sesión'), findsOneWidget);
   });
 }

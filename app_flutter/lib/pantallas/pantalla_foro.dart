@@ -4,6 +4,7 @@ import '../estado/proveedor_foros.dart';
 import '../estado/proveedor_sesion.dart';
 import '../modelos/pregunta.dart';
 import '../repositorios/error_datos.dart';
+import '../widgets/boton_cuenta.dart';
 import '../widgets/carga_asincrona.dart';
 import '../widgets/contenido_centrado.dart';
 import 'pantalla_inicio_sesion.dart';
@@ -149,6 +150,7 @@ class _PantallaForoState extends State<PantallaForo> {
             icon: const Icon(Icons.refresh),
             onPressed: _recargar,
           ),
+          const BotonCuenta(),
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(

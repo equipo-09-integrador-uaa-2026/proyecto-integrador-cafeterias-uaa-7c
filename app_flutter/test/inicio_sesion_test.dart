@@ -74,8 +74,11 @@ void main() {
       AutenticacionRepositorioPrueba.contrasenaPrueba,
     );
 
-    expect(find.text('Sesión iniciada como Gestor de prueba'), findsOneWidget);
-    expect(find.byTooltip('Panel del responsable'), findsOneWidget);
+    expect(
+      find.text('Sesión iniciada como gestor · Responsable'),
+      findsOneWidget,
+    );
+    expect(find.text('Panel del responsable'), findsOneWidget);
   });
 
   test('La API devuelve el token con credenciales correctas', () async {

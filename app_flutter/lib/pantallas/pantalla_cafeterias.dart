@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../modelos/cafeteria.dart';
 import '../modelos/campus.dart';
 import '../repositorios/catalogo_repositorio.dart';
+import '../widgets/boton_cuenta.dart';
 import '../widgets/carga_asincrona.dart';
 import '../widgets/contenido_centrado.dart';
 import '../widgets/tarjeta_opcion.dart';
@@ -21,7 +22,10 @@ class PantallaCafeterias extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(campus.nombre)),
+      appBar: AppBar(
+        title: Text(campus.nombre),
+        actions: const [BotonCuenta()],
+      ),
       body: ContenidoCentrado(
         child: CargaAsincrona<List<Cafeteria>>(
           cargar: () => repositorio.obtenerCafeterias(campus.idCampus),

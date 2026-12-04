@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../modelos/establecimiento.dart';
 import '../repositorios/catalogo_repositorio.dart';
+import '../widgets/boton_cuenta.dart';
 import '../widgets/tarjeta_opcion.dart';
 import '../widgets/contenido_centrado.dart';
 import 'pantalla_foro.dart';
@@ -29,27 +30,17 @@ class PantallaPanelResponsable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textos = Theme.of(context).textTheme;
-    final colores = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Panel del responsable')),
+      appBar: AppBar(
+        title: const Text('Panel del responsable'),
+        actions: const [BotonCuenta()],
+      ),
       body: ContenidoCentrado(
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
             Text(establecimiento.nombre, style: textos.headlineSmall),
-            const SizedBox(height: 8),
-            Card(
-              color: colores.secondaryContainer,
-              child: const Padding(
-                padding: EdgeInsets.all(12),
-                child: Text(
-                  'Prototipo con un establecimiento de demostración. En la 3ª '
-                  'entrega el panel se mostrará según el rol del usuario que '
-                  'inicie sesión.',
-                ),
-              ),
-            ),
             const SizedBox(height: 12),
             TarjetaOpcion(
               icono: Icons.restaurant_menu,
@@ -68,7 +59,7 @@ class PantallaPanelResponsable extends StatelessWidget {
             const TarjetaOpcion(
               icono: Icons.receipt_long,
               titulo: 'Pedidos recibidos',
-              subtitulo: 'Disponible al conectar la API (3ª entrega)',
+              subtitulo: 'Próximamente',
             ),
             TarjetaOpcion(
               icono: Icons.forum_outlined,
