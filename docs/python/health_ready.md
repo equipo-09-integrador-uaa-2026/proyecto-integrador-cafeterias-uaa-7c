@@ -1,0 +1,42 @@
+# Health y readiness del backend — cierre de Python
+
+**Issue:** #210  
+**Alcance:** salud de proceso y disponibilidad de la conexión principal de catálogo PostgreSQL.  
+**Implementación:** `backend/src/cafeterias_api/routers/health.py` y `backend/tests/test_health.py`.
+
+## Contratos HTTP
+
+- `GET /health`: **liveness**, siempre HTTP 200 si FastAPI responde, sin abrir conexiones. Informa el modo real de `CATALOGO_DATA_SOURCE`: `demostracion` (`demo`), `postgresql` (`postgres`) o `configuracion_invalida`. `persistencia` indica si se configuró `DATABASE_URL`, **no** si la base está disponible. `Cache-Control: no-store`.
+- `GET /ready`: **readiness de catálogo**. En modo `demo`, HTTP 200 con `postgresql: no_requerido`. En modo `postgres`, consulta `SELECT 1` mediante `DATABASE_URL` con `connect_timeout=3`. Si responde correctamente, HTTP 200. Sin configuración, con modo inválido o con conexión fallida, HTTP 503. No publica URL, credenciales ni excepciones SQL. `Cache-Control: no-store`.
+
+**Limitación importante:** `/ready` **no** acredita por sí solo las nueve conexiones SQL ni MongoDB ni el entorno distribuido; comprueba exclusivamente la conexión principal de lectura del catálogo a PostgreSQL. `/health` no sustituye `/ready`.
+
+## Comprobación en Windows (PowerShell)
+
+Después de actualizar la rama y desde `backend/`:
+
+```powershell
+python -m ruff check .
+python -m pytest tests/test_health.py -q
+python -m pytest --cov=cafeterias_api --cov-report=term-missing --cov-fail-under=60
+docker compose config --quiet
+docker compose build api
+docker compose up -d --force-recreate api
+docker compose ps
+Invoke-RestMethod http://127.0.0.1:8001/health
+Invoke-WebRequest -Uri http://127.0.0.1:8001/ready -UseBasicParsing | Select-Object StatusCode, Content
+```
+
+Si `/ready` devuelve HTTP 503 en modo PostgreSQL, comprobar configuración/servicio sin compartir el contenido privado de `.env`. No ajustar `CATALOGO_DATA_SOURCE` a `demo` solo para forzar verde: eso ocultaría el problema de integración.
+
+Para comprobar TLS deben realizarse **pruebas independientes** sobre las conexiones y el entorno TLS previsto en `compose.tls.yaml`. Docker usa `/health` para saber si el proceso sigue respondiendo: el arranque de un contenedor no certifica conectividad SQL.
+
+## Evidencia sin capturas
+
+Registrar los **resultados reales** de Ruff, pytest, cobertura, `docker compose ps`, `GET /health` y `GET /ready`; indicar qué conexión y modo se probaron sin publicar secretos. GitHub Actions verifica el código automáticamente, pero no sustituye una prueba con la PostgreSQL local.
+
+## Pendientes del Issue #210
+
+Después de este primer incremento: hardening de Compose, persistencia de imágenes, TLS de conexiones PostgreSQL, conectividad MongoDB y distribuida; validar de forma coordinada, sin alterar nodos ajenos. La integración y el video de Flutter se cierran por separado.
+
+**IA:** ChatGPT asistió en revisión del repositorio, endpoints, pruebas y guía; la validación real debe ejecutarla la responsable.
