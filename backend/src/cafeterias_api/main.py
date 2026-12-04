@@ -11,6 +11,7 @@ from cafeterias_api.routers import (
     indicadores,
     organizacion,
     pedidos,
+    pedidos_gestor,
     productos,
     responsables,
 )
@@ -50,3 +51,4 @@ app.include_router(foros.router)
 app.include_router(responsables.router)
 app.include_router(imagenes.router)
 app.include_router(indicadores.router)
+app.include_router(pedidos_gestor.router)
