@@ -10021,16 +10021,25 @@ No se establece una clasificación CP o AP absoluta para toda la infraestructura
 11. Realizar pruebas completas desde Flutter.
 12. Completar la revisión independiente de la infraestructura.
 
+
 ### Trazabilidad
 
 - **Issue:** #204.
 - **Actividad:** INT-03.
+- **Decisión:** DEC-058.
 - **Rama:** `feature/int03-consolidacion-ingenieria`.
 - **Commit de infraestructura:** `6f4eeb6`.
 - **Commit de seguridad, MongoDB y sincronización:** `6d7bae6`.
 - **Commit de incorporación de main:** `01c9caf`.
-- **Commit documental:** Pendiente.
-- **Pull Request:** Pendiente.
+- **Commit documental:** `607fee3`.
+- **Commit de evidencias y consolidación documental:** `fab682c`.
+- **Pull Request:** [#212](https://github.com/equipo-09-integrador-uaa-2026/proyecto-integrador-cafeterias-uaa-7c/pull/212).
+- **Comprobaciones de GitHub:** 2/2 satisfactorias.
+- **Conflictos con main:** Ninguno.
+- **Integración en main:** Pendiente de merge.
+- **Scripts técnicos:** 23.
+- **Evidencias PNG:** 182.
+- **Identificadores de verificación:** P01–P98.
 - **Documento técnico:** `docs/ingenieria/consolidacion_ingenieria_int03.md`.
 - **Guía técnica:** `database/integracion_int03/README.md`.
 - **Scripts PostgreSQL:** `database/integracion_int03/postgresql/`.
@@ -10039,6 +10048,10 @@ No se establece una clasificación CP o AP absoluta para toda la infraestructura
 - **Evidencias:** `docs/ingenieria/evidencias_ingenieria/issue_204/`.
 - **Bitácora IA:** `docs/bitacora_ia.md`.
 - **Antecedentes:** Actividades DAT desarrolladas durante las entregas anteriores.
+- **Revisión independiente:** Pendiente.
+- **Integración distribuida con FastAPI:** Pendiente de coordinación con la responsable de Python.
+- **Fecha de actualización:** 04/12/2026.
+
 
 
 La ejecución utilizó identificadores de verificación hasta P98.

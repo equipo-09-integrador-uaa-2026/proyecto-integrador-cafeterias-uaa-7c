@@ -450,7 +450,7 @@ Los antecedentes de failover, partición de red, resincronización, cifrado en r
 - Commit de infraestructura: `6f4eeb6`.
 - Commit de seguridad, MongoDB y sincronización: `6d7bae6`.
 - Incorporación de main: `01c9caf`.
-- Pull Request: pendiente.
+- Pull Request: #212.
 - Documento técnico: `docs/ingenieria/consolidacion_ingenieria_int03.md`.
 - Evidencias: `docs/ingenieria/evidencias_ingenieria/issue_204/`.
 - Bitácora IA: `docs/bitacora_ia.md`.

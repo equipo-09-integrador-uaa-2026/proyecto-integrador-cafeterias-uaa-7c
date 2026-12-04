@@ -930,21 +930,29 @@ La cantidad de capturas no equivale a la cantidad de pruebas realizadas, debido 
 Se conservaron los archivos originales sin modificar su contenido.
 La revisión y clasificación de las imágenes no constituye una auditoría exhaustiva de secretos ni una validación independiente de la infraestructura.
 
-
 ## 32. Trazabilidad
 
 | Elemento | Referencia |
 |---|---|
 | Issue | #204 |
+| Actividad | INT-03 |
 | Decisión | DEC-058 |
-| Rama | feature/int03-consolidacion-ingenieria |
-| Commit de infraestructura | 6f4eeb6 |
-| Commit de seguridad y analítica | 6d7bae6 |
-| Merge de actualización desde main | 01c9caf |
-| Commit documental | Pendiente |
-| Pull Request | Pendiente |
-| Integración en main | Pendiente |
+| Rama | `feature/int03-consolidacion-ingenieria` |
+| Commit de infraestructura | `6f4eeb6` |
+| Commit de seguridad y analítica | `6d7bae6` |
+| Merge de actualización desde main | `01c9caf` |
+| Commit documental | `607fee3` |
+| Commit de evidencias y consolidación documental | `fab682c` |
+| Scripts técnicos | 23 |
+| Evidencias PNG | 182 |
+| Identificadores de verificación | P01–P98 |
+| Pull Request | [#212](https://github.com/equipo-09-integrador-uaa-2026/proyecto-integrador-cafeterias-uaa-7c/pull/212) |
+| Comprobaciones de GitHub | 2/2 satisfactorias |
+| Conflictos con main | Ninguno |
+| Integración en main | Pendiente de merge |
 | Revisión independiente | Pendiente |
+| Integración distribuida con FastAPI | Pendiente de coordinación |
+| Fecha de actualización | 04/12/2026 |
 
 ## 33. Conclusiones
 
