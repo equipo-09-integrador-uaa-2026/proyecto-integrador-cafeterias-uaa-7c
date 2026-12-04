@@ -7,16 +7,20 @@ import '../widgets/tarjeta_opcion.dart';
 import '../widgets/contenido_centrado.dart';
 import 'pantalla_foro.dart';
 import 'pantalla_indicadores.dart';
+import 'pantalla_pedidos_recibidos.dart';
 import 'pantalla_productos_responsable.dart';
 import '../repositorios/administracion_repositorio.dart';
 import '../repositorios/administracion_repositorio_prueba.dart';
 import '../repositorios/indicadores_repositorio.dart';
 import '../repositorios/indicadores_repositorio_prueba.dart';
+import '../repositorios/pedidos_establecimiento_repositorio.dart';
+import '../repositorios/pedidos_establecimiento_repositorio_prueba.dart';
 
 class PantallaPanelResponsable extends StatelessWidget {
   final CatalogoRepositorio repositorio;
   final AdministracionRepositorio administracion;
   final IndicadoresRepositorio indicadores;
+  final PedidosEstablecimientoRepositorio pedidosRecibidos;
   final Establecimiento establecimiento;
 
   const PantallaPanelResponsable({
@@ -25,6 +29,7 @@ class PantallaPanelResponsable extends StatelessWidget {
     required this.establecimiento,
     this.administracion = const AdministracionRepositorioPrueba(),
     this.indicadores = const IndicadoresRepositorioPrueba(),
+    this.pedidosRecibidos = const PedidosEstablecimientoRepositorioPrueba(),
   });
 
   @override
@@ -56,10 +61,18 @@ class PantallaPanelResponsable extends StatelessWidget {
                 ),
               ),
             ),
-            const TarjetaOpcion(
+            TarjetaOpcion(
               icono: Icons.receipt_long,
               titulo: 'Pedidos recibidos',
-              subtitulo: 'Próximamente',
+              subtitulo: 'Consultar pedidos y actualizar su estado',
+              alTocar: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => PantallaPedidosRecibidos(
+                    pedidos: pedidosRecibidos,
+                    establecimiento: establecimiento,
+                  ),
+                ),
+              ),
             ),
             TarjetaOpcion(
               icono: Icons.forum_outlined,

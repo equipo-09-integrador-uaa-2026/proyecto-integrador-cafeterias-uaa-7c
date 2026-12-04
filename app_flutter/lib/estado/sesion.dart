@@ -53,6 +53,20 @@ class Sesion extends ChangeNotifier {
     notifyListeners();
   }
 
+  // Crea la cuenta y, si todo sale bien, inicia sesión con ella.
+  Future<void> registrar({
+    required String nombre,
+    required String correo,
+    required String contrasena,
+  }) async {
+    await _repositorio.registrar(
+      nombre: nombre,
+      correo: correo,
+      contrasena: contrasena,
+    );
+    await iniciar(correo, contrasena);
+  }
+
   void cerrar() {
     _token = null;
     _perfil = null;
