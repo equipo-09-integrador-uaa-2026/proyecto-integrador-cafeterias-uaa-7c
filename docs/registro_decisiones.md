@@ -9454,3 +9454,224 @@ La reutilización de DAT-24 a DAT-27 evita duplicar trabajo y conserva la trazab
 **Pull Request:** pendiente.
 
 **GitHub Actions:** pendiente.
+
+## DEC-057 — Medición del crecimiento de almacenamiento de fragmentos y réplicas mediante cargas sintéticas progresivas
+
+### Información general
+
+- **Fecha:** 03/12/2026.
+- **Materia:** Ingeniería de Datos I.
+- **Actividad:** DAT-21.
+- **Responsable:** Vanessa Carolina Torres Rojas.
+- **Issue:** #195.
+- **Rama:** `feature/dat21-almacenamiento-crecimiento`.
+- **Estado:** Implementada y validada experimentalmente.
+
+### Contexto
+
+El proyecto Cafeterías UAA cuenta con laboratorios experimentales PostgreSQL para fragmentación horizontal, replicación física, recuperación y monitoreo, así como una instancia MongoDB destinada al almacenamiento analítico.
+
+En DAT-30 se comprobó la carga, distribución y replicación de 100 000 eventos sintéticos.
+
+Sin embargo, resultaba necesario medir de manera progresiva el crecimiento del almacenamiento asociado a los fragmentos y réplicas, diferenciando los tamaños de las bases de datos, tablas, estructuras auxiliares e índices.
+
+### Problema identificado
+
+Una medición realizada exclusivamente al finalizar una carga no permite observar el comportamiento progresivo del almacenamiento ni distinguir adecuadamente la línea base del crecimiento producido por los registros.
+
+Asimismo, reutilizar directamente las estructuras de DAT-30 podría comprometer los resultados históricos de actividades anteriores.
+
+### Alternativas consideradas
+
+#### Alternativa A — Medición única al finalizar la carga
+
+Consiste en insertar todos los registros y registrar exclusivamente el tamaño final.
+
+Ventajas:
+
+- Menor cantidad de operaciones.
+- Implementación sencilla.
+
+Desventajas:
+
+- No permite observar la evolución del almacenamiento.
+- No proporciona una serie de mediciones intermedias.
+- Limita el análisis comparativo entre nodos.
+
+#### Alternativa B — Reutilización directa de las tablas DAT-30
+
+Consiste en insertar registros adicionales en las estructuras experimentales utilizadas previamente.
+
+Ventajas:
+
+- Aprovechamiento inmediato de las tablas existentes.
+
+Desventajas:
+
+- Modificación de los conteos históricos.
+- Dificultad para separar resultados de actividades diferentes.
+- Riesgo de comprometer la reproducibilidad de DAT-30.
+
+#### Alternativa C — Espacios independientes y cargas progresivas
+
+Consiste en crear estructuras experimentales nuevas, reutilizando los contenedores y mecanismos de replicación existentes.
+
+Ventajas:
+
+- Conservación de resultados históricos.
+- Disponibilidad de una línea base independiente.
+- Medición progresiva por nodo.
+- Reproducibilidad de los eventos.
+- Comparación entre fragmentos, primario y réplica.
+- Generación automatizada de métricas y gráficas.
+
+Desventajas:
+
+- Requiere almacenamiento adicional.
+- Incrementa la cantidad de scripts y verificaciones.
+- Requiere controlar la ejecución de cada etapa.
+
+### Decisión adoptada
+
+Se adoptó la alternativa C.
+
+Se reutilizaron los laboratorios DAT-11 y DAT-17, junto con la instancia analítica MongoDB, mediante espacios de almacenamiento independientes.
+
+En PostgreSQL se creó:
+
+`dat21_lab.eventos_sinteticos`
+
+En MongoDB se creó:
+
+`cafeterias_dat21_lab.eventos_sinteticos`
+
+### Justificación técnica
+
+La creación de espacios experimentales independientes permite diferenciar los resultados DAT-21 de las actividades anteriores.
+
+La generación determinista de eventos permite producir conjuntos equivalentes de registros en PostgreSQL y MongoDB.
+
+La utilización de siete etapas de medición permite observar el crecimiento asociado a distintos volúmenes de datos.
+
+| Medición | Registros acumulados |
+|---|---:|
+| M00 | 0 |
+| M01 | 10 000 |
+| M02 | 25 000 |
+| M03 | 50 000 |
+| M04 | 75 000 |
+| M05 | 100 000 |
+| M06 | 100 000 |
+
+M06 permite comprobar el comportamiento posterior a la carga final sin realizar nuevas inserciones.
+
+### Decisiones complementarias
+
+- Registrar las métricas originales en bytes.
+- Utilizar MiB únicamente como unidad de presentación.
+- Diferenciar tamaño completo de base de datos y tamaño de relación experimental.
+- Medir separadamente el almacenamiento de tablas, documentos e índices.
+- Ejecutar las escrituras PostgreSQL exclusivamente en nodos habilitados.
+- Verificar la sincronización antes de las mediciones posteriores a cada carga.
+- No ocultar inserciones duplicadas mediante mecanismos de descarte automático.
+- Conservar los archivos CSV y registros de ejecución.
+- Generar gráficas reproducibles mediante Python y Matplotlib.
+- Utilizar hashes para verificar el contenido almacenado.
+- Normalizar los ocho campos de negocio para la conciliación entre motores.
+- Mantener las capturas en una carpeta independiente y su relación en el documento técnico principal.
+
+### Resultados PostgreSQL
+
+| Indicador | Resultado |
+|---|---:|
+| Nodos evaluados | 6 |
+| Mediciones | 42 |
+| Operaciones de carga | 25 |
+| Eventos sintéticos | 100 000 |
+| Crecimiento N0 | 11 100 160 bytes |
+| Crecimiento N1 | 3 637 248 bytes |
+| Crecimiento N2 | 3 891 200 bytes |
+| Crecimiento N3 | 3 604 480 bytes |
+| Crecimiento primario | 11 100 160 bytes |
+| Crecimiento réplica | 11 100 160 bytes |
+| Diferencia de tamaño primario-réplica de la relación experimental | 0 bytes |
+| Retraso WAL final | 0 bytes |
+| Hashes de fragmentos coincidentes | 3/3 |
+
+### Resultados MongoDB
+
+| Indicador | Resultado |
+|---|---:|
+| Mediciones | 7 |
+| Operaciones de carga | 5 |
+| Documentos finales | 100 000 |
+| Datos lógicos finales | 18 796 666 bytes |
+| Almacenamiento final | 8 577 024 bytes |
+| Crecimiento absoluto | 8 560 640 bytes |
+| Índices | 3 |
+| Duplicados | 0 |
+| Validación interna | Satisfactoria |
+
+### Conciliación entre motores
+
+El hash canónico SHA-256 obtenido en PostgreSQL y MongoDB fue:
+
+`bf989f38f88dd5a26d1ea74fa817923d787d2d90ea5563c2c283ba8c8610a81f`
+
+La coincidencia permitió comprobar la equivalencia de los ocho campos de negocio correspondientes a los 100 000 eventos sintéticos.
+
+### Consecuencias positivas
+
+- Disponibilidad de una serie experimental de 49 mediciones.
+- Conservación de los conteos históricos DAT-30.
+- Identificación del crecimiento por fragmento.
+- Comparación del almacenamiento primario-réplica.
+- Disponibilidad de 14 archivos de resultados.
+- Generación de siete gráficas.
+- Verificación de la consistencia de los datos.
+- Documentación respaldada mediante 65 evidencias.
+- Reutilización de infraestructura previamente implementada.
+
+### Riesgos y limitaciones
+
+- Los laboratorios PostgreSQL de fragmentación y replicación son independientes.
+- No existe una réplica física individual por cada fragmento.
+- MongoDB opera en modo standalone.
+- Las cargas son sintéticas y no representan tráfico de producción.
+- La actividad no determina la capacidad máxima de almacenamiento.
+- Los tamaños de las bases completas pueden incluir estructuras ajenas a DAT-21.
+- Los mecanismos de almacenamiento de ambos motores son diferentes.
+- Una interrupción durante la carga puede requerir conciliación antes de continuar.
+- La igualdad de tamaños físicos no sustituye la verificación del contenido.
+
+### Medidas de control
+
+- Restricciones de fragmentación por campus.
+- Identificadores únicos.
+- Validaciones previas y posteriores a las cargas.
+- Control de intervalos de inserción.
+- Prevención de mediciones duplicadas.
+- Verificación de sincronización WAL.
+- Comparación de hashes.
+- Validación interna MongoDB.
+- Separación de estructuras experimentales.
+- Conservación de métricas y evidencias.
+
+### Trazabilidad
+
+- **Issue:** #195.
+- **Rama:** `feature/dat21-almacenamiento-crecimiento`.
+- **Commit de implementación:** `af8b4e4`.
+- **Pull Request:** #198, pendiente de integración.
+- **Documento:** `docs/ingenieria/crecimiento_almacenamiento_dat21.md`.
+- **PostgreSQL:** `database/postgresql/almacenamiento_dat21/`.
+- **MongoDB:** `database/mongodb/almacenamiento_dat21/`.
+- **Resultados:** `docs/ingenieria/resultados/dat21/`.
+- **Evidencias:** `docs/ingenieria/evidencias_ingenieria/issue_195/`.
+- **Bitácora IA:** `docs/bitacora_ia.md`.
+
+### Conclusión
+
+La decisión adoptada permitió medir el crecimiento de almacenamiento de los fragmentos y de la réplica PostgreSQL existente, complementando el análisis mediante MongoDB.
+
+La ejecución experimental fue satisfactoria y permitió cumplir el objetivo técnico de DAT-21 dentro del alcance de la infraestructura disponible.
