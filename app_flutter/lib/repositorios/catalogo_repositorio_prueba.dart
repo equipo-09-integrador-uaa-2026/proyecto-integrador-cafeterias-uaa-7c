@@ -90,7 +90,7 @@ class CatalogoRepositorioPrueba implements CatalogoRepositorio {
     ),
   ];
 
-  static const List<Producto> _productos = [
+  static const List<Producto> _productosIniciales = [
     // Antojitos (Edificio 47)
     Producto(
       idProducto: '1',
@@ -228,6 +228,110 @@ class CatalogoRepositorioPrueba implements CatalogoRepositorio {
     ),
   ];
 
+  // Copia en memoria de los productos. Refleja los cambios del modo de
+  // prueba mientras la app está abierta; se pierde al cerrarla o recargarla.
+  static final List<Producto> _productos = List.of(_productosIniciales);
+  static int _siguienteId = 1;
+
+  // Regresa los productos de ejemplo a su estado inicial (para las pruebas).
+  static void reiniciar() {
+    _productos
+      ..clear()
+      ..addAll(_productosIniciales);
+    _siguienteId = 1;
+  }
+
+  static int _buscar(String idEstablecimiento, String idProducto) =>
+      _productos.indexWhere(
+        (p) =>
+            p.idEstablecimiento == idEstablecimiento &&
+            p.idProducto == idProducto,
+      );
+
+  static Producto _copiar(
+    Producto p, {
+    String? nombre,
+    String? descripcion,
+    String? alergenos,
+    int? precioCentavos,
+    bool? disponible,
+    List<String>? ingredientes,
+  }) {
+    return Producto(
+      idProducto: p.idProducto,
+      idEstablecimiento: p.idEstablecimiento,
+      idCampus: p.idCampus,
+      nombre: nombre ?? p.nombre,
+      descripcion: descripcion ?? p.descripcion,
+      alergenos: alergenos ?? p.alergenos,
+      imagenUrl: p.imagenUrl,
+      imagenUrlCompleta: p.imagenUrlCompleta,
+      precioCentavos: precioCentavos ?? p.precioCentavos,
+      disponible: disponible ?? p.disponible,
+      ingredientes: ingredientes ?? p.ingredientes,
+    );
+  }
+
+  static void cambiarMenuEnMemoria({
+    required String idEstablecimiento,
+    required String idProducto,
+    int? precioCentavos,
+    bool? disponible,
+  }) {
+    final i = _buscar(idEstablecimiento, idProducto);
+    if (i == -1) return;
+    _productos[i] = _copiar(
+      _productos[i],
+      precioCentavos: precioCentavos,
+      disponible: disponible,
+    );
+  }
+
+  static void editarEnMemoria({
+    required String idEstablecimiento,
+    required String idProducto,
+    required String nombre,
+    required String descripcion,
+    required List<String> ingredientes,
+    required String alergenos,
+  }) {
+    final i = _buscar(idEstablecimiento, idProducto);
+    if (i == -1) return;
+    _productos[i] = _copiar(
+      _productos[i],
+      nombre: nombre,
+      descripcion: descripcion,
+      ingredientes: ingredientes,
+      alergenos: alergenos,
+    );
+  }
+
+  static String agregarEnMemoria({
+    required String idEstablecimiento,
+    required String nombre,
+    required String descripcion,
+    required int precioCentavos,
+    required bool disponible,
+  }) {
+    final establecimiento = _establecimientos.firstWhere(
+      (e) => e.idEstablecimiento == idEstablecimiento,
+      orElse: () => _establecimientos.first,
+    );
+    final id = 'nuevo-${_siguienteId++}';
+    _productos.add(
+      Producto(
+        idProducto: id,
+        idEstablecimiento: idEstablecimiento,
+        idCampus: establecimiento.idCampus,
+        nombre: nombre,
+        descripcion: descripcion,
+        precioCentavos: precioCentavos,
+        disponible: disponible,
+      ),
+    );
+    return id;
+  }
+  
   @override
   Future<List<Campus>> obtenerCampus() async => _campus;
 

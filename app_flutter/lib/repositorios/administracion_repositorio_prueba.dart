@@ -1,8 +1,10 @@
 import '../modelos/categoria.dart';
 import 'administracion_repositorio.dart';
+import 'catalogo_repositorio_prueba.dart';
 import 'dart:typed_data';
 
-// Se usa cuando la app corre sin API. Acepta las operaciones sin guardar nada.
+// Se usa cuando la app corre sin API. Aplica los cambios en la copia en
+// memoria del catálogo de prueba, que se pierde al cerrar la app.
 class AdministracionRepositorioPrueba implements AdministracionRepositorio {
   const AdministracionRepositorioPrueba();
 
@@ -24,7 +26,13 @@ class AdministracionRepositorioPrueba implements AdministracionRepositorio {
     required String descripcion,
     required int precioCentavos,
     required bool disponible,
-  }) async => 'producto-prueba-nuevo';
+  }) async => CatalogoRepositorioPrueba.agregarEnMemoria(
+    idEstablecimiento: idEstablecimiento,
+    nombre: nombre,
+    descripcion: descripcion,
+    precioCentavos: precioCentavos,
+    disponible: disponible,
+  );
 
   @override
   Future<void> editarProducto({
@@ -37,7 +45,16 @@ class AdministracionRepositorioPrueba implements AdministracionRepositorio {
     required List<String> ingredientes,
     required String alergenos,
     required String? imagenUrl,
-  }) async {}
+  }) async {
+    CatalogoRepositorioPrueba.editarEnMemoria(
+      idEstablecimiento: idEstablecimiento,
+      idProducto: idProducto,
+      nombre: nombre,
+      descripcion: descripcion,
+      ingredientes: ingredientes,
+      alergenos: alergenos,
+    );
+  }
 
   @override
   Future<void> cambiarMenu({
@@ -46,7 +63,14 @@ class AdministracionRepositorioPrueba implements AdministracionRepositorio {
     required String idProducto,
     int? precioCentavos,
     bool? disponible,
-  }) async {}
+  }) async {
+    CatalogoRepositorioPrueba.cambiarMenuEnMemoria(
+      idEstablecimiento: idEstablecimiento,
+      idProducto: idProducto,
+      precioCentavos: precioCentavos,
+      disponible: disponible,
+    );
+  }
 
   @override
   Future<String> subirImagen({

@@ -338,7 +338,7 @@ void main() {
     await guardar(tester);
 
     expect(administracion.llamadas, ['imagen']);
-    expect(administracion.productoDeLaImagen, 'producto-prueba-nuevo');
+    expect(administracion.productoDeLaImagen, startsWith('nuevo-'));
     expect(find.text('Producto guardado.'), findsOneWidget);
 
     await tester.pump(const Duration(seconds: 5));
