@@ -55,6 +55,10 @@ class ResumenPedido {
 
 // Convierte, por ejemplo, LISTO_PARA_RECOGER en "Listo para recoger".
 String convertirEstado(String estado) {
+  const especiales = {'EN_PREPARACION': 'En preparación'};
+  final especial = especiales[estado];
+  if (especial != null) return especial;
+
   final texto = estado.replaceAll('_', ' ').toLowerCase();
   if (texto.isEmpty) return texto;
   return texto[0].toUpperCase() + texto.substring(1);

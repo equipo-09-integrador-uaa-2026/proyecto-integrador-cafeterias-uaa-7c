@@ -9,6 +9,8 @@ import '../repositorios/administracion_repositorio_prueba.dart';
 import '../repositorios/catalogo_repositorio.dart';
 import '../repositorios/indicadores_repositorio.dart';
 import '../repositorios/indicadores_repositorio_prueba.dart';
+import '../repositorios/pedidos_establecimiento_repositorio.dart';
+import '../repositorios/pedidos_establecimiento_repositorio_prueba.dart';
 import '../repositorios/responsables_repositorio.dart';
 import '../repositorios/responsables_repositorio_prueba.dart';
 import '../widgets/boton_cuenta.dart';
@@ -26,6 +28,7 @@ class PantallaInicio extends StatelessWidget {
   final AdministracionRepositorio administracion;
   final ResponsablesRepositorio responsables;
   final IndicadoresRepositorio indicadores;
+  final PedidosEstablecimientoRepositorio pedidosRecibidos;
 
   const PantallaInicio({
     super.key,
@@ -33,6 +36,7 @@ class PantallaInicio extends StatelessWidget {
     this.administracion = const AdministracionRepositorioPrueba(),
     this.responsables = const ResponsablesRepositorioPrueba(),
     this.indicadores = const IndicadoresRepositorioPrueba(),
+    this.pedidosRecibidos = const PedidosEstablecimientoRepositorioPrueba(),
   });
 
   Future<void> _abrirPanel(BuildContext context, Sesion sesion) async {
@@ -51,6 +55,7 @@ class PantallaInicio extends StatelessWidget {
             repositorio: repositorio,
             administracion: administracion,
             indicadores: indicadores,
+            pedidosRecibidos: pedidosRecibidos,
             establecimiento: establecimiento,
           ),
         ),
