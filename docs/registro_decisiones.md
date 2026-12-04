@@ -9675,3 +9675,398 @@ La coincidencia permitió comprobar la equivalencia de los ocho campos de negoci
 La decisión adoptada permitió medir el crecimiento de almacenamiento de los fragmentos y de la réplica PostgreSQL existente, complementando el análisis mediante MongoDB.
 
 La ejecución experimental fue satisfactoria y permitió cumplir el objetivo técnico de DAT-21 dentro del alcance de la infraestructura disponible.
+
+## DEC-058 — Consolidación experimental de la infraestructura distribuida PostgreSQL y MongoDB
+
+### Información general
+
+- **Fecha:** 03–04/12/2026.
+- **Responsable:** Vanessa Carolina Torres Rojas.
+- **Asignatura:** Ingeniería de Datos I.
+- **Actividad:** INT-03.
+- **Issue:** #204.
+- **Estado:** Implementada y validada experimentalmente dentro del alcance documentado; integración distribuida con FastAPI pendiente.
+
+### Contexto
+
+Durante las entregas anteriores del Proyecto Integrador Cafeterías UAA se desarrollaron implementaciones individuales relacionadas con el modelo relacional, fragmentación, replicación, disponibilidad, recuperación, seguridad, almacenamiento y procesamiento analítico.
+
+Varias implementaciones utilizaron laboratorios independientes, bases experimentales y conjuntos de datos sintéticos específicos.
+
+Para la entrega final se identificó la necesidad de consolidar estos componentes, reutilizando la infraestructura existente y conservando los antecedentes experimentales previamente validados.
+
+Adicionalmente, el esquema relacional evolucionó para incorporar funcionalidades relacionadas con pedidos, pagos simulados, cargos pendientes, administración de responsables y foros.
+
+La consolidación debía considerar el modelo actualizado sin eliminar las bases históricas ni interferir con las implementaciones de Python y Flutter.
+
+### Problema identificado
+
+Los laboratorios previos permitían demostrar individualmente diferentes requisitos de Ingeniería de Datos, pero no constituían una infraestructura consolidada con el modelo relacional actualizado.
+
+Se identificaron las siguientes necesidades:
+
+- Instalar el modelo relacional actualizado en los nodos distribuidos.
+- Conservar las bases y los volúmenes históricos.
+- Mantener restricciones de fragmentación por campus.
+- Verificar la replicación física sobre las bases de integración.
+- Aplicar controles de autenticación y autorización.
+- Proteger las conexiones mediante TLS.
+- Verificar recuperación e integridad de datos.
+- Reutilizar el componente analítico MongoDB.
+- Conciliar los datos compartidos.
+- Preparar las dependencias necesarias para la integración con Python.
+
+### Alternativas consideradas
+
+#### Alternativa A — Conservar exclusivamente los laboratorios independientes
+
+Mantener cada implementación DAT sin incorporar el modelo actualizado a los nodos distribuidos.
+
+Ventajas:
+
+- Menor esfuerzo adicional.
+- Conservación inmediata de las pruebas existentes.
+- Menor riesgo de alterar los laboratorios.
+
+Desventajas:
+
+- Ausencia de una infraestructura común de integración.
+- Dificultad para demostrar la compatibilidad del modelo actualizado.
+- Dependencias de Python y Flutter sin resolver.
+
+#### Alternativa B — Reconstruir completamente la infraestructura
+
+Crear nuevos contenedores, redes, volúmenes y bases distribuidas desde cero.
+
+Ventajas:
+
+- Mayor independencia respecto de configuraciones históricas.
+- Posibilidad de diseñar una infraestructura completamente nueva.
+
+Desventajas:
+
+- Mayor consumo de almacenamiento y tiempo.
+- Duplicación de componentes existentes.
+- Riesgo de inconsistencias respecto de las implementaciones anteriores.
+- Necesidad de repetir numerosas pruebas.
+
+#### Alternativa C — Reutilizar las instancias existentes mediante bases independientes
+
+Conservar los contenedores PostgreSQL de DAT-11 y la réplica física DAT-12, creando nuevas bases de integración dentro de las instancias existentes.
+
+Reutilizar también el contenedor MongoDB del componente analítico de Python.
+
+Ventajas:
+
+- Conservación de las bases históricas.
+- Reutilización de la infraestructura previamente comprobada.
+- Separación lógica entre experimentos anteriores e integración.
+- Posibilidad de incorporar el modelo actualizado.
+- Reducción de duplicación de recursos.
+
+Desventajas:
+
+- Los cambios de configuración PostgreSQL pueden afectar a toda la instancia.
+- Dependencia de los contenedores y volúmenes existentes.
+- Necesidad de comprobar compatibilidad entre configuraciones históricas y actuales.
+- Persistencia de limitaciones relacionadas con disponibilidad y replicación.
+
+### Decisión adoptada
+
+Se seleccionó la alternativa C: reutilizar la infraestructura existente y crear bases independientes para INT-03.
+
+Se decidió mantener N0 como nodo central de referencias y directorio de fragmentos, mientras que N1, N2 y N3 conservan la distribución de pedidos correspondiente a los tres campus.
+
+Se mantuvo N1-R como réplica física asíncrona de N1.
+
+MongoDB se reutilizó como componente analítico complementario, independiente de las transacciones PostgreSQL.
+
+Esta decisión establece la arquitectura experimental de consolidación y no implica que el backend ya utilice automáticamente los nodos distribuidos.
+
+### Arquitectura seleccionada
+
+| Nodo | Responsabilidad | Base de integración | Puerto |
+|---|---|---|---:|
+| N0 | Referencias centrales y directorio de fragmentos | cafeterias_int_n0 | 5433 |
+| N1 | Pedidos de Campus Central | cafeterias_int_n1 | 5434 |
+| N2 | Pedidos de Posta Zootécnica | cafeterias_int_n2 | 5435 |
+| N3 | Pedidos de Campus Sur | cafeterias_int_n3 | 5436 |
+| N1-R | Réplica física de N1 | cafeterias_int_n1 | Interno |
+| MongoDB | Eventos analíticos | cafeterias_uaa_analitica | 27018 |
+
+### Decisiones complementarias de implementación
+
+#### 1. Preservación de infraestructura
+
+- Conservar contenedores, redes y volúmenes existentes.
+- Crear bases independientes para INT-03.
+- Generar respaldos preventivos antes de modificar estructuras.
+- Almacenar respaldos y configuraciones sensibles fuera del repositorio.
+- Evitar operaciones destructivas sobre las bases históricas.
+
+#### 2. Modelo relacional y fragmentación
+
+- Reutilizar el esquema relacional actualizado de veinte tablas.
+- Incorporar funciones, procedimientos y triggers de cálculo de pedidos.
+- Aplicar restricciones CHECK por campus.
+- Impedir la creación de pedidos en N0.
+- Mantener los detalles de pedido junto con su pedido correspondiente.
+- Registrar seis fragmentos en el directorio de N0.
+
+#### 3. Seguridad PostgreSQL
+
+- Separar privilegios mediante cinco tipos de roles de servicio.
+- Aplicar el principio de mínimo privilegio dentro del alcance evaluado.
+- Mantener como NOLOGIN las cuentas que no requieren autenticación inmediata.
+- Habilitar cinco cuentas representativas con SCRAM-SHA-256.
+- Generar una autoridad certificadora local.
+- Utilizar certificados individuales para las cinco instancias.
+- Verificar conexiones mediante sslmode=verify-full.
+- Restringir conexiones de servicio mediante pg_hba.conf.
+- Exigir TLS para la cuenta de replicación dat12_replica.
+- Conservar las credenciales y claves privadas fuera del control de versiones.
+
+#### 4. Replicación y disponibilidad
+
+- Conservar la replicación física asíncrona N1–N1-R.
+- Cifrar la comunicación WAL.
+- Comprobar la disponibilidad independiente de los fragmentos.
+- Realizar una interrupción controlada de N2.
+- Verificar la recuperación mediante reconstrucción global.
+- Reutilizar los antecedentes de failover, partición de red y resincronización.
+
+No se implementó failover automático dentro de INT-03.
+
+#### 5. Componente analítico MongoDB
+
+- Reutilizar MongoDB 8.0.38 en arquitectura standalone.
+- Conservar el volumen persistente existente.
+- Utilizar la colección eventos_consulta.
+- Reutilizar el ETL de Python.
+- Generar 100 000 eventos sintéticos con semilla 2026.
+- Mantener el índice único de eventos.
+- Verificar indicadores mediante Pandas.
+- Generar gráficas mediante Matplotlib.
+- Comprobar idempotencia y restauración.
+
+#### 6. Sincronización de referencias
+
+- Utilizar N0 como fuente central del menú.
+- Comparar ocho tablas compartidas mediante conteos y huellas.
+- Identificar diferencias correspondientes a marcas temporales.
+- Propagar los registros de menú mediante INSERT ON CONFLICT DO UPDATE.
+- Comprobar modificaciones y reversión de disponibilidad.
+- Conservar los pedidos existentes durante la sincronización.
+
+El mecanismo implementado es manual, unidireccional y limitado al menú.
+
+#### 7. Coordinación con Python y Flutter
+
+- Evitar modificaciones unilaterales de los módulos funcionales de otras integrantes.
+- Documentar los requisitos adicionales de conexión y enrutamiento.
+- Identificar los permisos necesarios para las funcionalidades actuales del backend.
+- Coordinar la incorporación de Campus Sur al generador analítico.
+- Mantener pendiente la validación conjunta de los flujos completos de aplicación.
+
+### Resultados PostgreSQL
+
+| Indicador | Resultado |
+|---|---:|
+| Respaldos preventivos | 5 |
+| Archivos de configuración respaldados | 15 |
+| Bases de integración | 4 |
+| Instancias PostgreSQL evaluadas | 5 |
+| Réplicas físicas utilizadas | 1 |
+| Tablas iniciales del modelo | 20 |
+| Fragmentos registrados | 6 |
+| Pedidos sintéticos | 3 |
+| Importe global | 401.00 |
+| Pedidos duplicados | 0 |
+| Pedidos fuera del fragmento | 0 |
+| Totales incorrectos | 0 |
+| Pruebas negativas de fragmentación | 5/5 |
+| Verificaciones de autorización | 20/20 |
+| Certificados individuales | 5/5 |
+| Instancias con TLS | 5/5 |
+| Conexiones autenticadas mediante SCRAM y TLS | 5/5 |
+| Rechazos de autenticación evaluados | 4/4 |
+| Retraso WAL observado | 0 bytes |
+| Recuperación de N2 | Satisfactoria |
+| Tablas conciliadas tras restauración | 20/20 |
+| Registros restaurados | 23 |
+
+### Resultados MongoDB
+
+| Indicador | Resultado |
+|---|---:|
+| Eventos sintéticos almacenados | 100 000 |
+| Identificadores duplicados | 0 |
+| Índices | 3 |
+| Comparaciones mediante Pandas | 3/3 |
+| Gráficas generadas | 3 |
+| Documentos nuevos durante segunda carga | 0 |
+| Documentos existentes durante segunda carga | 100 000 |
+| Documentos restaurados | 100 000 |
+| Documentos fallidos | 0 |
+| Tamaño del respaldo comprimido | 1 638 059 bytes |
+| Integridad de datos restaurados | Coincidente |
+| SHA-256 del respaldo externo | Coincidente |
+
+### Resultados de sincronización
+
+| Indicador | Resultado |
+|---|---:|
+| Tablas de referencia evaluadas | 8 |
+| Coincidencia exacta inicial | 6/8 |
+| Equivalencia funcional | 8/8 |
+| Nodos con menú sincronizado | 5/5 |
+| Propagación de disponibilidad | 5/5 |
+| Reversión del cambio | 5/5 |
+| Pedidos conservados | 3/3 |
+| Importe posterior | 401.00 |
+
+### Consideraciones sobre CAP
+
+La infraestructura permite analizar compromisos entre consistencia, disponibilidad y tolerancia a particiones según las operaciones evaluadas.
+
+Durante la interrupción controlada de N2, N1 y N3 conservaron disponibilidad independiente, mientras que los pedidos de N2 dejaron de estar disponibles temporalmente.
+
+La replicación asíncrona puede presentar retrasos de reproducción.
+
+La sincronización manual de referencias permite intervalos de divergencia temporal entre nodos.
+
+Los antecedentes DAT-17 y DAT-18 complementan el análisis de particiones y recuperación.
+
+No se establece una clasificación CP o AP absoluta para toda la infraestructura.
+
+### Consecuencias positivas
+
+- Incorporación del modelo relacional actualizado a los nodos distribuidos.
+- Conservación de los antecedentes experimentales.
+- Reutilización de infraestructura Docker.
+- Disponibilidad de bases específicas de integración.
+- Verificación de restricciones de fragmentación.
+- Reconstrucción global de pedidos.
+- Replicación física cifrada.
+- Autenticación real de cuentas de servicio.
+- Reducción de privilegios dentro del alcance evaluado.
+- Comprobación de disponibilidad parcial.
+- Verificación de respaldos y restauraciones.
+- Reutilización del componente analítico Python–MongoDB.
+- Comprobación de integridad e idempotencia.
+- Sincronización controlada de menús.
+- Disponibilidad de 23 scripts técnicos.
+- Identificación explícita de dependencias pendientes.
+
+### Riesgos y limitaciones
+
+- Todas las instancias se ejecutan en un entorno académico local.
+- Únicamente N1 dispone de réplica física.
+- No existe failover automático.
+- La replicación asíncrona no garantiza RPO cero.
+- N0 constituye un punto central sin réplica propia.
+- No existen transacciones distribuidas entre los nodos.
+- La sincronización del menú es manual.
+- Las transacciones de sincronización son independientes por destino.
+- No se implementó resolución de conflictos concurrentes.
+- No se implementó sincronización completa de usuarios y roles.
+- Los permisos configurados no cubren todas las funcionalidades actuales del backend.
+- MongoDB opera en modo standalone.
+- La alimentación analítica utiliza datos sintéticos.
+- El generador Python evaluado únicamente contempla dos campus.
+- No se acredita alimentación automática desde los eventos reales de FastAPI.
+- No se comprobó cifrado TLS de MongoDB en INT-03.
+- No se verificó cifrado integral en reposo de los volúmenes de integración.
+- No se restauraron independientemente los cinco respaldos PostgreSQL.
+- Los respaldos lógicos no incluyen una recuperación integral de todos los roles globales.
+- No se acredita recuperación completa de todas las instancias.
+- No se comprobó integración distribuida de FastAPI.
+- No se validaron los flujos completos de Flutter sobre esta infraestructura.
+- La revisión independiente permanece pendiente.
+
+### Medidas de control
+
+- Separación de bases históricas y bases de integración.
+- Respaldos preventivos y verificación SHA-256.
+- Conservación de configuraciones originales.
+- Restricciones de fragmentación.
+- Identificadores deterministas para datos de prueba.
+- Verificaciones positivas y negativas.
+- Principio de mínimo privilegio.
+- Autenticación SCRAM-SHA-256.
+- Validación de identidad mediante TLS.
+- Restricciones específicas de pg_hba.conf.
+- Protección de claves privadas.
+- Monitoreo puntual de replicación.
+- Conciliación mediante conteos y huellas.
+- Verificación de índices.
+- Restauraciones en bases independientes.
+- Propagación y reversión controlada de cambios.
+- Reutilización de antecedentes experimentales.
+- Registro explícito de limitaciones.
+- Coordinación entre responsables de las asignaturas.
+
+### Actividades pendientes de integración
+
+1. Definir conexiones del backend hacia los cuatro nodos PostgreSQL.
+2. Implementar enrutamiento de pedidos por campus.
+3. Resolver consultas e historiales globales.
+4. Conciliar permisos adicionales de registro, responsables, foros e indicadores.
+5. Definir la gestión distribuida de usuarios y roles.
+6. Definir la distribución de pagos y cargos pendientes.
+7. Establecer el tratamiento distribuido de foros.
+8. Integrar la administración de menús con su sincronización.
+9. Incorporar Campus Sur al generador sintético de Python.
+10. Validar FastAPI contra la infraestructura distribuida.
+11. Realizar pruebas completas desde Flutter.
+12. Completar la revisión independiente de la infraestructura.
+
+
+### Trazabilidad
+
+- **Issue:** #204.
+- **Actividad:** INT-03.
+- **Decisión:** DEC-058.
+- **Rama:** `feature/int03-consolidacion-ingenieria`.
+- **Commit de infraestructura:** `6f4eeb6`.
+- **Commit de seguridad, MongoDB y sincronización:** `6d7bae6`.
+- **Commit de incorporación de main:** `01c9caf`.
+- **Commit documental:** `607fee3`.
+- **Commit de evidencias y consolidación documental:** `fab682c`.
+- **Pull Request:** [#212](https://github.com/equipo-09-integrador-uaa-2026/proyecto-integrador-cafeterias-uaa-7c/pull/212).
+- **Comprobaciones de GitHub:** 2/2 satisfactorias.
+- **Conflictos con main:** Ninguno.
+- **Integración en main:** Pendiente de merge.
+- **Scripts técnicos:** 23.
+- **Evidencias PNG:** 182.
+- **Identificadores de verificación:** P01–P98.
+- **Documento técnico:** `docs/ingenieria/consolidacion_ingenieria_int03.md`.
+- **Guía técnica:** `database/integracion_int03/README.md`.
+- **Scripts PostgreSQL:** `database/integracion_int03/postgresql/`.
+- **Scripts MongoDB:** `database/integracion_int03/mongodb/`.
+- **Scripts de pruebas:** `database/integracion_int03/pruebas/`.
+- **Evidencias:** `docs/ingenieria/evidencias_ingenieria/issue_204/`.
+- **Bitácora IA:** `docs/bitacora_ia.md`.
+- **Antecedentes:** Actividades DAT desarrolladas durante las entregas anteriores.
+- **Revisión independiente:** Pendiente.
+- **Integración distribuida con FastAPI:** Pendiente de coordinación con la responsable de Python.
+- **Fecha de actualización:** 04/12/2026.
+
+
+
+La ejecución utilizó identificadores de verificación hasta P98.
+Se recibieron, clasificaron y renombraron 182 evidencias PNG originales, sin duplicados exactos ni archivos descartados.
+Las imágenes se organizaron en once bloques experimentales y se incorporaron al repositorio mediante una numeración definitiva consecutiva del 001 al 182.
+La clasificación de evidencias se encuentra documentada en el apartado 31 del documento técnico de INT-03.
+[Evidencias experimentales del Issue #204](ingenieria/evidencias_ingenieria/issue_204/).
+
+
+### Conclusión
+
+La decisión adoptada permitió consolidar experimentalmente los componentes PostgreSQL y MongoDB, incorporando el modelo actualizado a la infraestructura distribuida y reutilizando las implementaciones anteriores de Ingeniería de Datos.
+
+Los resultados acreditan fragmentación, reconstrucción lógica, replicación física cifrada, disponibilidad parcial, controles de seguridad, restauración, alimentación analítica y sincronización manual de menús dentro del alcance evaluado.
+
+La infraestructura constituye una base técnica para la integración posterior con Python y Flutter.
+
+La consolidación experimental se considera satisfactoria, sin declarar todavía la finalización de la integración distribuida completa del Proyecto Integrador Cafeterías UAA.
