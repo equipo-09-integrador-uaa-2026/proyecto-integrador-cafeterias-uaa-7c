@@ -633,6 +633,6 @@ Los resultados obtenidos permiten considerar satisfecho el objetivo técnico de 
 | Resultados | `docs/ingenieria/resultados/dat21/` |
 | Evidencias | `docs/ingenieria/evidencias_ingenieria/issue_195/` |
 | Bitácora IA | `docs/bitacora_ia.md` |
-| Registro de decisiones | `docs/registro_decisiones.md` |
-| Pull Request | Pendiente de creación. |
-| Commit de integración | Pendiente. |
+| Registro de decisiones | `docs/registro_decisiones.md` — DEC-057 |
+| Commit de implementación | `af8b4e4` |
+| Pull Request | [#198](https://github.com/equipo-09-integrador-uaa-2026/proyecto-integrador-cafeterias-uaa-7c/pull/198) |

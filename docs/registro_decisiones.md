@@ -9661,13 +9661,14 @@ La coincidencia permitió comprobar la equivalencia de los ocho campos de negoci
 
 - **Issue:** #195.
 - **Rama:** `feature/dat21-almacenamiento-crecimiento`.
-- **Pull Request:** Pendiente.
-- **Commit de integración:** Pendiente.
+- **Commit de implementación:** `af8b4e4`.
+- **Pull Request:** #198, pendiente de integración.
 - **Documento:** `docs/ingenieria/crecimiento_almacenamiento_dat21.md`.
 - **PostgreSQL:** `database/postgresql/almacenamiento_dat21/`.
 - **MongoDB:** `database/mongodb/almacenamiento_dat21/`.
 - **Resultados:** `docs/ingenieria/resultados/dat21/`.
 - **Evidencias:** `docs/ingenieria/evidencias_ingenieria/issue_195/`.
+- **Bitácora IA:** `docs/bitacora_ia.md`.
 
 ### Conclusión
 
