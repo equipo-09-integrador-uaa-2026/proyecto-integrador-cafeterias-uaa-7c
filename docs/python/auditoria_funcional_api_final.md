@@ -46,6 +46,24 @@ Para revisar Swagger del contenedor local sin adjuntar capturas:
 (Invoke-WebRequest http://127.0.0.1:8001/openapi.json -UseBasicParsing).StatusCode
 ```
 
+## Verificación ejecutada — 04/12/2026
+
+Resultados confirmados mediante la salida de terminal compartida por la responsable para esta rama:
+
+| Verificación | Resultado |
+|---|---|
+| Ruff | `All checks passed!` |
+| Pruebas específicas | **45 passed**, 1 advertencia de deprecación |
+| Pruebas completas | **705 passed**, 1 advertencia de deprecación |
+| Cobertura | **94.23 %**; umbral mínimo 60 % satisfecho |
+| Swagger | `GET /docs` → HTTP 200 |
+| OpenAPI | `GET /openapi.json` → HTTP 200 |
+| GitHub Actions del PR #216 | Ejecución `47418160177` completada satisfactoriamente: Ruff, pytest, cobertura, Bandit y pip-audit |
+
+La advertencia conocida es `StarletteDeprecationWarning` por `httpx` en `starlette.testclient`; no produjo errores en la ejecución observada.
+
+**Alcance preciso:** las 705 pruebas confirman el contrato y el comportamiento automatizado con entornos simulados para varias rutas, no una prueba de pagos reales, una conciliación bancaria ni una ejecución con tres cuentas reales y PostgreSQL para cada escenario. Las pruebas HTTP 200 de Swagger/OpenAPI se realizaron en la API de Docker local; ese resultado por sí solo no determina si la imagen desplegada contiene los últimos tests (los tests no se incorporan a la imagen).
+
 ## Pendientes que sí requieren evidencia externa
 
 1. Probar con tres cuentas reales **usuario general, responsable y administrador general** la creación de un pedido permitido y la restricción de funciones administrativas.
