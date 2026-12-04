@@ -23,6 +23,9 @@ import 'repositorios/catalogo_repositorio_prueba.dart';
 import 'repositorios/foros_repositorio.dart';
 import 'repositorios/foros_repositorio_api.dart';
 import 'repositorios/foros_repositorio_prueba.dart';
+import 'repositorios/indicadores_repositorio.dart';
+import 'repositorios/indicadores_repositorio_api.dart';
+import 'repositorios/indicadores_repositorio_prueba.dart';
 import 'repositorios/pedidos_repositorio.dart';
 import 'repositorios/pedidos_repositorio_api.dart';
 import 'repositorios/pedidos_repositorio_prueba.dart';
@@ -87,6 +90,13 @@ ResponsablesRepositorio crearRepositorioResponsables() {
   return ResponsablesRepositorioApi(urlBase: urlApi);
 }
 
+IndicadoresRepositorio crearRepositorioIndicadores() {
+  if (urlApi.isEmpty) {
+    return const IndicadoresRepositorioPrueba();
+  }
+  return IndicadoresRepositorioApi(urlBase: urlApi);
+}
+
 void main() {
   runApp(const CafeteriasApp());
 }
@@ -108,6 +118,7 @@ class _CafeteriasAppState extends State<CafeteriasApp> {
   final PedidosRepositorio _pedidos = crearRepositorioPedidos();
   final ForosRepositorio _foros = crearRepositorioForos();
   final ResponsablesRepositorio _responsables = crearRepositorioResponsables();
+  final IndicadoresRepositorio _indicadores = crearRepositorioIndicadores();
 
   @override
   void dispose() {
@@ -150,6 +161,7 @@ class _CafeteriasAppState extends State<CafeteriasApp> {
                 repositorio: _repositorio,
                 administracion: _administracion,
                 responsables: _responsables,
+                indicadores: _indicadores,
               ),
             ),
           ),
