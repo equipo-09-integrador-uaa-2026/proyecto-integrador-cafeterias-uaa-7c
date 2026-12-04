@@ -33,6 +33,7 @@ import 'repositorios/responsables_repositorio.dart';
 import 'repositorios/responsables_repositorio_api.dart';
 import 'repositorios/responsables_repositorio_prueba.dart';
 import 'tema/tema_app.dart';
+import 'widgets/aviso_demostracion.dart';
 import 'widgets/aviso_sin_conexion.dart';
 
 // Dirección de la API. Se indica al ejecutar con:
@@ -148,14 +149,19 @@ class _CafeteriasAppState extends State<CafeteriasApp> {
               debugShowCheckedModeBanner: false,
               theme: TemaApp.claro,
               builder: (context, child) {
+                Widget contenido = child ?? const SizedBox.shrink();
                 final cache = _cache;
-                if (cache == null || child == null) {
-                  return child ?? const SizedBox.shrink();
+                if (cache != null) {
+                  contenido = AvisoSinConexion(
+                    copiaLocalDesde: cache.copiaLocalDesde,
+                    child: contenido,
+                  );
                 }
-                return AvisoSinConexion(
-                  copiaLocalDesde: cache.copiaLocalDesde,
-                  child: child,
-                );
+                // Sin URL_API la app usa los datos de prueba.
+                if (urlApi.isEmpty) {
+                  contenido = AvisoDemostracion(child: contenido);
+                }
+                return contenido;
               },
               home: PantallaInicio(
                 repositorio: _repositorio,

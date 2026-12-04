@@ -92,6 +92,7 @@ class PantallaInicio extends StatelessWidget {
               builder: (_) => PantallaAdministracionGeneral(
                 repositorio: repositorio,
                 responsables: responsables,
+                indicadores: indicadores,
               ),
             ),
           ),
