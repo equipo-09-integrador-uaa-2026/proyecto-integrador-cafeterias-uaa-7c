@@ -155,3 +155,13 @@ def test_error_inesperado_no_expone_informacion():
     assert respuesta.headers["x-content-type-options"] == "nosniff"
     assert respuesta.headers["x-frame-options"] == "DENY"
     assert respuesta.headers["cache-control"] == "no-store"
+
+
+def test_redoc_desactivado_y_swagger_conservado():
+    """La documentacion no utilizada no debe quedar expuesta."""
+    with TestClient(app) as cliente:
+        redoc = cliente.get("/redoc")
+        swagger = cliente.get("/docs")
+
+    assert redoc.status_code == 404
+    assert swagger.status_code == 200
