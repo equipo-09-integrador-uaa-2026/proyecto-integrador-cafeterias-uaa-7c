@@ -25,7 +25,7 @@ API Gateway, fragmentación por campus, replicación, comunicación cifrada.
 - Git
 - Docker y Docker Compose
 - Python 3.14.7 y entorno virtual
-- Flutter SDK 3.44.9
+- Flutter SDK 3.47.7 (Android SDK para Android; Visual Studio 2022 con "Desarrollo para escritorio con C++" para Windows)
 
 ## Instrucciones de ejecución
 
@@ -75,6 +75,45 @@ El entorno MongoDB analítico utiliza un archivo **independiente**: `backend/mon
 
 **Guía con arquitectura, pruebas, evidencias y límites:** [Despliegue de FastAPI mediante Docker](docs/python/docker_fastapi.md).
 
+### Aplicación Flutter
+
+La app está en `app_flutter/`. Sin `URL_API` usa los **datos de prueba** incluidos en la app; con `URL_API` consume la API FastAPI.
+
+```bash
+cd app_flutter
+flutter pub get
+
+# Modo de prueba (sin API)
+flutter run -d chrome
+
+# Con la API local (Uvicorn en el puerto 8000)
+flutter run -d chrome --web-port 8080 --dart-define=URL_API=http://127.0.0.1:8000
+flutter run -d windows --dart-define=URL_API=http://127.0.0.1:8000
+flutter run --dart-define=URL_API=http://10.0.2.2:8000   # emulador Android
+```
+
+Para un teléfono Android conectado por USB, primero ejecutar `adb reverse tcp:8000 tcp:8000` y usar `URL_API=http://127.0.0.1:8000`. Flutter web debe usar un puerto autorizado en `CAFETERIAS_CORS_ORIGINS` (por ejemplo, 8080).
+
+Cuentas de la versión de prueba (ficticias): `cliente@example.invalid`, `gestor@example.invalid` y `admin@example.invalid`, con la contraseña `contrasena-de-prueba`.
+
+**Pruebas y compilación:**
+
+```bash
+flutter analyze
+flutter test
+flutter build web --release
+flutter build apk --release
+flutter build windows   # solo en Windows
+```
+
+El flujo `.github/workflows/flutter-web-pages.yml` ejecuta el análisis y las pruebas, compila la versión web y la publica en GitHub Pages al integrar cambios de `app_flutter/` en `main`.
+
+**Versiones publicadas (datos de prueba):**
+- Web: <https://equipo-09-integrador-uaa-2026.github.io/proyecto-integrador-cafeterias-uaa-7c/>
+- APK de Android y ZIP de Windows: [Release v1.0.0](https://github.com/equipo-09-integrador-uaa-2026/proyecto-integrador-cafeterias-uaa-7c/releases/tag/v1.0.0), con instrucciones de instalación.
+
+**Documentación de Flutter:** [pruebas funcionales por plataforma](docs/flutter/pruebas_funcionales.md) y [recursos del dispositivo](docs/flutter/recursos_dispositivo.md).
+
 ## Flujo de trabajo en GitHub
 - `main` solo recibe cambios mediante Pull Request revisado por otro integrante.
 - Ramas: `feature/`, `fix/`, `docs/`, `test/`.
@@ -85,7 +124,7 @@ El entorno MongoDB analítico utiliza un archivo **independiente**: `backend/mon
 | Integrante | GitHub | Componente principal |
 |---|---|---|
 | Valeria Bernal Salcedo | @vabersal05 | Servicios Python |
-| Valeria Paola Chávez FLores | @Valerroska | Aplicación Flutter |
+| Valeria Paola Chávez Flores | @Valerroska | Aplicación Flutter |
 | Vanessa Carolina Torres Rojas | @carii-tr | Ingeniería de Datos |
 | Todas | @vabersal05 @Valerroska @carii-tr | Seguridad |
 
