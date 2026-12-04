@@ -265,7 +265,7 @@ void main() {
       await tester.pumpWidget(crearApp(sesion, ResponsablesFalsos()));
       await tester.pumpAndSettle();
 
-      expect(find.byTooltip('Administración general'), findsOneWidget);
+      expect(find.text('Administración general'), findsOneWidget);
     });
 
     testWidgets('Un cliente y un gestor no ven el acceso', (tester) async {
@@ -277,7 +277,7 @@ void main() {
         await tester.pumpWidget(crearApp(sesion, ResponsablesFalsos()));
         await tester.pumpAndSettle();
 
-        expect(find.byTooltip('Administración general'), findsNothing);
+        expect(find.text('Administración general'), findsNothing);
       }
     });
 
@@ -287,7 +287,7 @@ void main() {
       await tester.pumpWidget(crearApp(sesion, responsables));
       await tester.pumpAndSettle();
 
-      await tocar(tester, find.byTooltip('Administración general'));
+      await tocar(tester, find.text('Administración general'));
       await tocar(tester, find.text('Antojitos'));
 
       expect(find.text('Gestor de prueba'), findsOneWidget);
@@ -318,7 +318,7 @@ void main() {
       await tester.pumpWidget(crearApp(sesion, ResponsablesFalsos()));
       await tester.pumpAndSettle();
 
-      await tocar(tester, find.byTooltip('Administración general'));
+      await tocar(tester, find.text('Administración general'));
       await tocar(tester, find.text('Antojitos'));
       await tocar(tester, find.text('Asignar responsable'));
       await tester.enterText(

@@ -151,7 +151,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tocar(tester, find.byTooltip('Panel del responsable'));
+      await tocar(tester, find.text('Panel del responsable'));
       await tocar(tester, find.text('Indicadores'));
 
       expect(find.text('Pedidos por día'), findsOneWidget);
