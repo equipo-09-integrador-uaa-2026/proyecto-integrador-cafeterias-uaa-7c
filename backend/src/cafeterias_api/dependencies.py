@@ -29,6 +29,9 @@ from cafeterias_api.repositories.organizacion import RepositorioOrganizacionEnMe
 from cafeterias_api.repositories.pedidos import (
     RepositorioPedidosPostgres,
 )
+from cafeterias_api.repositories.pedidos_gestor import (
+    RepositorioPedidosGestorPostgres,
+)
 from cafeterias_api.repositories.perfil import (
     RepositorioPerfilPostgres,
 )
@@ -63,6 +66,7 @@ from cafeterias_api.services.foros import ServicioForos
 from cafeterias_api.services.indicadores import ServicioIndicadores
 from cafeterias_api.services.organizacion import ServicioOrganizacion
 from cafeterias_api.services.pedidos import ServicioPedidos
+from cafeterias_api.services.pedidos_gestor import ServicioPedidosGestor
 from cafeterias_api.services.perfil import ServicioPerfil
 from cafeterias_api.services.publicaciones_foro import (
     ServicioPublicacionesForo,
@@ -312,3 +316,12 @@ def crear_servicio_indicadores() -> ServicioIndicadores:
     return ServicioIndicadores(
         RepositorioIndicadoresPostgres(dsn)
     )
+
+def crear_servicio_pedidos_gestor() -> ServicioPedidosGestor:
+    """Conectar el panel de pedidos con la cuenta SQL de solo lectura."""
+    dsn = os.getenv("DATABASE_URL_INDICADORES")
+    if not dsn:
+        raise PersistenciaNoConfigurada(
+            "DATABASE_URL_INDICADORES es obligatoria para pedidos del gestor"
+        )
+    return ServicioPedidosGestor(RepositorioPedidosGestorPostgres(dsn))
