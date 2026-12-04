@@ -1,4 +1,3 @@
-
 name: cafeterias-python
 
 services:
@@ -14,18 +13,36 @@ services:
 
     environment:
       CAFETERIAS_UPLOAD_DIR: /app/uploads/productos
+      # Cache de Matplotlib/Pillow y temporales en tmpfs, no en la raiz de solo lectura.
+      MPLCONFIGDIR: /tmp/matplotlib
+      XDG_CACHE_HOME: /tmp/cache
 
     ports:
       - "127.0.0.1:8001:8000"
 
+    # Solo el volumen de imagenes y /tmp admiten escrituras.
+    read_only: true
     volumes:
       - imagenes_productos:/app/uploads/productos
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=128m,mode=1777
+
+    # Defensa en profundidad: no elevar privilegios ni requerir capacidades Linux.
+    user: "10001:10001"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+    # Limites conservadores para el laboratorio con Python, pandas y Matplotlib.
+    mem_limit: 1g
+    pids_limit: 128
 
     init: true
-
     restart: "no"
 
     healthcheck:
+      # Liveness sin consultar PostgreSQL; /ready comprueba la base por separado.
       test:
         - CMD
         - python
