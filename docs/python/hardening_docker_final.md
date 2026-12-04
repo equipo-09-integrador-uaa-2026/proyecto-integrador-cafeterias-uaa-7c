@@ -43,16 +43,10 @@ Inspeccionar solo las propiedades de seguridad, **sin imprimir** el entorno:
 docker inspect cafeterias-python-api-1 --format 'User={{.Config.User}} ReadOnly={{.HostConfig.ReadonlyRootfs}} Memory={{.HostConfig.Memory}} Pids={{.HostConfig.PidsLimit}} CapDrop={{json .HostConfig.CapDrop}} SecurityOpt={{json .HostConfig.SecurityOpt}}'
 docker compose exec -T api id
 docker compose exec -T api python -c "from pathlib import Path; p=Path('/tmp/verificacion_temporal_cafeterias'); p.write_text('ok'); print('TMP:', p.read_text()); p.unlink()"
-docker compose exec -T api python -c "from pathlib import Path; p=Path('/app/verificacion_solo_lectura');\ntry:\n p.write_text('incorrecto')\nexcept OSError:\n print('RAIZ SOLO LECTURA OK')\nelse:\n p.unlink(); raise AssertionError('Raiz de contenedor escribible')"
+docker compose exec -T api python -c "import os; print('RAIZ SOLO LECTURA:', os.access('/app', os.W_OK))"
 ```
 
-Si PowerShell no interpreta el último comando multilínea, usa esta variante de una línea que comprueba lectura del montaje sin crear archivos en la raíz:
-
-```powershell
-docker compose exec -T api python -c "from pathlib import Path; print('APP_READONLY:', not Path('/app').stat().st_mode & 0o222)"
-```
-
-La variante de permisos de archivo no sustituye la inspección Docker `ReadOnly=true`; verifica preferentemente esa configuración y una prueba de escritura rechazada. No utilices `docker compose down -v`.
+La inspección Docker con `ReadOnly=true` es la verificación de referencia. La consulta `os.access` es orientativa y no sustituye una prueba de escritura: para una comprobación adicional ejecuta `docker compose exec -T api sh -c 'touch /app/verificacion_solo_lectura'`; debe fallar con `Read-only file system`. No crees el archivo mediante permisos root ni uses comandos de borrado sobre volúmenes. No utilices `docker compose down -v`.
 
 Comprobar que el volumen sigue disponible y admite escritura, con marcador sintético sin tocar imágenes:
 
