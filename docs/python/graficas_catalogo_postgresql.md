@@ -41,19 +41,17 @@ docker compose -f compose.yaml -f compose.tls.yaml up -d --build --force-recreat
 docker compose ps
 ```
 
-3. Crear las gráficas **dentro del contenedor**, usando `DATABASE_URL` del entorno privado y el certificado TLS montado. El almacenamiento temporal de Docker está habilitado en `/tmp` y no requiere cambiar el modo de solo lectura del contenedor:
-
-```powershell
-docker compose -f compose.yaml -f compose.tls.yaml exec -T api python -m cafeterias_api.etl.graficas_catalogo_postgresql --salida /tmp/graficas_catalogo_real
-```
-
-4. Copiar los resultados a tu computadora:
+3. Crear las gráficas **directamente en una carpeta del host Windows** mediante un contenedor de tarea temporal. Se usa la misma imagen y las conexiones PostgreSQL/TLS, sin modificar el contenedor API en ejecución ni la base:
 
 ```powershell
 New-Item -ItemType Directory -Force -Path .\generated\graficas_catalogo_real | Out-Null
-docker cp cafeterias-python-api-1:/tmp/graficas_catalogo_real/. .\generated\graficas_catalogo_real
+
+docker compose -f compose.yaml -f compose.tls.yaml run --rm --no-deps -T -v "${PWD}/generated/graficas_catalogo_real:/salida" api python -m cafeterias_api.etl.graficas_catalogo_postgresql --salida /salida
+
 Get-ChildItem .\generated\graficas_catalogo_real
 ```
+
+El resultado esperado es **tres PNG y `resumen_catalogo.csv`**. Esta técnica evita `docker cp`: Docker no permite copiar directamente desde el montaje `tmpfs` de `/tmp`. La tarea temporal desaparece por `--rm` y no altera la API principal. Si ya se generaron archivos bajo `/tmp`, pueden permanecer allí hasta reiniciar el contenedor; no es necesario recuperarlos para acreditar el requisito si se regeneran mediante la tarea temporal.
 
 Deben generarse **tres PNG** y `resumen_catalogo.csv`. Este último contiene los valores agregados derivados de PostgreSQL sin datos personales.
 
