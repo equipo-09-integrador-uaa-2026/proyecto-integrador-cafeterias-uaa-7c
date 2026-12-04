@@ -456,7 +456,10 @@ Los antecedentes de failover, partición de red, resincronización, cifrado en r
 - Bitácora IA: `docs/bitacora_ia.md`.
 - Registro de decisiones: `docs/registro_decisiones.md`.
 
-Las evidencias originales se encuentran pendientes de clasificación, revisión y publicación.
+
+Se incorporaron 182 evidencias PNG originales, clasificadas y renombradas de manera consecutiva del 001 al 182.
+Las evidencias se encuentran disponibles en la [carpeta de evidencias del Issue #204](../../docs/ingenieria/evidencias_ingenieria/issue_204/).
+
 
 ## 17. Conclusión
 

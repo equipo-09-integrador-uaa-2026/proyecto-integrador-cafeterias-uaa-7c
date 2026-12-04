@@ -10040,9 +10040,13 @@ No se establece una clasificación CP o AP absoluta para toda la infraestructura
 - **Bitácora IA:** `docs/bitacora_ia.md`.
 - **Antecedentes:** Actividades DAT desarrolladas durante las entregas anteriores.
 
-La ejecución utilizó identificadores de verificación hasta P98 y una numeración provisional de evidencias hasta INT03-204.
 
-El inventario definitivo de capturas se incorporará después de su revisión y clasificación.
+La ejecución utilizó identificadores de verificación hasta P98.
+Se recibieron, clasificaron y renombraron 182 evidencias PNG originales, sin duplicados exactos ni archivos descartados.
+Las imágenes se organizaron en once bloques experimentales y se incorporaron al repositorio mediante una numeración definitiva consecutiva del 001 al 182.
+La clasificación de evidencias se encuentra documentada en el apartado 31 del documento técnico de INT-03.
+[Evidencias experimentales del Issue #204](ingenieria/evidencias_ingenieria/issue_204/).
+
 
 ### Conclusión
 

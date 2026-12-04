@@ -867,7 +867,6 @@ La resolución de estas dependencias requiere trabajo coordinado entre las integ
 - Ausencia de pruebas exhaustivas de concurrencia.
 - Ausencia de validación independiente por otra integrante.
 - Ausencia de garantías generales de RPO y RTO.
-- Evidencias gráficas pendientes de clasificación final.
 
 Los resultados corresponden al alcance experimental documentado.
 
@@ -885,27 +884,52 @@ No constituyen una certificación de seguridad, disponibilidad o preparación pa
 | Bitácora IA | ../bitacora_ia.md |
 | Registro de decisiones | ../registro_decisiones.md |
 
+
 ## 31. Evidencias experimentales
 
-Las evidencias se organizarán en:
+Se organizaron 182 capturas PNG originales correspondientes a la implementación, configuración y verificación experimental de INT-03.
+Las imágenes fueron clasificadas cronológicamente y renombradas mediante identificadores consecutivos del 001 al 182, conservando su contenido original.
 
-`docs/ingenieria/evidencias_ingenieria/issue_204/`
+### 31.1. Resultados de clasificación
 
-Durante la ejecución se estableció una numeración provisional hasta INT03-204.
+| Indicador | Resultado |
+|---|---:|
+| Capturas originales recibidas | 182 |
+| Capturas seleccionadas | 182 |
+| Capturas renombradas | 182 |
+| Duplicados exactos | 0 |
+| Imágenes descartadas | 0 |
 
-La cantidad definitiva de imágenes, su correspondencia con las pruebas y sus nombres se determinarán después de revisar las capturas originales.
+### 31.2. Distribución de evidencias
 
-La clasificación deberá considerar:
+| Identificadores | Cantidad | Bloque experimental |
+|---|---:|---|
+| 001–032 | 32 | Inventario y diagnóstico inicial |
+| 033–057 | 25 | Respaldos y restauración PostgreSQL |
+| 058–081 | 24 | Instalación del modelo y replicación |
+| 082–099 | 18 | Fragmentación, pedidos y reconstrucción |
+| 100–116 | 17 | Roles, privilegios y autorización |
+| 117–138 | 22 | Certificados y configuración TLS |
+| 139–146 | 8 | Aislamiento HBA y autenticación SCRAM |
+| 147–153 | 7 | Cifrado WAL, disponibilidad y recuperación |
+| 154–162 | 9 | MongoDB, Python y alimentación analítica |
+| 163–172 | 10 | Respaldo y restauración MongoDB |
+| 173–182 | 10 | Conciliación y sincronización de referencias |
+| **Total** | **182** | |
 
-- Correspondencia con la prueba realizada.
-- Legibilidad.
-- Conservación de la evidencia original.
-- Ausencia de duplicados innecesarios.
-- Ausencia de credenciales y claves privadas visibles.
-- Resultados positivos y negativos relevantes.
-- Trazabilidad con los scripts implementados.
+### 31.3. Ubicación
 
-El inventario definitivo de evidencias se incorporará posteriormente.
+Las evidencias se encuentran disponibles en:
+
+[Consultar las 182 evidencias experimentales de INT-03](evidencias_ingenieria/issue_204/).
+
+### 31.4. Consideraciones
+
+La numeración provisional utilizada durante la ejecución llegó hasta 204. Sin embargo, se recibieron 182 archivos originales, por lo que se estableció una numeración definitiva consecutiva.
+La cantidad de capturas no equivale a la cantidad de pruebas realizadas, debido a que algunas imágenes documentan varias verificaciones.
+Se conservaron los archivos originales sin modificar su contenido.
+La revisión y clasificación de las imágenes no constituye una auditoría exhaustiva de secretos ni una validación independiente de la infraestructura.
+
 
 ## 32. Trazabilidad
 
