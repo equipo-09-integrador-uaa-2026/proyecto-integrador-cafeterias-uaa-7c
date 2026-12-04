@@ -32,6 +32,7 @@ app = FastAPI(
     description="Backend del sistema de cafeterías universitarias",
     version="0.1.0",
     docs_url=None,
+    redoc_url=None,
 )
 
 configurar_auditoria()
