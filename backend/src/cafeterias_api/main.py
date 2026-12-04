@@ -32,6 +32,9 @@ app = FastAPI(
     description="Backend del sistema de cafeterías universitarias",
     version="0.1.0",
     docs_url=None,
+    # El proyecto usa su propia auditoria; desactivar telemetria nativa evita
+    # errores por incompatibilidad de firmas en OpenTelemetry/fastapi.
+    telemetry={"tracing": False, "metrics": False, "logs": False, "auto_configure": False},
 )
 
 configurar_auditoria()
