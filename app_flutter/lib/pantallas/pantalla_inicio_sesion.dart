@@ -30,6 +30,7 @@ class _PantallaInicioSesionState extends State<PantallaInicioSesion> {
 
     final sesion = ProveedorSesion.de(context);
     final navegador = Navigator.of(context);
+    final mensajero = ScaffoldMessenger.of(context);
 
     setState(() {
       _cargando = true;
@@ -39,6 +40,9 @@ class _PantallaInicioSesionState extends State<PantallaInicioSesion> {
     try {
       await sesion.iniciar(_correo.text.trim(), _contrasena.text);
       navegador.pop();
+      mensajero.showSnackBar(
+        SnackBar(content: Text('Sesión iniciada como ${sesion.usuario}.')),
+      );
     } on ErrorDatos catch (error) {
       setState(() => _error = error.mensaje);
     } catch (_) {
