@@ -75,4 +75,53 @@ class AutenticacionRepositorioApi implements AutenticacionRepositorio {
       return null;
     }
   }
+
+  @override
+  Future<void> registrar({
+    required String nombre,
+    required String correo,
+    required String contrasena,
+  }) async {
+    final http.Response respuesta;
+    try {
+      respuesta = await _cliente
+          .post(
+            Uri.parse('$urlBase/api/v1/auth/registro'),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({
+              'nombre': nombre,
+              'correo': correo,
+              'contrasena': contrasena,
+            }),
+          )
+          .timeout(_tiempoMaximo);
+    } on TimeoutException {
+      throw const ErrorDatos(
+        'El servidor tardó demasiado en responder. Inténtalo de nuevo.',
+      );
+    } catch (_) {
+      throw const ErrorDatos(
+        'No hay conexión con el servidor. Revisa tu conexión e inténtalo '
+        'de nuevo.',
+      );
+    }
+
+    if (respuesta.statusCode == 409) {
+      throw const ErrorDatos(
+        'Ese correo ya está registrado. Inicia sesión o usa otro correo.',
+      );
+    }
+    if (respuesta.statusCode == 422) {
+      throw const ErrorDatos(
+        'Algún dato no es válido. Revisa el nombre, el correo y que la '
+        'contraseña tenga al menos 12 caracteres.',
+      );
+    }
+    if (respuesta.statusCode != 201) {
+      throw ErrorDatos(
+        'El servidor respondió con un error (${respuesta.statusCode}). '
+        'Inténtalo más tarde.',
+      );
+    }
+  }
 }
