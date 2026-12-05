@@ -1,0 +1,91 @@
+Diagnóstico final de INT-07, 05/12/2026. Extractos de salida aportada por la responsable. Los códigos 1 son esperados por falta de infraestructura distribuida.
+Se omitieron tramos y se sustituyeron rutas de los prompts.
+
+Archivo                Sintaxis
+-------                --------
+aplicaciones.ps1       OK
+comun.ps1              OK
+detener_proyecto.ps1   OK
+docker_int07.ps1       OK
+estado_int07.ps1       OK
+iniciar_proyecto.ps1   OK
+verificar_proyecto.ps1 OK
+
+
+PS [repositorio]> foreach ($modo in @("Uvicorn", "Docker")) {
+>>     & .\scripts\arranque\iniciar_proyecto.ps1 `
+>>         -ModoApi $modo `
+>>         -SoloDiagnostico
+>>
+>>     Write-Host "Modo $modo - Codigo: $LASTEXITCODE"
+>> }
+=== CAFETERIAS UAA - INT-07 / ARRANQUE DEL ENTORNO INTEGRADO ===
+Modo API: Uvicorn | Puerto: 8000
+SOLO DIAGNOSTICO: no se iniciaran servicios.
+[OK] docker
+[OK] flutter
+[OK] Python virtual
+[OK] MongoDB .env
+
+Servicio Contenedor                     Estado  Volumen
+-------- ----------                     ------  -------
+N0       cafeterias-dat11-n0            ausente no-verificado
+N1       cafeterias-dat11-n1            ausente no-verificado
+N2       cafeterias-dat11-n2            ausente no-verificado
+N3       cafeterias-dat11-n3            ausente no-verificado
+N1-R     cafeterias-dat12-n1r           ausente no-verificado
+MongoDB  cafeterias-analitica-mongodb-1 running correcto
+
+
+[ERROR] Falta .env.int04.
+[ERROR] N0: contenedor o volumen no autorizado; no se creara ni recreara.
+[ERROR] N1: contenedor o volumen no autorizado; no se creara ni recreara.
+[ERROR] N2: contenedor o volumen no autorizado; no se creara ni recreara.
+[ERROR] N3: contenedor o volumen no autorizado; no se creara ni recreara.
+[ERROR] N1-R: contenedor o volumen no autorizado; no se creara ni recreara.
+ARRANQUE CANCELADO ANTES DE INICIAR SERVICIOS.
+Modo Uvicorn - Codigo: 1
+=== CAFETERIAS UAA - INT-07 / ARRANQUE DEL ENTORNO INTEGRADO ===
+Modo API: Docker | Puerto: 8002
+SOLO DIAGNOSTICO: no se iniciaran servicios.
+[OK] docker
+[OK] flutter
+[OK] Python virtual
+[OK] MongoDB .env
+
+Servicio Contenedor                     Estado  Volumen
+-------- ----------                     ------  -------
+N0       cafeterias-dat11-n0            ausente no-verificado
+N1       cafeterias-dat11-n1            ausente no-verificado
+N2       cafeterias-dat11-n2            ausente no-verificado
+N3       cafeterias-dat11-n3            ausente no-verificado
+N1-R     cafeterias-dat12-n1r           ausente no-verificado
+MongoDB  cafeterias-analitica-mongodb-1 running correcto
+
+
+[ERROR] Falta .env.int04.
+[ERROR] N0: contenedor o volumen no autorizado; no se creara ni recreara.
+[ERROR] N1: contenedor o volumen no autorizado; no se creara ni recreara.
+[ERROR] N2: contenedor o volumen no autorizado; no se creara ni recreara.
+[ERROR] N3: contenedor o volumen no autorizado; no se creara ni recreara.
+[ERROR] N1-R: contenedor o volumen no autorizado; no se creara ni recreara.
+ARRANQUE CANCELADO ANTES DE INICIAR SERVICIOS.
+Modo Docker - Codigo: 1
+
+--- Extracto siguiente ---
+
+PS [repositorio]> & .\scripts\arranque\detener_proyecto.ps1
+=== CAFETERIAS UAA - INT-07 / DETENCION CONTROLADA ===
+No existe registro de servicios gestionados. No se detendra ningun servicio.
+PS [repositorio]>
+PS [repositorio]> Write-Host "Codigo de salida: $LASTEXITCODE"
+Codigo de salida: 0
+PS [repositorio]>
+PS [repositorio]> Test-Path backend/.env.int07.docker
+False
+PS [repositorio]>
+PS [repositorio]> Invoke-RestMethod http://127.0.0.1:8001/ready
+
+estado modo       postgresql
+------ ----       ----------
+listo  postgresql disponible
