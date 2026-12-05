@@ -9,6 +9,7 @@
 **Responsable de la actividad:** Valeria Paola Chávez Flores
 
 **Issues:** #52 (análisis original) y #221 (actualización)
+
 **Estado:** Análisis actualizado con los controles implementados después de la segunda entrega; revisión del equipo solicitada en el PR de la actualización.
 
 ## 1. Alcance y método
@@ -63,7 +64,7 @@ Al igual que el inventario, la evaluación considera el sistema integrado previs
 | I-01 | Un responsable modifica productos o precios de otro establecimiento | ACT-02, ACT-03 | B | A | M | Autorización por establecimiento en la API; pruebas de acceso indebido | Implementado y validado localmente (SEG-15) |
 | I-02 | Precios inválidos o alterados | ACT-01, ACT-02, ACT-03 | B | M | B | Validación en Flutter y en la API; precios en centavos | Implementado en prototipos (FL-16; validaciones de Python) |
 | I-03 | Disponibilidad desactualizada al hacer un pedido | ACT-02, ACT-04, ACT-05 | B | M | B | La API revalida la disponibilidad antes de registrar el pedido | Implementado en la API (registro de pedidos con transacción SERIALIZABLE) |
-| I-04 | Pedido duplicado o alterado, o con productos de varios establecimientos | ACT-01, ACT-02, ACT-03, ACT-14 | B | M | B | Regla de un establecimiento por pedido; transacciones; función y trigger de total | Implementado en Flutter y en la API |
+| I-04 | Pedido duplicado o alterado, o con productos de varios establecimientos | ACT-01, ACT-02, ACT-03, ACT-14 | M | M | M | Regla de un establecimiento por pedido; transacciones; función y trigger de total; protección contra el registro doble del mismo pedido | Implementado en Flutter y en la API para productos repetidos, productos de otro establecimiento y precios; protección contra el registro doble no acreditada |
 | I-05 | Inyección SQL o datos maliciosos en formularios y foros | ACT-02, ACT-03 | B | A | M | Entradas validadas, consultas parametrizadas, moderación | Consultas parametrizadas y validación de entradas validadas (SEG-29); moderación de foros no evaluada |
 | I-06 | Código o configuración incorrecta sugerida por IA | ACT-07, ACT-10, ACT-12 | M | M | M | Revisión, pruebas automatizadas, auditoría de dependencias, bitácora de IA | Ver análisis detallado en SEG-06 |
 | I-07 | Datos inconsistentes por replicación asíncrona o por promover una réplica atrasada | ACT-04, ACT-05 | M | A | A | Postura CAP de consistencia en escrituras críticas; promoción controlada | Replicación experimental N1 → N1-R (DEC-017); promoción pendiente |
@@ -73,7 +74,7 @@ Al igual que el inventario, la evaluación considera el sistema integrado previs
 - **I-01:** La API y la base de datos tienen integridad Alta en SEG-01. SEG-15 validó que un responsable no puede crear, editar ni cambiar el precio o la disponibilidad de productos de otro establecimiento, y que un producto compartido no puede editarse de forma global. Por eso la probabilidad baja a Baja.
 - **I-02:** Flutter y la API ya validan el formato y el rango del precio, y los precios se manejan en centavos para evitar errores de redondeo, por lo que la probabilidad es Baja. El impacto es Medio porque el pago se realiza en el mostrador, donde puede corregirse un precio mal publicado.
 - **I-03:** Al registrar un pedido, la API vuelve a consultar la disponibilidad de cada producto dentro de la misma transacción SERIALIZABLE y rechaza el pedido si alguno ya no está disponible (`backend/src/cafeterias_api/repositories/pedidos.py`). La probabilidad baja a Baja. El impacto sigue siendo Medio porque el sistema no realiza cobros.
-- **I-04:** Además del carrito de Flutter, la API rechaza pedidos vacíos, productos duplicados y productos que no pertenecen al establecimiento, y toma el precio del menú en la base de datos en lugar del que envía el cliente. El total se calcula con la función y el trigger de PostgreSQL. La probabilidad baja a Baja.
+- **I-04:** Este riesgo incluye dos situaciones distintas. La primera, un pedido con productos repetidos, de otro establecimiento o con precios alterados, ya está controlada: además del carrito de Flutter, la API rechaza pedidos vacíos, productos duplicados dentro del mismo pedido y productos que no pertenecen al establecimiento, y toma el precio del menú en la base de datos en lugar del que envía el cliente; el total se calcula con la función y el trigger de PostgreSQL. La segunda, que el mismo pedido se registre dos veces por un doble envío o un reintento de conexión, no se comprobó: las transacciones aseguran que cada pedido se guarde completo, pero no impiden que dos solicitudes iguales creen dos pedidos. Por eso la probabilidad se mantiene en Media. El impacto es Medio porque el sistema no realiza cobros y el establecimiento puede cancelar un pedido repetido.
 - **I-05:** Una inyección podría alterar o borrar datos de la base de datos, cuya integridad es Alta. SEG-29 comprobó con pruebas negativas que la API usa consultas parametrizadas y rechaza estructuras inesperadas, sin cambios en el catálogo. La probabilidad baja a Baja; la moderación del contenido de los foros no se evaluó en esa actividad.
 - **I-06:** Las pruebas automatizadas, Ruff, Bandit, pip-audit y la revisión de cambios reducen el riesgo, pero el código sugerido por IA puede contener errores difíciles de detectar. El análisis detallado está en SEG-06.
 - **I-07:** La replicación de N1 a N1-R es asíncrona: si N1 falla antes de copiar un pedido recién confirmado y se promueve N1-R, ese pedido podría perderse. Por eso DEC-009 prioriza la consistencia en escrituras críticas. El impacto es Alto porque afecta pedidos ya confirmados.
@@ -94,7 +95,7 @@ Normas revisadas para el proyecto. La vigencia de las leyes de protección de da
 
 Después de la actualización, los riesgos de nivel Alto se reducen a tres: C-03, C-04 e I-07. Los tres tienen controles probados en local o en laboratorio, pero dependen del entorno compartido: falta probar HTTPS desde Android, Windows y el servidor definitivo (C-03), aplicar el firewall en los nodos reales (C-04) y definir una promoción controlada de réplicas que no pierda pedidos confirmados (I-07).
 
-El control de acceso, que en la segunda entrega era la prioridad, ya está implementado y validado: la autenticación (SEG-14) y la autorización por establecimiento (SEG-15) bajaron C-01, C-06 e I-01 a nivel Medio, y su impacto sigue siendo Alto porque protegen datos personales y precios. Las pruebas de inyección (SEG-29) bajaron I-05 a Medio, y la validación de pedidos en la API bajó I-03 e I-04 a nivel Bajo. Los riesgos de secretos (C-05) y de precios inválidos (I-02) mantienen sus controles verificados.
+El control de acceso, que en la segunda entrega era la prioridad, ya está implementado y validado: la autenticación (SEG-14) y la autorización por establecimiento (SEG-15) bajaron C-01, C-06 e I-01 a nivel Medio, y su impacto sigue siendo Alto porque protegen datos personales y precios. Las pruebas de inyección (SEG-29) bajaron I-05 a Medio, y la revalidación de disponibilidad en la API bajó I-03 a nivel Bajo. I-04 se mantiene en Medio: la API ya rechaza productos repetidos, productos de otro establecimiento y precios alterados, pero no se comprobó una protección contra el registro doble del mismo pedido. Los riesgos de secretos (C-05) y de precios inválidos (I-02) mantienen sus controles verificados.
 
 En el aspecto legal, el uso exclusivo de datos sintéticos permite desarrollar y probar el sistema sin tratar datos personales reales. Si el sistema se utilizara con personas reales, el equipo debería publicar un aviso de privacidad, obtener el consentimiento y atender los derechos de las personas titulares conforme a la LFPDPPP; si lo adoptara la UAA, aplicarían la Ley General y la ley estatal de Aguascalientes. Las pruebas de seguridad se limitan a infraestructura propia y autorizada, y las herramientas utilizadas cuentan con licencias que permiten su uso académico.
 
@@ -116,7 +117,7 @@ Esta actualización atiende los comentarios de la revisión del 03/12/2026. La r
 | Integrante | Revisó | Fecha | Comentarios |
 |---|---|---|---|
 | Valeria Paola Chávez Flores | Sí | 04/12/2026 | Actualización de estados de controles, niveles de riesgo, conclusiones y marco legal. |
-| Valeria Bernal Salcedo | Pendiente | | |
+| Valeria Bernal Salcedo | Sí | 04/12/2026 | Solicitó distinguir en I-04 los productos repetidos dentro de un pedido (control implementado) del registro doble de un mismo pedido por doble envío o reintento (protección no acreditada). Se ajustaron la fila de I-04, su justificación y las conclusiones. |
 | Vanessa Carolina Torres Rojas | Pendiente | | |
 
 ## Referencias
