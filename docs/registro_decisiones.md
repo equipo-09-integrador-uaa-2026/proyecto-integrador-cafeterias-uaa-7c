@@ -10464,3 +10464,22 @@ Los resultados acreditan conectividad cifrada, enrutamiento por campus, creació
 Las 683 pruebas de regresión aprobadas respaldan la conservación de las funcionalidades existentes cubiertas por dichas pruebas.
 
 INT-04 constituye un avance satisfactorio en la integración de Ingeniería de Datos, Python y Seguridad, sin declarar todavía la finalización de la integración completa con Flutter y MongoDB ni la disponibilidad de una infraestructura de producción.
+
+### Actualización de validación complementaria
+
+Se incorporaron los cambios recientes de main y se resolvió el conflicto de la bitácora IA conservando las aportaciones del equipo.
+
+Resultados adicionales:
+
+- 709 pruebas de regresión aprobadas antes de las correcciones de Ruff.
+- Análisis estático Ruff sin errores.
+- Sincronización automática de precios y disponibilidad desde N0 hacia N1.
+- Pedido de $79.00 correctamente calculado y almacenado.
+- Rechazo de productos no disponibles mediante HTTP 409.
+- Idempotencia comprobada mediante tres solicitudes consecutivas y comparación de cantidades de registros.
+- Restauración del precio y disponibilidad originales.
+- Inventario actualizado a 60 evidencias PNG.
+
+Se mantienen las limitaciones relativas a recuperación ante indisponibilidad, reintentos automáticos, conciliación de fallos parciales y pruebas específicas de enrutamiento inválido.
+
+La validación realizada respalda el funcionamiento de la integración distribuida dentro de los escenarios comprobados.

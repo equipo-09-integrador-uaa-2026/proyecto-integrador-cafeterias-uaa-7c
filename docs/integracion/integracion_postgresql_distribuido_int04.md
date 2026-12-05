@@ -116,3 +116,32 @@ La prueba de compatibilidad de modos verifica `/health`, no una sesión real en 
 ## 9. Conclusión
 
 Se comprobó el flujo central de INT-04: FastAPI crea, consulta y actualiza pedidos en PostgreSQL fragmentado por campus, conserva referencias e historial, aplica autorización por perfil y reconstruye la consulta global con importes conciliados. El cierre del issue debe reflejar este alcance comprobado y sus límites, sin atribuir resultados a pruebas no realizadas.
+
+## Pruebas complementarias y validación posterior a la integración de main
+
+Fecha: 04/12/2026.
+
+| Comprobación | Resultado |
+|---|---|
+| Regresión posterior al merge | 709 pruebas aprobadas, 0 fallidas y 5 advertencias |
+| Análisis estático Ruff | All checks passed! |
+| Sincronización automática de precio | N0 y N1 actualizaron el precio de $35.50 a $39.50 |
+| Pedido con precio actualizado | 7900 centavos, persistidos en N1 como $79.00 |
+| Sincronización de disponibilidad | Producto desactivado en N0 y sincronizado automáticamente en N1 |
+| Rechazo de producto no disponible | HTTP 409 |
+| Idempotencia de sincronización | Tres solicitudes rechazadas sin incrementar los registros |
+| Aislamiento de fragmentos | N2 y N3 permanecieron sin modificaciones |
+| Restauración de datos | Precio de $35.50 y disponibilidad activa restaurados en N0 y N1 |
+
+### Evidencias
+
+Se dispone de 60 capturas PNG en `docs/integracion/evidencias/int04/`, excluyendo las capturas con información potencialmente sensible.
+
+### Limitaciones pendientes
+
+- No se comprobó la recuperación del backend ante la caída de un nodo.
+- No se implementaron reintentos automáticos ni conciliación integral de fallos parciales.
+- No se ejecutaron pruebas específicas de enrutamiento inválido.
+- No se incorporaron nuevas pruebas unitarias específicas de los repositorios distribuidos.
+- La sincronización se realiza bajo demanda hacia el fragmento correspondiente; no constituye una propagación inmediata global.
+
