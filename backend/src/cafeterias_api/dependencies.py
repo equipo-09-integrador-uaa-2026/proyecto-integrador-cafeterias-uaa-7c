@@ -340,7 +340,11 @@ def crear_servicio_pedidos_gestor() -> ServicioPedidosGestor:
         return ServicioPedidosGestor(
             RepositorioPedidosGestorDistribuido()
         )
-    return ServicioPedidosGestor(RepositorioPedidosGestorPostgres(dsn))
+    dsn = obtener_dsn("DATABASE_URL_INDICADORES")
+
+    return ServicioPedidosGestor(
+        RepositorioPedidosGestorPostgres(dsn)
+    )
 
 def crear_servicio_analisis_catalogo() -> ServicioAnalisisCatalogo:
     """Preparar el analisis global con datos reales y roles de solo lectura."""
