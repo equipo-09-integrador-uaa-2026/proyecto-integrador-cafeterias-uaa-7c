@@ -10880,22 +10880,17 @@ La revisión visual no constituye una auditoría exhaustiva de secretos.
 ### Actividades posteriores
 
 Se decidió separar la carga de datos sintéticos de la automatización del arranque del proyecto.
-
 La preparación de scripts para iniciar, verificar, detener y recuperar la infraestructura completa se gestionará mediante una integración independiente.
-
 Los siguientes issues de integración podrán actualizar dichos scripts conforme se incorporen servicios, dependencias y configuraciones.
-
 También deberá verificarse la integración completa de Seguridad con Ingeniería de Datos, Python y Flutter.
-
 La demostración final se realizará desde el equipo local designado, procurando conservar los datos y configuraciones comprobados.
 
 ### Conclusión
 
 La decisión adoptada permitió preparar un conjunto de datos sintéticos representativo sobre la infraestructura PostgreSQL distribuida existente.
-
 Los resultados respaldan la integridad de la carga, la fragmentación por campus, la sincronización de referencias, la replicación física y los principales flujos de integración mediante FastAPI y Flutter.
-
 La implementación de INT-06 se considera satisfactoria dentro del alcance comprobado, sin declarar como ejecutadas las pruebas complementarias pendientes ni la integración completa de las cuatro materias.
+
 ## Actualización de cierre Python — 05/12/2026
 
 Seguimiento de DEC-036, DEC-044 y DEC-059 (sin crear una decisión nueva): se conserva la analítica documental sintética independiente de las transacciones, el volumen nombrado para imágenes y la distinción entre verificación local y distribuida. La evidencia del 05/12/2026 acredita 100 000 eventos contrastados con pandas, HTTP 200 de una imagen antes y después de recrear la API y 718 pruebas sobre main `b134dc0`. No se amplía el alcance ni se modifican nodos. El equipo debe confirmar cualquier cambio futuro de diseño. Referencia: [cierre final Python](python/cierre_final_python.md), Issue #210.
@@ -10906,13 +10901,12 @@ Seguimiento de DEC-036, DEC-044 y DEC-059 (sin crear una decisión nueva): se co
 - **Responsable:** Vanessa Carolina Torres Rojas.
 - **Actividad:** INT-08.
 - **Issue:** #242.
-- **Estado:** Implementación validada localmente; integración definitiva pendiente.
+- **Estado:** Implementación integrada en main; conciliación con INT-07 realizada y arranque seguro validado localmente.
 - **Antecedentes:** DEC-058, DEC-059, DEC-060 e INT-07 (DEC-061).
 
 ### Decisión
 
 Adoptar una arquitectura de exposición local restringida, conexiones TLS verificadas, autenticación SSH mediante llaves Ed25519 y reutilización no destructiva de la infraestructura distribuida.
-
 Mantener una instancia SSH independiente, un túnel con destinos restringidos, un puente autorizado entre WSL2 y FastAPI y MongoDB con requireTLS, conservando los volúmenes y datos existentes.
 
 ### Alternativas descartadas
@@ -10958,13 +10952,99 @@ La validación no acredita monitoreo IDS continuo, NFLOG integrado, bloqueo desd
 - **Fecha:** 2026-12-05.
 - **Responsable(s):** Valeria Bernal Salcedo; coordinación de validación con Vanessa Carolina Torres Rojas.
 - **Estado:** Propuesta implementada; pruebas locales satisfactorias; aceptación del equipo y validación distribuida pendientes.
-- **Contexto:** INT-03, INT-04 e INT-06 dejaron infraestructura PostgreSQL distribuida, MongoDB y datos sintéticos preparados en el equipo de demostración. Se requiere operar ese entorno sin volver a inicializarlo. El equipo Python posee un entorno local distinto y Docker FastAPI comprobado.
-- **Alternativas consideradas:**
-  1. Arranque manual independiente de cada servicio: flexible, pero propenso a omisiones, selección de modo incorrecto y duplicación de procesos.
-  2. Compose único que cree o reconstruya toda la infraestructura: facilita instalaciones nuevas, pero puede interferir con volúmenes, configuraciones y bases existentes; no corresponde al arranque habitual de la demostración.
-  3. Scripts de operación sobre infraestructura previamente preparada, con diagnóstico, registro de identidad y dos modalidades de FastAPI: conserva los recursos y separa preparación de operación, a cambio de mantener comprobaciones y coordinación del entorno.
-- **Decisión tomada:** Implementar la tercera alternativa. Uvicorn permanece como opción predeterminada (8000); Docker distribuido es opcional (8002) y reutiliza la red existente con nombres internos de los nodos y TLS `verify-full`. Flutter utiliza `URL_API` y puerto 8081. La configuración privada Docker se deriva de `.env.int04` sin modificarlo y sin publicar secretos. Las imágenes se montan desde el directorio existente del entorno de demostración, manteniendo independiente el volumen del Docker local. Los contenedores de datos existentes se inician por identidad, no se recrean; la API Docker dedicada puede crearse sin recreación automática. La detención conserva recursos preexistentes y exige cierre ordenado de aplicaciones locales y ausencia de clientes externos.
-- **Justificación con datos del sistema:** Cuatro nodos primarios, una réplica física, MongoDB y 20 conexiones técnicas de INT-04 más alias central. El laboratorio local comprobó 5/5 PNG, WebP HTTP 200 antes/después, conexión autenticada MongoDB, sintaxis de siete scripts PowerShell, cancelación segura con código 1 y detención sin registro con código 0. Compose distribuido superó la validación estructural; el generador pasó pruebas ficticias y el CI Python de `b0b3fbf` concluyó satisfactoriamente. No se ha acreditado el arranque distribuido completo.
-- **Consecuencias / riesgos:** Se reduce el número de pasos manuales y se preserva la infraestructura poblada. La operación depende de contenedores, volúmenes, CA, rutas y credenciales existentes; no instala un entorno vacío. El montaje compartido de imágenes y la red requieren comprobación efectiva en el equipo de demostración. Un estado pendiente o configuración incompatible exige conciliación manual. El registro local no protege frente a cambios externos; los tiempos de espera no interrumpen necesariamente llamadas bloqueadas. El mecanismo no implementa failover, restauración automática ni los controles transversales de INT-08.
-- **Medidas de control:** Preflight antes de iniciar; montajes e identidad verificados; consultas de lectura; TLS y SCRAM existentes; hardening de API Docker; exclusión de secretos; no detener recursos ajenos ni ejecutar cargas, migraciones, promociones o limpieza de volúmenes. Conservar respaldo existente y coordinar las pruebas positivas de detención.
-- **Trazabilidad:** Issue #240; PR #243 (abierto); rama `feature/int07-arranque-proyecto`; commits `116dd10`, `151dbdd`, `9369756` y `b0b3fbf`; [informe INT-07](integracion/arranque_proyecto_int07.md); [guía de ejecución](../scripts/arranque/README.md); relación con DEC-058, DEC-059, DEC-060 e Issue #242 (INT-08).
+
+### Contexto
+
+INT-03, INT-04 e INT-06 dejaron infraestructura PostgreSQL distribuida, MongoDB y datos sintéticos preparados en el equipo de demostración.
+
+Se requiere operar ese entorno sin volver a inicializarlo. El equipo Python posee un entorno local distinto y Docker FastAPI comprobado.
+
+### Alternativas consideradas
+
+1. **Arranque manual independiente de cada servicio:** flexible, pero propenso a omisiones, selección de modo incorrecto y duplicación de procesos.
+
+2. **Compose único que cree o reconstruya toda la infraestructura:** facilita instalaciones nuevas, pero puede interferir con volúmenes, configuraciones y bases existentes; no corresponde al arranque habitual de la demostración.
+
+3. **Scripts de operación sobre infraestructura previamente preparada:** incorpora diagnóstico, registro de identidad y dos modalidades de FastAPI. Conserva los recursos y separa preparación de operación, a cambio de mantener comprobaciones y coordinación del entorno.
+
+### Decisión tomada
+
+Implementar la tercera alternativa, utilizando scripts de operación sobre la infraestructura previamente preparada.
+
+Se establecen las siguientes condiciones:
+
+- Uvicorn permanece como opción predeterminada (puerto 8000).
+- Docker distribuido es opcional (puerto 8002) y reutiliza la red existente con nombres internos de los nodos y TLS `verify-full`.
+- Flutter utiliza `URL_API` y el puerto 8081.
+- La configuración privada Docker se deriva de `.env.int04` sin modificarlo y sin publicar secretos.
+- Las imágenes se montan desde el directorio existente del entorno de demostración, manteniendo independiente el volumen del Docker local.
+- Los contenedores de datos existentes se inician por identidad, sin recrearlos.
+- La API Docker dedicada puede crearse sin recreación automática.
+- La detención conserva los recursos preexistentes y exige el cierre ordenado de aplicaciones locales y la ausencia de clientes externos.
+
+### Justificación con datos del sistema
+
+La infraestructura existente está conformada por:
+
+- Cuatro nodos primarios PostgreSQL.
+- Una réplica física.
+- MongoDB.
+- 20 conexiones técnicas de INT-04 más el alias central.
+
+### Resultados de validación
+
+El laboratorio local permitió comprobar:
+
+- 5/5 recursos PNG.
+- Respuesta HTTP 200 para una imagen WebP antes y después de la recreación.
+- Conexión autenticada a MongoDB.
+- Sintaxis correcta de siete scripts PowerShell.
+- Cancelación segura con código de salida 1.
+- Detención sin registro con código de salida 0.
+- Validación estructural satisfactoria de Compose distribuido.
+- Pruebas ficticias satisfactorias del generador de configuración.
+- Python CI satisfactorio para el commit `b0b3fbf`.
+
+No se ha acreditado el arranque distribuido completo.
+
+### Consecuencias y beneficios
+
+- Reducción del número de pasos manuales.
+- Conservación de la infraestructura previamente poblada.
+- Separación entre la preparación inicial y la operación habitual del entorno.
+
+### Riesgos y limitaciones
+
+- La operación depende de contenedores, volúmenes, autoridades certificadoras (CA), rutas y credenciales existentes.
+- El mecanismo no instala un entorno vacío.
+- El montaje compartido de imágenes y la red requieren comprobación efectiva en el equipo de demostración.
+- Un estado pendiente o una configuración incompatible exige conciliación manual.
+- El registro local no protege frente a cambios externos.
+- Los tiempos de espera no interrumpen necesariamente llamadas bloqueadas.
+- El mecanismo no implementa failover, restauración automática ni los controles transversales de INT-08.
+
+### Medidas de control
+
+- Verificaciones previas (preflight) antes de iniciar.
+- Comprobación de montajes e identidad de los recursos.
+- Utilización de consultas de lectura.
+- Conservación de los mecanismos TLS y SCRAM existentes.
+- Hardening de la API Docker.
+- Exclusión de secretos del repositorio.
+- No detener recursos ajenos.
+- No ejecutar cargas, migraciones, promociones ni limpieza de volúmenes.
+- Conservar el respaldo existente.
+- Coordinar las pruebas positivas de detención.
+
+### Trazabilidad
+
+- **Actividad:** INT-07.
+- **Issue:** #240.
+- **Decisión:** DEC-061.
+- **Pull Request:** #243 (abierto).
+- **Rama:** `feature/int07-arranque-proyecto`.
+- **Commits principales:** `116dd10`, `151dbdd`, `9369756` y `b0b3fbf`.
+- **Documento técnico:** [Informe INT-07](integracion/arranque_proyecto_int07.md).
+- **Guía de ejecución:** [README de arranque](../scripts/arranque/README.md).
+- **Decisiones relacionadas:** DEC-058, DEC-059 y DEC-060.
+- **Actividad relacionada:** INT-08, Issue #242.
