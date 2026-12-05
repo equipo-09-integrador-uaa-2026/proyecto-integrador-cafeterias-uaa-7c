@@ -10483,3 +10483,7 @@ Resultados adicionales:
 Se mantienen las limitaciones relativas a recuperación ante indisponibilidad, reintentos automáticos, conciliación de fallos parciales y pruebas específicas de enrutamiento inválido.
 
 La validación realizada respalda el funcionamiento de la integración distribuida dentro de los escenarios comprobados.
+
+## Actualización de cierre Python — 05/12/2026
+
+Seguimiento de DEC-036, DEC-044 y DEC-059 (sin crear una decisión nueva): se conserva la analítica documental sintética independiente de las transacciones, el volumen nombrado para imágenes y la distinción entre verificación local y distribuida. La evidencia del 05/12/2026 acredita 100 000 eventos contrastados con pandas, HTTP 200 de una imagen antes y después de recrear la API y 718 pruebas sobre main `b134dc0`. No se amplía el alcance ni se modifican nodos. El equipo debe confirmar cualquier cambio futuro de diseño. Referencia: [cierre final Python](python/cierre_final_python.md), Issue #210.

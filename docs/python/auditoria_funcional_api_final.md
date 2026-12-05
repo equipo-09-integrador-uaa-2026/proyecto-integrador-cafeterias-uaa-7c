@@ -73,3 +73,7 @@ La advertencia conocida es `StarletteDeprecationWarning` por `httpx` en `starlet
 5. Mantener independientes las pruebas de MongoDB, TLS y PostgreSQL distribuido: están en el bloque de integración posterior.
 
 **IA:** ChatGPT revisó código existente, detectó diferencias entre esquema y aplicación, preparó pruebas complementarias y este informe. Los resultados de pytest y CI se agregan solo después de ejecutarse.
+
+## Actualización de cierre Python — 05/12/2026
+
+PR #216 integrado. Regresión de main `b134dc0` del 05/12/2026: 718 pruebas, 90.53 % local; CI 718 pruebas y 91.04 %. La bitácora registra que la rama del PR #229 comprobó la migración local de permisos y la respuesta real de nombre del cliente y comentario; CI de dicha rama 720 pruebas y 91.05 %. Al corte, el PR #229 permanece abierto y no forma parte de main. El ensayo completo de pedidos y pagos por los tres perfiles, la integración Flutter y el alcance de cargos pendientes se mantienen diferenciados de la regresión automatizada. Véase [cierre final](cierre_final_python.md).

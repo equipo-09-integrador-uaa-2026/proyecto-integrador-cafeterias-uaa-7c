@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
+
 import 'rol_sesion.dart';
 
 import '../modelos/perfil.dart';
@@ -10,15 +13,39 @@ class Sesion extends ChangeNotifier {
 
   final AutenticacionRepositorio _repositorio;
 
+  // Hora actual; las pruebas la cambian para simular el paso del tiempo.
+  final DateTime Function() _ahora;
+
   String? _token;
   Perfil? _perfil;
   String? _correo;
   DateTime? _expira;
+  bool _cierrePendiente = false;
 
-  Sesion(this._repositorio);
+  Sesion(this._repositorio, {DateTime Function()? ahora})
+    : _ahora = ahora ?? DateTime.now;
 
-  bool get iniciada =>
-      _token != null && _expira != null && DateTime.now().isBefore(_expira!);
+  bool get iniciada {
+    final expira = _expira;
+    if (_token == null || expira == null) return false;
+    if (_ahora().isBefore(expira)) return true;
+
+    // La sesión expiró: se cierra al terminar de dibujar la pantalla actual,
+    // para que todas las pantallas se actualicen y muestren lo mismo.
+    if (!_cierrePendiente) {
+      _cierrePendiente = true;
+      scheduleMicrotask(_cerrarPorExpiracion);
+    }
+    return false;
+  }
+
+  void _cerrarPorExpiracion() {
+    _cierrePendiente = false;
+    final expira = _expira;
+    if (_token != null && expira != null && !_ahora().isBefore(expira)) {
+      cerrar();
+    }
+  }
 
   String? get token => iniciada ? _token : null;
 
@@ -49,7 +76,7 @@ class Sesion extends ChangeNotifier {
     _token = token;
     _perfil = perfil;
     _correo = correo.trim().toLowerCase();
-    _expira = DateTime.now().add(duracionToken);
+    _expira = _ahora().add(duracionToken);
     notifyListeners();
   }
 

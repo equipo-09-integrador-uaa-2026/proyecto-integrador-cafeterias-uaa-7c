@@ -62,3 +62,7 @@ El generador usa dos campus de demostración y tres tipos de evento. Las agregac
 **No está implementada la captura automática de eventos reales desde Flutter/FastAPI.** Las métricas no equivalen a estadísticas oficiales de cafeterías universitarias ni prueban una transacción distribuida entre PostgreSQL y MongoDB. Las credenciales de MongoDB y los archivos generados se mantienen fuera del repositorio. El puerto de laboratorio se limita a la interfaz local de desarrollo.
 
 **Referencia:** Issue #67 y PR #70; cierre general en [`cierre_tercera_entrega.md`](cierre_tercera_entrega.md).
+
+## Actualización de cierre Python — 05/12/2026
+
+El 05/12/2026 se ejecutó `python scripts/verificar_indicadores_mongodb.py` sobre main `b134dc0`. Coincidieron con pandas las consultas por tipo, resultados por campus y duraciones promedio; **100 000 eventos verificados**, comprobación aprobada. Se trata del conjunto sintético histórico, no de telemetría capturada automáticamente. Véase [cierre final](cierre_final_python.md).
