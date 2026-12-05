@@ -114,11 +114,11 @@ En el aspecto legal, el uso exclusivo de datos sintéticos permite desarrollar y
 
 Esta actualización atiende los comentarios de la revisión del 03/12/2026. La revisión se solicita en el PR correspondiente.
 
-| Integrante | Revisó | Fecha | Comentarios |
-|---|---|---|---|
-| Valeria Paola Chávez Flores | Sí | 04/12/2026 | Actualización de estados de controles, niveles de riesgo, conclusiones y marco legal. |
-| Valeria Bernal Salcedo | Sí | 04/12/2026 | Solicitó distinguir en I-04 los productos repetidos dentro de un pedido (control implementado) del registro doble de un mismo pedido por doble envío o reintento (protección no acreditada). Se ajustaron la fila de I-04, su justificación y las conclusiones. |
-| Vanessa Carolina Torres Rojas | Pendiente | | |
+| Integrante | Revisó | Fecha | Observaciones | Atención |
+|---|---|---|---|---|
+| Valeria Paola Chávez Flores | Sí | 04/12/2026 | Actualización de estados de controles, niveles de riesgo, conclusiones y marco legal. | — |
+| Valeria Bernal Salcedo | Sí | 04/12/2026 | Pidió distinguir en I-04 dos casos: productos repetidos dentro de un pedido y el registro doble de un mismo pedido por doble envío o reintento. | Se separaron ambos casos: el primero está controlado y el segundo no se comprobó, por lo que I-04 se mantiene en nivel Medio. Se ajustaron la fila de I-04, su justificación y las conclusiones. |
+| Vanessa Carolina Torres Rojas | Pendiente | | | |
 
 ## Referencias
 
