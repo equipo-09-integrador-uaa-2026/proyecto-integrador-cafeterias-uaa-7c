@@ -1,0 +1,6 @@
+# INT08: requireTLS; encrypted MongoDB connections are mandatory.
+services:
+  mongodb:
+    command: ["mongod", "--tlsMode", "requireTLS", "--tlsCertificateKeyFile", "/run/int08-tls/server.pem", "--tlsCAFile", "/run/int08-tls/ca.crt", "--tlsAllowConnectionsWithoutCertificates"]
+    volumes:
+      - ../generated/int08/mongodb:/run/int08-tls:ro

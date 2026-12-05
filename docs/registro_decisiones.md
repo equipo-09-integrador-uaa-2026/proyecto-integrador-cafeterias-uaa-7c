@@ -10899,3 +10899,57 @@ La implementación de INT-06 se considera satisfactoria dentro del alcance compr
 ## Actualización de cierre Python — 05/12/2026
 
 Seguimiento de DEC-036, DEC-044 y DEC-059 (sin crear una decisión nueva): se conserva la analítica documental sintética independiente de las transacciones, el volumen nombrado para imágenes y la distinción entre verificación local y distribuida. La evidencia del 05/12/2026 acredita 100 000 eventos contrastados con pandas, HTTP 200 de una imagen antes y después de recrear la API y 718 pruebas sobre main `b134dc0`. No se amplía el alcance ni se modifican nodos. El equipo debe confirmar cualquier cambio futuro de diseño. Referencia: [cierre final Python](python/cierre_final_python.md), Issue #210.
+
+## DEC-062 — Integración transversal de Seguridad en el entorno distribuido
+
+- **Fecha:** 05/12/2026.
+- **Responsable:** Vanessa Carolina Torres Rojas.
+- **Actividad:** INT-08.
+- **Issue:** #242.
+- **Estado:** Implementación validada localmente; integración definitiva pendiente.
+- **Antecedentes:** DEC-058, DEC-059, DEC-060 e INT-07 (DEC-061).
+
+### Decisión
+
+Adoptar una arquitectura de exposición local restringida, conexiones TLS verificadas, autenticación SSH mediante llaves Ed25519 y reutilización no destructiva de la infraestructura distribuida.
+
+Mantener una instancia SSH independiente, un túnel con destinos restringidos, un puente autorizado entre WSL2 y FastAPI y MongoDB con requireTLS, conservando los volúmenes y datos existentes.
+
+### Alternativas descartadas
+
+- Exponer indiscriminadamente los servicios en todas las interfaces.
+- Desactivar TLS para resolver incompatibilidades.
+- Eliminar volúmenes o repetir cargas sintéticas.
+- Sustituir configuraciones privadas existentes sin verificación.
+
+### Resultados
+
+- 24/24 comprobaciones de permisos SQL satisfactorias.
+- Comunicación HTTPS entre Flutter Web y FastAPI.
+- Replicación PostgreSQL mediante TLS.
+- MongoDB requireTLS con 100 000 eventos analíticos conservados.
+- Autenticación SSH y restricciones de túnel comprobadas.
+- Auditoría de eventos y captura de tráfico real.
+- Suricata 7.0.17: una alerta esperada y cero alertas del control negativo.
+- 13/13 scripts iniciales sin errores de sintaxis.
+- Compilación Python y Ruff satisfactorios.
+- Validación integral local: 12/12 controles satisfactorios.
+- 14 scripts y 42 evidencias PNG incorporadas.
+
+### Consecuencias y limitaciones
+
+Se requiere gestionar certificados locales, configuraciones privadas y cambios de direccionamiento WSL2.
+
+Los clientes históricos de MongoDB pueden requerir adaptación a TLS. El arranque seguro definitivo deberá exigir la CA correspondiente.
+
+La validación no acredita monitoreo IDS continuo, NFLOG integrado, bloqueo desde dispositivos externos, restauración del respaldo generado ni el ciclo automatizado de INT-07.
+
+### Trazabilidad
+
+- Rama: feature/int08-integracion-seguridad.
+- Documento: docs/integracion/integracion_seguridad_int08.md.
+- Scripts: scripts/integracion/int08/.
+- Evidencias: docs/integracion/evidencias/int08/.
+- Pull Request: pendiente de creación.
+- Revisores previstos: @vabersal05 y @valerroska.
+
