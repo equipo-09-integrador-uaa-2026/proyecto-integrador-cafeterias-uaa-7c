@@ -44,3 +44,7 @@ Después de este primer incremento: hardening de Compose, persistencia de imáge
 ## Reproducibilidad de dependencias (04/12/2026)
 
 El CI obtuvo una versión más nueva de FastAPI que introdujo telemetría nativa y provocó fallos en manejo de excepciones por `get_logger()` de OpenTelemetry. Aunque el entorno local respondió correctamente, el CI falló con 21 pruebas. Se limita temporalmente FastAPI a `>=0.115,<0.142`, anterior a la incorporación de telemetría nativa, sin cambiar ni desactivar el módulo de auditoría del proyecto. El rango debe reevaluarse tras verificar compatibilidad de dependencias actualizadas. La corrección requiere ejecutar nuevamente CI, pruebas locales y reconstrucción Docker, sin dar por aprobado ningún resultado no observado.
+
+## Actualización de cierre Python — 05/12/2026
+
+INT-04 (PR #223 integrado) incorporó el modo `postgres_distribuido`: `/health` informa configuración de N0 y los tres DSN de pedidos; `/ready` realiza `SELECT 1` en esas cuatro conexiones. No comprueba todas las cuentas de servicio ni MongoDB. El 05/12/2026, la API Docker recreada sobre `b134dc0` respondió `/ready`: listo/postgresql/disponible, en modo local. Véase [cierre final](cierre_final_python.md).
