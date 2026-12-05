@@ -5,7 +5,7 @@ import argparse
 from pathlib import Path
 from urllib.parse import quote
 
-from probar_conexion_mongodb import cargar_variables_locales
+from probar_conexion_mongodb import aplicar_tls_local, cargar_variables_locales
 
 from cafeterias_api.etl.analitica_mongodb import (
     importar_eventos_csv,
@@ -40,11 +40,12 @@ def obtener_uri_local() -> str:
         safe="",
     )
 
-    return (
+    uri = (
         f"mongodb://{usuario}:{clave}"
         "@127.0.0.1:27018/cafeterias_uaa_analitica"
         "?authSource=cafeterias_uaa_analitica"
     )
+    return aplicar_tls_local(uri)
 
 
 def main() -> None:
