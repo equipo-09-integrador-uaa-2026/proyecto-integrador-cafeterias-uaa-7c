@@ -38,6 +38,7 @@ def test_estados_y_total_en_centavos(estado, esperados):
                 "fecha_hora": datetime(2026, 12, 3, 12, tzinfo=UTC),
                 "estado": estado,
                 "total": Decimal("71.00"),
+                "nombre_cliente": "Ana Cliente",
             }
         ],
         [{
@@ -45,6 +46,7 @@ def test_estados_y_total_en_centavos(estado, esperados):
             "id_producto": PRODUCTO,
             "nombre": "Molletes",
             "cantidad": 2,
+            "comentario": "Sin cebolla",
         }],
     )
     resultado = ServicioPedidosGestor(repositorio).listar(
@@ -54,9 +56,11 @@ def test_estados_y_total_en_centavos(estado, esperados):
         desplazamiento=0,
     )
     assert resultado[0]["total_centavos"] == 7100
+    assert resultado[0]["nombre_cliente"] == "Ana Cliente"
     assert resultado[0]["transiciones_permitidas"] == esperados
     assert resultado[0]["productos"] == [
-        {"id_producto": PRODUCTO, "nombre": "Molletes", "cantidad": 2}
+        {"id_producto": PRODUCTO, "nombre": "Molletes", "cantidad": 2,
+         "comentario": "Sin cebolla"}
     ]
     repositorio.listar.assert_called_once_with(
         id_actor=ACTOR,
@@ -81,12 +85,12 @@ def test_productos_separados_por_pedido():
     repositorio.listar.return_value = (
         [
             {"id_pedido": PEDIDO, "fecha_hora": datetime.now(UTC),
-             "estado": "PENDIENTE", "total": Decimal("12.00")},
+             "estado": "PENDIENTE", "total": Decimal("12.00"), "nombre_cliente": "Luz"},
             {"id_pedido": segundo, "fecha_hora": datetime.now(UTC),
-             "estado": "ENTREGADO", "total": Decimal("7.50")},
+             "estado": "ENTREGADO", "total": Decimal("7.50"), "nombre_cliente": "Raul"},
         ],
         [{"id_pedido": segundo, "id_producto": PRODUCTO,
-          "nombre": "Agua", "cantidad": 1}],
+          "nombre": "Agua", "cantidad": 1, "comentario": None}],
     )
     resultado = ServicioPedidosGestor(repositorio).listar(
         id_actor=ACTOR, id_establecimiento=ESTABLECIMIENTO,
@@ -94,4 +98,6 @@ def test_productos_separados_por_pedido():
     )
     assert resultado[0]["productos"] == []
     assert resultado[1]["productos"][0]["nombre"] == "Agua"
+    assert resultado[1]["productos"][0]["comentario"] is None
+    assert resultado[1]["nombre_cliente"] == "Raul"
     assert resultado[1]["total_centavos"] == 750
