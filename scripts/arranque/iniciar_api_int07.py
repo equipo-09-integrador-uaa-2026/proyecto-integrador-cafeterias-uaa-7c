@@ -14,7 +14,7 @@ class ErrorConfiguracion(ValueError):
     """Diagnostico controlado sin valores privados."""
 
 
-def preparar_configuracion(ruta: Path, puerto_flutter: int | None) -> None:
+def preparar_configuracion(ruta: Path, puerto_flutter: int | None, host_flutter: str = "127.0.0.1") -> None:
     """Cargar solo la configuracion elegida y verificar sus requisitos."""
     from dotenv import dotenv_values
     from psycopg.conninfo import conninfo_to_dict
@@ -37,7 +37,7 @@ def preparar_configuracion(ruta: Path, puerto_flutter: int | None) -> None:
     }
     if "*" in origenes:
         raise ErrorConfiguracion("CORS no admite origenes arbitrarios")
-    if puerto_flutter is not None and f"http://127.0.0.1:{puerto_flutter}" not in origenes:
+    if puerto_flutter is not None and f"http://{host_flutter}:{puerto_flutter}" not in origenes:
         raise ErrorConfiguracion("CORS no autoriza el origen Flutter Web configurado")
 
     esenciales = {"DATABASE_URL_N0": 0}
@@ -80,12 +80,21 @@ def main() -> int:
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--flutter-port", type=int)
     parser.add_argument("--comprobar", action="store_true")
+    parser.add_argument("--seguro", action="store_true")
     args = parser.parse_args()
     raiz = Path(__file__).resolve().parents[2]
     os.chdir(raiz)
     sys.path.insert(0, str(raiz / "backend" / "src"))
     try:
-        preparar_configuracion(args.env_file.resolve(), args.flutter_port)
+        preparar_configuracion(args.env_file.resolve(), args.flutter_port, "localhost" if args.seguro else "127.0.0.1")
+        tls = {}
+        if args.seguro:
+            import ssl
+            cert = raiz / "backend/generated/tls/localhost-cert.pem"
+            key = raiz / "backend/generated/tls/localhost-key.pem"
+            contexto = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+            contexto.load_cert_chain(cert, key)
+            tls = {"ssl_certfile": str(cert), "ssl_keyfile": str(key)}
         import uvicorn
         from cafeterias_api.main import app
     except ImportError:
@@ -100,7 +109,7 @@ def main() -> int:
     if args.comprobar:
         print("OK: configuracion distribuida, TLS, CORS solicitado e importacion FastAPI")
         return 0
-    uvicorn.run(app, host="127.0.0.1", port=args.port)
+    uvicorn.run(app, host="127.0.0.1", port=args.port, **tls)
     return 0
 
 

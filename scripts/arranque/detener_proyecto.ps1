@@ -63,7 +63,7 @@ try {
     }
     if (@($estado.PuertosObservados).Count -eq 0) { throw 'Registro sin puertos de aplicaciones.' }
     foreach ($proc in $estado.Procesos) {
-        if ($proc.Servicio -notin @('FastAPI','Flutter') -or "$($proc.Pid)" -notmatch '^\d+$' -or [int]$proc.Pid -le 0 -or -not $proc.InicioUtc -or $proc.Puerto -notin $estado.PuertosObservados) { throw 'Registro de proceso invalido.' }
+        if ($proc.Servicio -notin @('FastAPI','Flutter','FastAPI-Puente') -or "$($proc.Pid)" -notmatch '^\d+$' -or [int]$proc.Pid -le 0 -or -not $proc.InicioUtc -or $proc.Puerto -notin $estado.PuertosObservados) { throw 'Registro de proceso invalido.' }
     }
     if (-not (Get-Command Get-NetTCPConnection -ErrorAction SilentlyContinue)) { throw 'No se pueden verificar los puertos.' }
     if ($estado.Contenedores.Count -gt 0 -and -not (Test-Int07Docker)) { throw 'Docker Engine no disponible.' }
@@ -107,6 +107,9 @@ try {
         @($infra | Where-Object { $_.Servicio -eq 'N1-R' -and $_.Estado -eq 'running' }).Count -gt 0 -and
         @($plan | Where-Object Servicio -eq 'N1-R').Count -eq 0) {
         throw 'N1-R esta activa y es preexistente. No se detendra su primario N1.'
+    }
+    if (@($plan | Where-Object { $_.Servicio -ne 'FastAPI-Docker' -and $_.Estado -eq 'running' }).Count -gt 0) {
+        $estado.PuertosObservados = @($estado.PuertosObservados + @(8000,8443,8081,8082) | Sort-Object -Unique)
     }
     $plan | Select-Object Servicio,Estado | Format-Table -AutoSize | Out-Host
     $activas = @(Get-Int07AplicacionesActivas $estado -PuertoDockerGestionado $puertoDockerGestionado)

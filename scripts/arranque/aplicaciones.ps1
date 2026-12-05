@@ -1,4 +1,4 @@
-# INT-07 / Issue #240. Funciones de arranque de aplicaciones Windows.
+﻿# INT-07 / Issue #240. Funciones de arranque de aplicaciones Windows.
 # Importar junto con comun.ps1 y las funciones de registro del iniciador.
 
 function Get-Int07Escuchas {
@@ -44,7 +44,7 @@ function Test-Int07ApiDistribuida {
         $campus = Invoke-RestMethod -Uri "$Url/api/v1/campus" -UseBasicParsing -TimeoutSec 10 -MaximumRedirection 0 -ErrorAction Stop
         if (-not $campus -or @($campus).Count -eq 0) { return [pscustomobject]@{ Disponible=$false; Detalle='Catalogo vacio' } }
         if (-not $SinFlutter) {
-            $origen = "http://127.0.0.1:$PuertoFlutter"
+            $origen = if ($script:Int07Seguro) { "http://localhost:$PuertoFlutter" } else { "http://127.0.0.1:$PuertoFlutter" }
             $cors = Invoke-WebRequest -Uri "$Url/api/v1/campus" -Headers @{ Origin=$origen } -UseBasicParsing -TimeoutSec 10 -MaximumRedirection 0 -ErrorAction Stop
             if ($cors.Headers['Access-Control-Allow-Origin'] -ne $origen) {
                 return [pscustomobject]@{ Disponible=$false; Detalle='Origen Flutter no autorizado por CORS' }
@@ -58,7 +58,8 @@ function Test-Int07FlutterWeb {
     param([int]$Puerto, $Registro)
     try {
         if (-not (Test-Int07PuertoGestionado $Puerto $Registro)) { return [pscustomobject]@{ Disponible=$false; Detalle='Puerto Flutter no asociado al proceso gestionado' } }
-        $r = Invoke-WebRequest -Uri "http://127.0.0.1:$Puerto/" -UseBasicParsing -TimeoutSec 8 -MaximumRedirection 0 -ErrorAction Stop
+        $hostFlutter = if ($script:Int07Seguro) { 'localhost' } else { '127.0.0.1' }
+        $r = Invoke-WebRequest -Uri "http://${hostFlutter}:$Puerto/" -UseBasicParsing -TimeoutSec 8 -MaximumRedirection 0 -ErrorAction Stop
         $ok = $r.StatusCode -eq 200
         [pscustomobject]@{ Disponible=$ok; Detalle='Disponibilidad HTTP del proceso Flutter; integracion funcional pendiente de navegador' }
     } catch { [pscustomobject]@{ Disponible=$false; Detalle='Flutter Web no disponible' } }

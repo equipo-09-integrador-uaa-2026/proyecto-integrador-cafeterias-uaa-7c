@@ -121,3 +121,7 @@ Limitaciones: el modo Docker no certifica HTTPS del cliente, controles transvers
 La revisión `9369756` amplió el mecanismo a siete scripts PowerShell, todos analizados sin errores de sintaxis en Windows PowerShell. Los diagnósticos Uvicorn (8000) y Docker (8002) cancelaron con código 1 ante la ausencia de infraestructura distribuida; la detención sin registro devolvió 0. No se creó `.env.int07.docker` en el equipo de Python y `/ready` del Docker local en 8001 continuó disponible. La validación estructural de Compose y la autoprueba del generador con datos ficticios resultaron satisfactorias. El verificador INT-04 compiló y detectó la ausencia de configuración privada. Tras corregir Ruff I001, los dos jobs Python de `b0b3fbf` concluyeron con éxito. Estos resultados no acreditan el arranque positivo ni la detención de recursos gestionados en el equipo distribuido.
 
 Consultar el [informe técnico INT-07](../../docs/integracion/arranque_proyecto_int07.md) para la matriz de resultados, evidencias, limitaciones y actividades pendientes. PR #243 e Issue #240 permanecen abiertos al momento de esta actualización. Coordinar la validación con INT-08 (#242).
+
+## Modalidad segura INT-08
+
+La modalidad predeterminada ahora es Seguro (HTTPS 8443, Flutter 8082). Para Uvicorn HTTP historico especificar -ModoApi Uvicorn y en el verificador -UrlApi http://127.0.0.1:8000. Ver [guia segura](README_SEGURO.md).

@@ -1,4 +1,4 @@
-# INT-07 / Issue #240. Funciones compartidas de diagnostico de solo lectura.
+﻿# INT-07 / Issue #240. Funciones compartidas de diagnostico de solo lectura.
 # Cargar mediante dot-sourcing; no inicia ni detiene servicios al importarse.
 $script:Int07Raiz = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 
@@ -137,10 +137,16 @@ try:
     if not usuario or not clave:
         print("CONFIG_INCOMPLETA")
         sys.exit(2)
+    ca = Path(sys.argv[3])
+    seguro = sys.argv[4] == "1"
+    if seguro and not ca.is_file():
+        print("CA_FALTANTE")
+        sys.exit(6)
+    tls = {"tls": True, "tlsCAFile": str(ca)} if ca.is_file() else {}
     with MongoClient("127.0.0.1", int(sys.argv[2]), username=usuario,
                      password=clave, authSource="cafeterias_uaa_analitica",
                      serverSelectionTimeoutMS=5000, connectTimeoutMS=5000,
-                     socketTimeoutMS=5000, timeoutMS=10000) as cliente:
+                     socketTimeoutMS=5000, timeoutMS=10000, **tls) as cliente:
         cliente.admin.command("ping")
         evento = cliente.cafeterias_uaa_analitica.eventos_consulta.find_one({}, {"_id": 1})
         print("OK_CON_DATOS" if evento is not None else "COLECCION_VACIA")
@@ -154,7 +160,9 @@ except Exception:
 '@
     $ErrorActionPreference = 'Continue'
     $pythonExe = $Config.Python
-    $salida = @($codigoPython | & $pythonExe - $Config.EnvMongo $Config.PuertoMongo 2>$null)
+    $ca = Join-Path $Config.Raiz 'backend/generated/int08/mongodb/ca.crt'
+    $seguro = if ($script:Int07Seguro) { '1' } else { '0' }
+    $salida = @($codigoPython | & $pythonExe - $Config.EnvMongo $Config.PuertoMongo $ca $seguro 2>$null)
     $codigo = $LASTEXITCODE
     $ok = $codigo -eq 0 -and $salida -contains 'OK_CON_DATOS'
     $detalle = switch ($codigo) {
@@ -162,6 +170,7 @@ except Exception:
         2 { 'Configuracion privada incompleta' }
         3 { 'MongoDB responde, pero la coleccion esta vacia' }
         4 { 'Falta python-dotenv o pymongo en el entorno virtual' }
+        6 { 'CA MongoDB obligatoria no encontrada' }
         default { 'No se pudo comprobar conexion o lectura' }
     }
     [pscustomobject]@{ Servicio='MongoDB'; Disponible=$ok; Detalle=$detalle }

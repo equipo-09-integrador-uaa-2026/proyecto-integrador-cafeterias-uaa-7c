@@ -2,7 +2,7 @@
 # No crea nodos de datos ni volumenes; Docker solo crea su API dedicada.
 [CmdletBinding()]
 param(
-    [ValidateSet('Uvicorn','Docker')][string]$ModoApi = 'Uvicorn',
+    [ValidateSet('Uvicorn','Docker','Seguro')][string]$ModoApi = 'Seguro',
     [string]$Python = '',
     [string]$EnvApi = '',
     [string]$EnvMongo = '',
@@ -16,11 +16,18 @@ param(
 )
 if ($ModoApi -eq 'Docker' -and -not $PSBoundParameters.ContainsKey('PuertoApi')) { $PuertoApi = 8002 }
 $ErrorActionPreference = 'Stop'
+$script:Int07Seguro = $ModoApi -eq 'Seguro'
+if ($script:Int07Seguro) {
+    if (-not $PSBoundParameters.ContainsKey('PuertoApi')) { $PuertoApi = 8443 }
+    if (-not $PSBoundParameters.ContainsKey('PuertoFlutter')) { $PuertoFlutter = 8082 }
+    if ($PuertoApi -ne 8443 -or $PuertoFlutter -ne 8082 -or $SinFlutter) { throw 'Modo Seguro requiere API 8443 y Flutter 8082.' }
+}
 . (Join-Path $PSScriptRoot 'comun.ps1')
 . (Join-Path $PSScriptRoot 'aplicaciones.ps1')
 
 . (Join-Path $PSScriptRoot 'estado_int07.ps1')
 . (Join-Path $PSScriptRoot 'docker_int07.ps1')
+. (Join-Path $PSScriptRoot 'seguridad_int07.ps1')
 
 function Start-Int07ContenedorExistente {
     param($Servicio, $Config, $Estado, [string]$RutaEstado)
@@ -94,7 +101,11 @@ try {
     $mongoApto = $mongo -and $mongo.Estado -in @('running','exited') -and $mongo.Volumen -eq 'correcto' -and (Test-Path -LiteralPath $config.EnvMongo -PathType Leaf)
     if (-not $mongoApto) { $advertencias.Add('MongoDB no preparado; se omitira su arranque.') }
     # Verificar requisitos de aplicaciones antes de tocar contenedores.
-    $urlApi = "http://127.0.0.1:$PuertoApi"
+    $urlApi = if ($script:Int07Seguro) { "https://localhost:$PuertoApi" } else { "http://127.0.0.1:$PuertoApi" }
+    if ($script:Int07Seguro) {
+        if (-not $mongoApto) { $bloqueos.Add('MongoDB seguro obligatorio.') }
+        try { Test-Int07SeguridadPrevia -Config $config } catch { $bloqueos.Add($_.Exception.Message) }
+    }
     if ($PuertoApi -eq $PuertoFlutter -and -not $SinFlutter) { $bloqueos.Add('Los puertos API y Flutter deben ser distintos.') }
     if ($bloqueos.Count -eq 0) {
         if ($ModoApi -eq 'Docker') {
@@ -111,6 +122,7 @@ try {
             if (-not (Test-Path -LiteralPath $apiScript -PathType Leaf)) { $bloqueos.Add('Falta iniciar_api_int07.py.') }
             else {
                 $argsApi = @('--env-file', $config.EnvApi, '--port', "$PuertoApi")
+                if ($script:Int07Seguro) { $argsApi += '--seguro' }
                 if (-not $SinFlutter) { $argsApi += @('--flutter-port', "$PuertoFlutter") }
                 $pythonExe = $config.Python
                 $ErrorActionPreference = 'Continue'
@@ -124,7 +136,7 @@ try {
         }
         if (-not (Get-Command Get-NetTCPConnection -ErrorAction SilentlyContinue)) { $bloqueos.Add('Get-NetTCPConnection no disponible.') }
         else {
-            if ($ModoApi -eq 'Uvicorn' -and @(Get-Int07Escuchas $PuertoApi).Count -gt 0) {
+            if ($ModoApi -ne 'Docker' -and @(Get-Int07Escuchas $PuertoApi).Count -gt 0) {
                 $apiExistente = Test-Int07ApiDistribuida -Url $urlApi -PuertoFlutter $PuertoFlutter -SinFlutter:$SinFlutter
                 if (-not $apiExistente.Disponible) { $bloqueos.Add("Puerto API $PuertoApi ocupado por servicio no validado; no se detendra.") }
             }
@@ -168,6 +180,7 @@ try {
         }
         $estado.PuertosObservados = @(@($estado.PuertosObservados) + @($PuertoApi) + @($estado.Procesos | ForEach-Object { $_.Puerto }) | Where-Object { $_ } | Sort-Object -Unique)
         if (-not $SinFlutter) { $estado.PuertosObservados = @($estado.PuertosObservados + $PuertoFlutter | Sort-Object -Unique) }
+        if ($script:Int07Seguro) { $estado.PuertosObservados = @($estado.PuertosObservados + 8000 | Sort-Object -Unique) }
         Save-Int07Estado $rutaEstado $estado
         Write-Host "Registro local: $rutaEstado"
         if (-not $SinFlutter -and @(Get-Int07Escuchas $PuertoFlutter).Count -gt 0) {
@@ -211,6 +224,7 @@ try {
                 Write-Host '[REUTILIZADO] FastAPI distribuida previamente disponible.'
             } else {
                 $argsProceso = @(('"' + $apiScript + '"'), '--env-file', ('"' + (Resolve-Path -LiteralPath $config.EnvApi).Path + '"'), '--port', "$PuertoApi")
+                if ($script:Int07Seguro) { $argsProceso += '--seguro' }
                 if (-not $SinFlutter) { $argsProceso += @('--flutter-port', "$PuertoFlutter") }
                 $registroApi = Start-Int07Proceso -Servicio 'FastAPI' -Ejecutable $config.Python -Argumentos $argsProceso -Carpeta $config.Raiz -Puerto $PuertoApi -UrlApi $urlApi -Estado $estado -RutaEstado $rutaEstado
                 $prueba = Wait-Int07Servicio -Segundos $EsperaSegundos -Prueba {
@@ -222,6 +236,12 @@ try {
                 Write-Host "[OK] FastAPI: $($prueba.Detalle)"
             }
         }
+        if ($script:Int07Seguro) {
+            if ($advertencias.Count -gt 0) { throw 'MongoDB seguro no confirmado; revisar antes de iniciar Flutter.' }
+            if (@(Get-Int07Escuchas 8443 | Where-Object LocalAddress -notin @('127.0.0.1','::1')).Count -gt 0) { throw 'HTTPS escucha fuera de loopback.' }
+            Start-Int07PuenteApi -Config $config -Estado $estado -RutaEstado $rutaEstado -Espera $EsperaSegundos
+            Test-Int07PuenteSsh
+        }
         if (-not $SinFlutter) {
             if (@(Get-Int07Escuchas $PuertoFlutter).Count -gt 0) {
                 $registroFlutter = $estado.Procesos | Where-Object { $_.Servicio -eq 'Flutter' -and $_.Puerto -eq $PuertoFlutter -and $_.UrlApi -eq $urlApi } | Select-Object -First 1
@@ -229,7 +249,12 @@ try {
                 Write-Host '[REUTILIZADO] Flutter gestionado.'
             } else {
                 # Flutter.bat se ejecuta en cmd; argumentos limitados a valores locales numericos.
-                $comando = "flutter run -d chrome --web-hostname=127.0.0.1 --web-port=$PuertoFlutter --dart-define=URL_API=$urlApi"
+                $hostFlutter = if ($script:Int07Seguro) { 'localhost' } else { '127.0.0.1' }
+                if ($script:Int07Seguro) {
+                    $comando = "flutter run -d web-server --release --web-hostname=$hostFlutter --web-port=$PuertoFlutter --dart-define=URL_API=$urlApi"
+                } else {
+                    $comando = "flutter run -d chrome --web-hostname=$hostFlutter --web-port=$PuertoFlutter --dart-define=URL_API=$urlApi"
+                }
                 $registroFlutter = Start-Int07Proceso -Servicio 'Flutter' -Ejecutable $env:ComSpec -Argumentos @('/d','/c',$comando) -Carpeta (Join-Path $config.Raiz 'app_flutter') -Puerto $PuertoFlutter -UrlApi $urlApi -Estado $estado -RutaEstado $rutaEstado
             }
             $prueba = Wait-Int07Servicio -Segundos $EsperaFlutter -Prueba {
@@ -239,8 +264,12 @@ try {
             if (-not $prueba.Disponible) { throw "Flutter: $($prueba.Detalle)." }
             Write-Host "[OK] Flutter: $($prueba.Detalle)"
         } else { Write-Host '[OMITIDO] Flutter por solicitud expresa.' }
+        if ($script:Int07Seguro) {
+            & $config.Python (Join-Path $PSScriptRoot 'verificar_seguridad_int07.py')
+            if ($LASTEXITCODE -ne 0) { throw 'Validacion segura complementaria no superada.' }
+        }
         Write-Host "API: $urlApi"
-        if (-not $SinFlutter) { Write-Host "Flutter: http://127.0.0.1:$PuertoFlutter/" }
+        if (-not $SinFlutter) { $hFlutter = if ($script:Int07Seguro) { "localhost" } else { "127.0.0.1" }; Write-Host "Flutter: http://${hFlutter}:$PuertoFlutter/" }
         Write-Host 'ARRANQUE COMPLETADO DENTRO DEL ALCANCE AUTOMATICO.'
 
         if ($advertencias.Count -gt 0) { Write-Host 'ANALITICA DEGRADADA'; exit 2 }

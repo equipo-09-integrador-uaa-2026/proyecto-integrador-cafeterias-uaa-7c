@@ -1,4 +1,4 @@
-# INT-07 / Issue #240. Diagnostico de solo lectura del entorno integrado.
+﻿# INT-07 / Issue #240. Diagnostico de solo lectura del entorno integrado.
 # Ejecutar como script (&), no mediante dot-sourcing.
 [CmdletBinding()]
 param(
@@ -8,9 +8,12 @@ param(
     [ValidateRange(1,65535)][int]$PuertoMongo = 27018,
     [string]$UrlApi = 'http://127.0.0.1:8000',
     [ValidateRange(1,65535)][int]$PuertoFlutter = 8081,
-    [switch]$SinFlutter
+    [switch]$SinFlutter,
+    [switch]$ModoSeguro
 )
 $ErrorActionPreference = 'Stop'
+$script:Int07Seguro = $ModoSeguro -or (-not $PSBoundParameters.ContainsKey('UrlApi'))
+if ($script:Int07Seguro) { if ($SinFlutter) { throw 'Modo Seguro requiere Flutter.' }; $UrlApi = 'https://localhost:8443'; $PuertoFlutter = 8082 }
 $comun = Join-Path $PSScriptRoot 'comun.ps1'
 if (-not (Test-Path -LiteralPath $comun -PathType Leaf)) {
     Write-Host '[ERROR] Falta comun.ps1 junto al verificador.'
@@ -124,7 +127,8 @@ if ($SinFlutter) {
     Add-Int07Resultado 'Flutter Web' 'OMITIDO' 'Exclusion solicitada expresamente'
 } else {
     try {
-        $web = Invoke-WebRequest -Uri "http://127.0.0.1:$PuertoFlutter/" -UseBasicParsing -TimeoutSec 8 -MaximumRedirection 0 -ErrorAction Stop
+        $hFlutter = if ($script:Int07Seguro) { "localhost" } else { "127.0.0.1" }
+        $web = Invoke-WebRequest -Uri "http://${hFlutter}:$PuertoFlutter/" -UseBasicParsing -TimeoutSec 8 -MaximumRedirection 0 -ErrorAction Stop
         if ($web.StatusCode -eq 200) { Add-Int07Resultado 'Flutter Web' 'OK' 'HTTP 200; falta confirmar identidad e integracion en navegador' }
         else { Add-Int07Resultado 'Flutter Web' 'ERROR' 'Respuesta HTTP inesperada' }
     } catch { Add-Int07Resultado 'Flutter Web' 'ERROR' 'Sin respuesta HTTP en el puerto configurado' }
@@ -136,6 +140,12 @@ if ($infra.Count -gt 0) {
 }
 Write-Host "`n--- Resultado de comprobaciones ---"
 $resultados | Format-Table Servicio,Estado,Detalle -AutoSize -Wrap | Out-Host
+if ($script:Int07Seguro) {
+    . (Join-Path $PSScriptRoot 'seguridad_int07.ps1')
+    try { Test-Int07PuenteSsh -SoloLectura } catch { Write-Host $_.Exception.Message; exit 1 }
+    & $config.Python (Join-Path $PSScriptRoot 'verificar_seguridad_int07.py')
+    if ($LASTEXITCODE -ne 0) { exit 1 }
+}
 $errores = @($resultados | Where-Object Estado -eq 'ERROR').Count
 $degradados = @($resultados | Where-Object Estado -eq 'DEGRADADO').Count
 Write-Host "Errores: $errores | Advertencias de analitica: $degradados"
