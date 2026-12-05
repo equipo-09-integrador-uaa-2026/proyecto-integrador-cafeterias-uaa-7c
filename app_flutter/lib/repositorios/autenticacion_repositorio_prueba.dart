@@ -14,6 +14,12 @@ class AutenticacionRepositorioPrueba implements AutenticacionRepositorio {
       roles: ['USUARIO_GENERAL', 'ADMIN_ESTABLECIMIENTO'],
       establecimientos: ['10'],
     ),
+    'gestor2@example.invalid': Perfil(
+      idUsuario: 'usuario-gestor2',
+      nombre: 'Gestor de dos establecimientos',
+      roles: ['USUARIO_GENERAL', 'ADMIN_ESTABLECIMIENTO'],
+      establecimientos: ['10', '11'],
+    ),
     'cliente@example.invalid': Perfil(
       idUsuario: 'usuario-cliente',
       nombre: 'Cliente de prueba',

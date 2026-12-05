@@ -4,6 +4,7 @@ import '../estado/proveedor_sesion.dart';
 import '../estado/rol_sesion.dart';
 import '../estado/sesion.dart';
 import '../modelos/campus.dart';
+import '../modelos/establecimiento.dart';
 import '../repositorios/administracion_repositorio.dart';
 import '../repositorios/administracion_repositorio_prueba.dart';
 import '../repositorios/catalogo_repositorio.dart';
@@ -49,10 +50,17 @@ class PantallaInicio extends StatelessWidget {
     if (perfil == null || perfil.establecimientos.isEmpty) return;
 
     try {
-      final establecimiento = await repositorio.obtenerEstablecimiento(
-        perfil.establecimientos.first,
-      );
+      final establecimientos = await Future.wait([
+        for (final id in perfil.establecimientos)
+          repositorio.obtenerEstablecimiento(id),
+      ]);
       if (!context.mounted) return;
+
+      // Con un solo establecimiento se abre directo; con varios, se elige.
+      final establecimiento = establecimientos.length == 1
+          ? establecimientos.first
+          : await _elegirEstablecimiento(context, establecimientos);
+      if (establecimiento == null || !context.mounted) return;
 
       Navigator.of(context).push(
         MaterialPageRoute(
@@ -73,6 +81,29 @@ class PantallaInicio extends StatelessWidget {
         ),
       );
     }
+  }
+
+  // Lista para elegir cuál establecimiento administrar.
+  Future<Establecimiento?> _elegirEstablecimiento(
+    BuildContext context,
+    List<Establecimiento> establecimientos,
+  ) {
+    return showDialog<Establecimiento>(
+      context: context,
+      builder: (contexto) => SimpleDialog(
+        title: const Text('Elige un establecimiento'),
+        children: [
+          for (final establecimiento in establecimientos)
+            SimpleDialogOption(
+              onPressed: () => Navigator.of(contexto).pop(establecimiento),
+              child: ListTile(
+                leading: const Icon(Icons.storefront_outlined),
+                title: Text(establecimiento.nombre),
+              ),
+            ),
+        ],
+      ),
+    );
   }
 
   // Saludo y accesos según el rol de la sesión.
