@@ -19,6 +19,8 @@ GRANT INSERT (id_usuario,nombre,correo,id_campus_origen,fecha_registro,password_
 GRANT SELECT,INSERT,DELETE ON public.usuario_rol,public.usuario_establecimiento TO cafeterias_sync;
 GRANT SELECT (id_establecimiento,activo), UPDATE (activo) ON public.establecimiento TO cafeterias_sync;
 GRANT SELECT (id_usuario) ON public.usuario TO cafeterias_indicadores,cafeterias_writer;
+-- El listado autorizado de pedidos solo necesita el nombre del cliente.
+GRANT SELECT (nombre) ON public.usuario TO cafeterias_indicadores;
 GRANT SELECT ON public.usuario_rol,public.usuario_establecimiento,public.establecimiento TO cafeterias_indicadores,cafeterias_writer;
 GRANT SELECT ON public.pedido,public.detalle_pedido,public.producto TO cafeterias_indicadores;
 ALTER ROLE cafeterias_sync LOGIN;
