@@ -6,8 +6,8 @@ la configuracion del contenedor INT-07. No ejecuta escrituras de datos.
 
 import argparse
 import os
-from pathlib import Path
 import sys
+from pathlib import Path
 
 CONEXIONES = {
     "DATABASE_URL_N0": (0, "cafeterias_api"),
