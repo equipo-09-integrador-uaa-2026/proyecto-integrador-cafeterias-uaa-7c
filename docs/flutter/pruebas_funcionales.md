@@ -82,3 +82,52 @@ Checklist de pruebas manuales de la app Flutter en cada plataforma. Las pruebas 
 ## Distribución (FL-36, FL-37 y FL-38)
 
 Release `v1.0.0` del repositorio, con `CafeteriasUAA-android.apk`, `CafeteriasUAA-windows.zip` e instrucciones de instalación (Issue #184). Evidencia: `issue184_08_release.png`.
+
+
+## Versión final (entrega final)
+
+**Issue:** #238
+Pruebas de las funciones agregadas al cierre: diseño B · Cálida (#218), sesión expirada (#224), foto en el detalle del producto (#231), cliente y notas en pedidos recibidos (#228) y elección de establecimiento en el panel (#235).
+
+### Web
+
+**Equipo:** Google Chrome en macOS. **Modo:** versión publicada (datos de prueba), desarrollo con la API y PostgreSQL locales, y desarrollo en modo de demostración.
+
+| Prueba | Modo | Resultado | Evidencia |
+|---|---|---|---|
+| La versión publicada muestra el diseño B en el inicio y el menú | Publicada | Correcto | `issue218_web_01_inicio.png`, `issue218_web_02_menu.png` |
+| Al expirar la sesión, el inicio y las demás pantallas muestran que no hay sesión | Demostración | Correcto | `issue224_01_sesion_expirada.png` |
+| La foto del producto aparece en el menú y en el detalle | API | Correcto | `issue231_01_menu_con_foto.png` |
+| El detalle cambia de diseño según el ancho: portada en ventana angosta y dos columnas en ventana ancha | API | Correcto | `issue231_02_detalle_celular.png`, `issue231_03_detalle_computadora.png` |
+| Un cliente envía un pedido con nota y el gestor ve su nombre y la nota en Pedidos recibidos | API | Correcto | `issue228_01_pedido_con_nota.png`, `issue228_02_pedidos_recibidos.png` |
+| Un responsable con dos establecimientos elige cuál administrar | Demostración | Correcto | `issue235_01_elegir_establecimiento.png`, `issue235_02_panel_segundo_establecimiento.png` |
+
+### Android
+
+**Equipo:** teléfono Android. **Modo:** datos de prueba.
+
+| Prueba | Resultado | Evidencia |
+|---|---|---|
+| El diseño B se ve bien en inicio, menú, panel del responsable y administración general | Correcto | `issue218_android_01_inicio.png`, `issue218_android_02_menu.png`, `issue218_android_03_panel.png`, `issue218_android_04_admin.png` |
+| En horizontal, el diseño se ajusta al ancho | Correcto | `issue218_android_05_horizontal.png` |
+| El APK final se instala y abre | Correcto | `issue238_android_01_detalle_producto.png` |
+| En el APK final, el detalle del producto muestra la portada y la barra para agregar al carrito | Correcto | `issue238_android_01_detalle_producto.png` |
+| En el APK final, un responsable con dos establecimientos elige cuál administrar | Correcto | `issue238_android_02_elegir_establecimiento.png` |
+| En el APK final, Pedidos recibidos muestra el nombre del cliente y la nota | Correcto | `issue238_android_03_pedidos_recibidos.png` |
+
+### Windows
+
+**Equipo:** computadora con Windows de Vanessa Carolina Torres Rojas. **Modo:** ejecutable del Release (datos de prueba) y desarrollo con la API.
+
+| Prueba | Modo | Resultado | Evidencia |
+|---|---|---|---|
+| El ejecutable final abre con el aviso de versión de demostración | Demostración | Pendiente | `issue238_windows_06_version_demo.png` |
+| Menú de un establecimiento con datos de la API | API | Pendiente | `issue238_windows_01_catalogo_api.png` |
+| Detalle del producto con foto en dos columnas | API | Pendiente | `issue238_windows_02_detalle_producto.png` |
+| Envío de un pedido con nota | API | Pendiente | `issue238_windows_03_pedido_enviado.png` |
+| Pedidos recibidos con el nombre del cliente y la nota | API | Pendiente | `issue238_windows_04_pedidos_recibidos.png` |
+| Análisis del catálogo del administrador general | API | Pendiente | `issue238_windows_05_analisis_catalogo.png` |
+
+### Distribución
+
+Release `v1.0.0` actualizado con el APK y el ZIP de Windows de la versión final.
