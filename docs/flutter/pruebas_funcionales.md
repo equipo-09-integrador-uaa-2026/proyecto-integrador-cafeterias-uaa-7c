@@ -121,7 +121,7 @@ Pruebas de las funciones agregadas al cierre: diseño B · Cálida (#218), sesi�
 
 | Prueba | Modo | Resultado | Evidencia |
 |---|---|---|---|
-| El ejecutable final abre con el aviso de versión de demostración | Demostración | Correcto | `issue238_windows_06_version_demo.png` |
+| El ejecutable final abre con el aviso de versión de demostración | Demostración | Correcto | `issue238_windows_06_version_demo.jpeg` |
 | Menú de un establecimiento con datos de la API | API | Correcto | `issue238_windows_01_catalogo_api.png` |
 | Detalle del producto con foto en dos columnas | API | Correcto | `issue238_windows_02_detalle_producto.png` |
 | Envío de un pedido con nota | API | Correcto | `issue238_windows_03_pedido_enviado.png` |
