@@ -10483,3 +10483,416 @@ Resultados adicionales:
 Se mantienen las limitaciones relativas a recuperación ante indisponibilidad, reintentos automáticos, conciliación de fallos parciales y pruebas específicas de enrutamiento inválido.
 
 La validación realizada respalda el funcionamiento de la integración distribuida dentro de los escenarios comprobados.
+
+## DEC-060 — Carga integral y enriquecimiento de datos sintéticos sobre PostgreSQL distribuido
+
+### Información general
+
+- **Fecha:** 04–05/12/2026.
+- **Responsable:** Vanessa Carolina Torres Rojas (@carii-tr).
+- **Actividad:** INT-06.
+- **Issue:** #226.
+- **Materia principal:** Ingeniería de Datos I.
+- **Materias relacionadas:** Programación en Python, Programación de Dispositivos Móviles y Seguridad en Sistemas de Cómputo.
+- **Rama:** `feature/int06-carga-datos-demostracion`.
+- **Estado:** Implementada y validada dentro del alcance comprobado; pendiente de integración en main.
+- **Antecedentes:** DEC-058, DEC-059, INT-03, INT-04 y PR #225.
+
+### Contexto
+
+La infraestructura distribuida de PostgreSQL desarrollada durante las actividades de Ingeniería de Datos y consolidada mediante INT-03 fue integrada con FastAPI durante INT-04.
+
+Sin embargo, las bases de datos contenían principalmente información experimental utilizada para comprobar funcionalidades específicas.
+
+La demostración final requería un catálogo universitario suficientemente representativo, cuentas de los diferentes perfiles, pedidos históricos, publicaciones e indicadores que permitieran visualizar y operar las funcionalidades integradas.
+
+También se estableció que las cuatro materias utilizarían el equipo local de la responsable de Ingeniería de Datos como entorno principal de demostración.
+
+### Problema
+
+Se identificó la necesidad de poblar el entorno distribuido sin:
+
+- Eliminar los registros experimentales existentes.
+- Modificar innecesariamente el modelo relacional.
+- Alterar las restricciones de integridad y fragmentación.
+- Introducir información personal real.
+- Realizar operaciones financieras reales.
+- Afectar las configuraciones de conexión establecidas.
+- Introducir escrituras directas en la réplica física.
+- Depender de cargas manuales difíciles de reproducir.
+
+### Alternativas consideradas
+
+#### Alternativa A — Conservar únicamente los registros experimentales
+
+Utilizar los registros existentes para demostrar las funcionalidades del proyecto.
+
+Esta alternativa evita cargas adicionales, pero proporciona una representación limitada del catálogo, historial, administración y actividad de los foros.
+
+#### Alternativa B — Generar una base independiente de demostración
+
+Crear una nueva base de datos centralizada con información sintética.
+
+Esta alternativa facilita el aislamiento de los datos experimentales, pero no permite demostrar directamente la arquitectura distribuida consolidada durante INT-03 e INT-04.
+
+También requiere configuraciones adicionales y puede generar diferencias respecto al entorno de integración.
+
+#### Alternativa C — Carga sintética reproducible sobre la infraestructura distribuida existente
+
+Incorporar información sintética mediante scripts independientes, conservando las relaciones y configuraciones existentes.
+
+Esta alternativa permite verificar la fragmentación, sincronización de referencias, replicación física y comunicación con FastAPI y Flutter sobre el mismo entorno utilizado para la integración.
+
+### Decisión adoptada
+
+Se seleccionó la alternativa C.
+
+Se decidió implementar una carga sintética organizada por etapas sobre N0, N1, N2 y N3.
+
+La réplica física N1-R recibe las modificaciones exclusivamente mediante el mecanismo de replicación de PostgreSQL.
+
+Los registros sintéticos se generan mediante identificadores reproducibles, mecanismos de validación y comprobaciones posteriores a la carga.
+
+Se conserva N0 como origen central de las referencias y se mantiene la distribución transaccional por campus.
+
+### Organización de la implementación
+
+| Etapa | Actividad |
+|---|---|
+| P0 | Preparación y respaldos iniciales |
+| P1 | Carga de catálogo e imágenes |
+| P2 | Usuarios, roles y gestores |
+| P3 | Pedidos y registros transaccionales |
+| P4 | Foros y publicaciones |
+| P5 | Verificación integral y sincronización |
+| P6 | Validación mediante FastAPI |
+| P7 | Validación mediante Flutter |
+| P8 | Enriquecimiento del catálogo |
+| P9 | Respaldos finales |
+
+### Distribución de responsabilidades
+
+| Nodo | Responsabilidad |
+|---|---|
+| N0 | Referencias centrales, autenticación, autorización y publicaciones |
+| N1 | Transacciones de Campus Central |
+| N2 | Transacciones de Posta Zootécnica |
+| N3 | Transacciones de Campus Sur |
+| N1-R | Réplica física de N1 |
+
+No se modificó la arquitectura de enrutamiento establecida mediante DEC-059.
+
+### Implementación técnica
+
+Se incorporaron siete scripts independientes:
+
+1. `01_catalogo.sql`.
+2. `02_cargar_usuarios.py`.
+3. `03_cargar_pedidos.py`.
+4. `04_cargar_foros.py`.
+5. `05_verificar_integracion.py`.
+6. `06_sincronizar_referencias.py`.
+7. `07_mejorar_catalogo.py`.
+
+Los archivos se encuentran en:
+
+`database/integracion_int06/`
+
+También se realizaron modificaciones puntuales en el backend para admitir cinco imágenes PNG de demostración, incluirlas como recursos del paquete y declarar la dependencia python-dotenv.
+
+No se introdujeron modificaciones funcionales en el código de Flutter durante INT-06.
+
+### Criterios de generación
+
+- Datos exclusivamente sintéticos.
+- Correos de demostración bajo el dominio reservado `example.invalid`.
+- Identificadores reproducibles.
+- Conservación de referencias experimentales necesarias.
+- Un gestor válido por establecimiento.
+- Un administrador general.
+- Pedidos distribuidos según el campus del establecimiento.
+- Métodos de pago efectivo y tarjeta simulada.
+- Historial de pedidos coherente con los estados generados.
+- Publicaciones almacenadas exclusivamente en N0.
+- Imágenes base correspondientes a tipos de productos.
+- Descripciones, ingredientes y alérgenos identificados como información ficticia.
+- Ausencia de operaciones financieras reales.
+
+### Resultados del catálogo
+
+| Elemento | Cantidad |
+|---|---:|
+| Campus | 3 |
+| Cafeterías | 8 |
+| Establecimientos | 34 |
+| Categorías | 22 |
+| Productos | 602 |
+| Opciones de menú | 706 |
+
+### Resultados de usuarios y roles
+
+| Elemento | Cantidad |
+|---|---:|
+| Usuarios totales | 299 |
+| Clientes sintéticos generados | 260 |
+| Gestores | 34 |
+| Administrador general | 1 |
+| Asignaciones de roles | 331 |
+| Asignaciones a establecimientos | 34 |
+
+Las cantidades de usuarios incluyen registros experimentales previos.
+
+Los roles pueden coexistir dentro de una misma cuenta.
+
+### Resultados transaccionales
+
+| Registro | N1 | N2 | N3 | Total |
+|---|---:|---:|---:|---:|
+| Pedidos | 2300 | 350 | 350 | 3000 |
+| Detalles | 5784 | 879 | 890 | 7553 |
+| Historial | 10709 | 1625 | 1605 | 13939 |
+| Pagos simulados | 2300 | 350 | 350 | 3000 |
+| Cargos pendientes | 99 | 10 | 11 | 120 |
+
+El importe acumulado de los pedidos sintéticos fue de $498,059.50 MXN.
+
+N0 permaneció sin pedidos.
+
+Los importes no representan ventas ni ingresos reales.
+
+### Resultados de publicaciones
+
+| Elemento | Cantidad |
+|---|---:|
+| Foros de establecimientos | 34 |
+| Foro general | 1 |
+| Preguntas | 200 |
+| Respuestas | 350 |
+
+Las publicaciones permanecen centralizadas en N0.
+
+### Sincronización de referencias
+
+Durante la validación se identificaron diferencias en asignaciones de roles y fechas de registro correspondientes a cuentas experimentales.
+
+Se decidió utilizar N0 como referencia central para resolver estas discrepancias.
+
+Se conservaron los identificadores, contraseñas, pedidos y registros históricos existentes.
+
+La sincronización se incorporó a un script independiente que permite reproducir las correcciones sin modificar referencias ajenas a su alcance.
+
+La equivalencia evaluada excluye los campos que pueden diferir intencionalmente entre nodos, como hashes de autenticación, fechas de asignación y UUID locales de foros.
+
+No se garantiza consistencia fuerte permanente ni atomicidad global entre los cuatro nodos.
+
+### Enriquecimiento del catálogo
+
+Durante la validación visual se identificó la necesidad de mejorar las descripciones, ingredientes y alérgenos inicialmente genéricos.
+
+Se decidió enriquecer los 602 productos mediante un script complementario que modifica exclusivamente estos campos.
+
+Se conservaron:
+
+- Identificadores.
+- Nombres.
+- Categorías.
+- Imágenes.
+- Precios.
+- Disponibilidad.
+- Pedidos y registros transaccionales.
+
+Las recetas incorporadas son ficticias y no están verificadas para consumo real.
+
+No se incorporaron valores nutrimentales cuantitativos porque el modelo utilizado no cuenta con campos específicos para ellos.
+
+### Validación de integridad
+
+Se comprobaron satisfactoriamente:
+
+- Cantidades de registros.
+- Equivalencia de referencias comparadas.
+- Distribución de pedidos por campus.
+- Conciliación de importes.
+- Correspondencia de productos y establecimientos.
+- Coherencia de estados e historial.
+- Coherencia de pagos y cargos pendientes.
+- Ámbito y fechas de las publicaciones.
+- Cobertura global de las 20 tablas del modelo relacional.
+- Comparación de las 20 tablas entre N1 y N1-R.
+- Ausencia de duplicados tras repetir las cargas de pedidos y publicaciones.
+
+El resultado final del verificador fue:
+
+```text
+RESULTADO: P5 VERIFICACION DE LECTURA COMPLETADA SIN ERRORES
+```
+
+### Validación mediante FastAPI
+
+Se comprobó:
+
+- Disponibilidad del modo PostgreSQL distribuido.
+- Recuperación de los tres campus y su catálogo.
+- Recuperación de las 706 opciones de menú.
+- Servicio HTTP de las cinco imágenes PNG.
+- Autenticación de los tres tipos de usuarios.
+- Consulta del historial y detalle de pedidos.
+- Recuperación de las 550 publicaciones.
+- Consulta de indicadores administrativos.
+- Rechazo de un cliente no autorizado mediante HTTP 403.
+- Codificación UTF-8 del perfil evaluado.
+
+Se aprobaron 17 pruebas automatizadas relacionadas con imágenes, sin fallos y con una advertencia de deprecación.
+
+La incorporación de python-dotenv permitió reproducir el arranque utilizando la configuración privada del entorno.
+
+### Validación mediante Flutter
+
+Se comprobaron los principales flujos visuales del catálogo, autenticación, pedidos, foros, administración e indicadores.
+
+Se registró un pedido adicional desde Flutter con las siguientes características:
+
+| Campo | Valor |
+|---|---|
+| Identificador | ca6f4bf7-7b8c-4992-ae17-936dabe37465 |
+| Establecimiento | Jugos Naturales Sol |
+| Producto | Agua mineral 600 ml |
+| Cantidad | 1 |
+| Total | $22.00 MXN |
+| Método de pago | EFECTIVO |
+| Estado inicial | PENDIENTE |
+| Fragmento | N1 |
+
+Se comprobó la persistencia del encabezado, detalle e historial en N1 y su presencia en N1-R.
+
+El pedido adicional se conservó como evidencia del flujo de integración.
+
+```mermaid
+flowchart TD
+    F[Flutter] --> A[FastAPI]
+    A --> N1[PostgreSQL N1]
+    N1 --> NR[Réplica física N1-R]
+```
+
+### Respaldos y conservación
+
+Se generaron respaldos de los cuatro nodos principales antes y después de la carga.
+
+Los respaldos finales presentaron un tamaño acumulado de 1816150 bytes.
+
+Se comprobó la lectura de sus índices mediante `pg_restore -l` y se generaron hashes SHA-256.
+
+Los respaldos permanecen fuera del repositorio debido a su contenido interno y de autenticación.
+
+La comprobación realizada no constituye una prueba completa de restauración.
+
+### Consecuencias positivas
+
+- Catálogo universitario representativo para la demostración.
+- Reutilización de la infraestructura distribuida existente.
+- Conservación de la fragmentación transaccional.
+- Disponibilidad de cuentas para los tres perfiles de usuario.
+- Existencia de pedidos históricos y publicaciones.
+- Disponibilidad de información para indicadores administrativos.
+- Validación funcional de la comunicación entre Flutter, FastAPI y PostgreSQL.
+- Conservación de identificadores, precios y relaciones durante el enriquecimiento del catálogo.
+- Replicación física de los datos evaluados.
+- Scripts independientes para reproducir las actividades.
+- Respaldos finales disponibles en el equipo de demostración.
+- Documentación de resultados, incidencias y limitaciones.
+
+### Riesgos y limitaciones
+
+- Los scripts requieren la infraestructura previamente configurada de INT-04.
+- La reconstrucción completa desde un entorno vacío no fue ejecutada.
+- Las cargas utilizan transacciones independientes por nodo.
+- No se comprobó la idempotencia completa de catálogo y usuarios.
+- Los escenarios de liquidación y anulación de cargos no fueron ejecutados.
+- No se realizó una restauración completa de los respaldos finales.
+- No se respaldaron los roles globales de PostgreSQL durante esta etapa.
+- Las recetas y los alérgenos son información ficticia no apta para decisiones alimentarias reales.
+- No se incorporaron valores nutrimentales cuantitativos.
+- La imagen en el detalle de producto presenta una incidencia visual pendiente de revisión.
+- No existe evidencia visual específica de navegación interior en los otros dos campus, aunque sus catálogos fueron comprobados mediante FastAPI.
+- La autenticación y el rechazo HTTP 403 comprobados no constituyen una validación integral de Seguridad.
+- No se verificaron exhaustivamente todas las operaciones administrativas.
+- La automatización del arranque y recuperación de las cuatro materias permanece pendiente.
+- La revisión independiente y las comprobaciones de CI del PR permanecen pendientes.
+
+### Medidas de control
+
+- Respaldos iniciales y finales.
+- Identificadores reproducibles.
+- Verificaciones previas y posteriores a la carga.
+- Conservación de referencias experimentales.
+- Sincronización controlada desde N0.
+- Validaciones de integridad y conciliación.
+- Comprobación de replicación física.
+- Pruebas funcionales positivas y negativas.
+- Protección de contraseñas mediante hashes Argon2id.
+- Exclusión de configuraciones privadas y respaldos del repositorio.
+- Exclusión preventiva de capturas de introducción de contraseñas.
+- Identificación expresa de información sintética.
+- Documentación de incidencias y limitaciones.
+- Solicitud de revisión a las responsables de Python y Flutter antes de la integración definitiva.
+
+### Evidencias
+
+Se recibieron 114 capturas originales en el paquete definitivo.
+
+Se conservaron 109 capturas PNG correspondientes a las etapas P0–P9 y se excluyeron cinco capturas de diálogos de autenticación.
+
+Se comprobó mediante SHA-256 la ausencia de duplicados exactos entre las evidencias incorporadas.
+
+La revisión visual no constituye una auditoría exhaustiva de secretos.
+
+[Consultar índice de evidencias de INT-06](integracion/evidencias/int06/INDICE_EVIDENCIAS.md).
+
+### Trazabilidad
+
+- **Actividad:** INT-06.
+- **Issue:** #226.
+- **Decisión:** DEC-060.
+- **Responsable:** @carii-tr.
+- **Rama:** `feature/int06-carga-datos-demostracion`.
+- **Antecedentes:** INT-03, INT-04, DEC-058, DEC-059, PR #212, PR #223 y PR #225.
+- **Scripts de implementación:** 7.
+- **Productos:** 602.
+- **Usuarios totales:** 299.
+- **Pedidos sintéticos:** 3000.
+- **Publicaciones sintéticas:** 550.
+- **Pruebas automatizadas de imágenes:** 17/17 satisfactorias.
+- **Pedido adicional registrado desde Flutter:** 1.
+- **Tablas del modelo pobladas globalmente:** 20.
+- **Tablas comparadas entre N1 y N1-R:** 20.
+- **Respaldos finales:** 4.
+- **Evidencias PNG:** 109.
+- **Documento técnico:** `docs/integracion/carga_datos_demostracion_int06.md`.
+- **Guía de reproducción:** `database/integracion_int06/README.md`.
+- **Scripts:** `database/integracion_int06/`.
+- **Evidencias:** `docs/integracion/evidencias/int06/`.
+- **Bitácora de IA:** `docs/bitacora_ia.md`.
+- **Commit:** Pendiente.
+- **Pull Request:** Pendiente.
+- **Revisores propuestos:** @valerroska y @vabersal05.
+- **Integración en main:** Pendiente.
+
+### Actividades posteriores
+
+Se decidió separar la carga de datos sintéticos de la automatización del arranque del proyecto.
+
+La preparación de scripts para iniciar, verificar, detener y recuperar la infraestructura completa se gestionará mediante una integración independiente.
+
+Los siguientes issues de integración podrán actualizar dichos scripts conforme se incorporen servicios, dependencias y configuraciones.
+
+También deberá verificarse la integración completa de Seguridad con Ingeniería de Datos, Python y Flutter.
+
+La demostración final se realizará desde el equipo local designado, procurando conservar los datos y configuraciones comprobados.
+
+### Conclusión
+
+La decisión adoptada permitió preparar un conjunto de datos sintéticos representativo sobre la infraestructura PostgreSQL distribuida existente.
+
+Los resultados respaldan la integridad de la carga, la fragmentación por campus, la sincronización de referencias, la replicación física y los principales flujos de integración mediante FastAPI y Flutter.
+
+La implementación de INT-06 se considera satisfactoria dentro del alcance comprobado, sin declarar como ejecutadas las pruebas complementarias pendientes ni la integración completa de las cuatro materias.
