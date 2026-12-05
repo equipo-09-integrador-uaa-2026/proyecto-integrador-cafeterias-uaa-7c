@@ -1,6 +1,7 @@
 """INT-07: preparar un env privado Docker desde INT-04, sin iniciar servicios."""
 
 import argparse
+import json
 import os
 from pathlib import Path
 import sys
@@ -120,15 +121,20 @@ def preparar(origen: Path, raiz: Path) -> tuple[dict[str, str], Path, Path]:
     return resultado, ca, imagenes
 
 
-def guardar(destino: Path, valores: dict[str, str]) -> None:
-    """Formato env_file raw de Compose; no sobrescribir configuracion existente."""
+def serializar(valores: dict[str, str]) -> str:
+    """Formato env_file raw de Compose, sin expansion de variables."""
     for k, v in valores.items():
         if not k.isascii() or not k.replace("_", "").isalnum() or any(c in v for c in "\r\n\0"):
             raise ErrorConfiguracion("Variable incompatible con formato raw")
         if v != v.strip():
             raise ErrorConfiguracion("Valor con espacios exteriores; revisar formato raw")
-    texto = "# INT-07: archivo privado, no versionar.\n" + "".join(
+    return "# INT-07: archivo privado, no versionar.\n" + "".join(
         f"{k}={v}\n" for k, v in valores.items())
+
+
+def guardar(destino: Path, valores: dict[str, str]) -> None:
+    """Crear exclusivamente, sin sobrescribir configuracion existente."""
+    texto = serializar(valores)
     try:
         fd = os.open(destino, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     except FileExistsError:
@@ -198,13 +204,31 @@ def main() -> int:
     modo = parser.add_mutually_exclusive_group()
     modo.add_argument("--autoprueba", action="store_true")
     modo.add_argument("--comprobar", action="store_true", help="Validar sin escribir el env")
+    parser.add_argument("--env-file", type=Path, default=RAIZ / "backend/.env.int04")
+    parser.add_argument("--rutas-json", action="store_true", help="Validar y devolver solo rutas")
+    parser.add_argument("--asegurar", action="store_true", help="Crear si falta; nunca sobrescribir")
     args = parser.parse_args()
+    if args.asegurar and (not args.rutas_json or args.comprobar or args.autoprueba):
+        parser.error("--asegurar requiere --rutas-json")
+    if args.rutas_json and (args.comprobar or args.autoprueba):
+        parser.error("--rutas-json es un modo de comprobacion independiente")
     try:
         if args.autoprueba:
             return autoprueba()
-        salida, ca, imagenes = preparar(RAIZ / "backend/.env.int04", RAIZ)
-        if not args.comprobar:
-            guardar(RAIZ / "backend/.env.int07.docker", salida)
+        salida, ca, imagenes = preparar(args.env_file.resolve(), RAIZ)
+        destino = RAIZ / "backend/.env.int07.docker"
+        if args.rutas_json or args.comprobar:
+            # Rechazar diferencias sin imprimir valores ni renovar credenciales.
+            esperado = serializar(salida)
+            if destino.exists() and destino.read_text(encoding="utf-8") != esperado:
+                raise ErrorConfiguracion("Configuracion Docker diferente de INT-04; no se sobrescribio")
+            if args.asegurar and not destino.exists():
+                guardar(destino, salida)
+            if args.rutas_json:
+                print(json.dumps({"ca": str(ca), "imagenes": str(imagenes)}, ensure_ascii=True))
+                return 0
+        else:
+            guardar(destino, salida)
         print("OK: 20 conexiones tecnicas y alias central preparados")
         print("CA publica (INT07_CA_FILE):", ca)
         print("Imagenes (INT07_UPLOAD_DIR):", imagenes)

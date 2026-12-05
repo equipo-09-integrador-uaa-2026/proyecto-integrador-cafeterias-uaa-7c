@@ -9,15 +9,17 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'comun.ps1')
 . (Join-Path $PSScriptRoot 'aplicaciones.ps1')
 . (Join-Path $PSScriptRoot 'estado_int07.ps1')
+. (Join-Path $PSScriptRoot 'docker_int07.ps1')
 
 function Get-Int07AplicacionesActivas {
-    param($Estado)
+    param($Estado,[int]$PuertoDockerGestionado=0)
     foreach ($registro in @($Estado.Procesos)) {
         if (Test-Int07ProcesoRegistrado $registro) {
             "Proceso gestionado: $($registro.Servicio), PID $($registro.Pid). Cerrar su consola con Ctrl+C."
         }
     }
     foreach ($puerto in @($Estado.PuertosObservados | Sort-Object -Unique)) {
+        if ([int]$puerto -eq $PuertoDockerGestionado) { continue }
         if (@(Get-Int07Escuchas -Puerto ([int]$puerto)).Count -gt 0) {
             "Puerto $puerto ocupado. No se detendra su proceso automaticamente."
         }
@@ -66,10 +68,22 @@ try {
     if (-not (Get-Command Get-NetTCPConnection -ErrorAction SilentlyContinue)) { throw 'No se pueden verificar los puertos.' }
     if ($estado.Contenedores.Count -gt 0 -and -not (Test-Int07Docker)) { throw 'Docker Engine no disponible.' }
     $autorizados = @($config.Nodos) + @($config.Mongo)
-    $orden = @('MongoDB','N1-R','N3','N2','N1','N0')
+    $orden = @('FastAPI-Docker','MongoDB','N1-R','N3','N2','N1','N0')
     $plan = @()
     $infra = if ($estado.Contenedores.Count -gt 0) { @(Get-Int07Contenedores -Config $config) } else { @() }
+    $puertoDockerGestionado = 0
     foreach ($registro in $estado.Contenedores) {
+        if ($registro.Servicio -eq 'FastAPI-Docker') {
+            $api = Get-Int07DockerApi
+            if (-not $api -or $registro.Nombre -ne $api.Nombre -or $registro.Id -ne $api.Id -or
+                $registro.Inicio -ne $api.Inicio -or $registro.Puerto -ne $api.Puerto -or
+                $api.Puerto -notin $estado.PuertosObservados -or $api.Estado -notin @('running','exited')) {
+                throw 'Identidad Docker API no confirmada; no se detendran servicios.'
+            }
+            if ($api.Estado -eq 'running') { $puertoDockerGestionado = $api.Puerto }
+            $plan += [pscustomobject]@{ Servicio=$registro.Servicio; Estado=$api.Estado; Registro=$registro }
+            continue
+        }
         $def = @($autorizados | Where-Object { $_.Servicio -eq $registro.Servicio -and $_.Nombre -eq $registro.Nombre })
         if ($def.Count -ne 1 -or $registro.Id -notmatch '^[a-f0-9]{64}$' -or -not $registro.Inicio) { throw 'Registro de contenedor no autorizado.' }
         $item = $infra | Where-Object Servicio -eq $registro.Servicio
@@ -81,6 +95,13 @@ try {
         $plan += [pscustomobject]@{ Servicio=$registro.Servicio; Estado=$identidad.Estado; Registro=$registro }
     }
     if (@($plan | Group-Object Servicio | Where-Object Count -gt 1).Count -gt 0) { throw 'Registros duplicados; revisar manualmente.' }
+    # Una API Docker preexistente puede usar las bases aunque su puerto no responda.
+    if (@($plan | Where-Object { $_.Servicio -in @('N0','N1','N2','N3') -and $_.Estado -eq 'running' }).Count -gt 0) {
+        $apiExterna = Get-Int07DockerApi
+        if ($apiExterna -and $apiExterna.Estado -eq 'running' -and @($plan | Where-Object Servicio -eq 'FastAPI-Docker').Count -eq 0) {
+            throw 'FastAPI Docker preexistente activa. No se detendran sus bases.'
+        }
+    }
     # No cortar el primario de una replica activa que no gestionamos.
     if (@($plan | Where-Object { $_.Servicio -eq 'N1' -and $_.Estado -eq 'running' }).Count -gt 0 -and
         @($infra | Where-Object { $_.Servicio -eq 'N1-R' -and $_.Estado -eq 'running' }).Count -gt 0 -and
@@ -88,7 +109,7 @@ try {
         throw 'N1-R esta activa y es preexistente. No se detendra su primario N1.'
     }
     $plan | Select-Object Servicio,Estado | Format-Table -AutoSize | Out-Host
-    $activas = @(Get-Int07AplicacionesActivas $estado)
+    $activas = @(Get-Int07AplicacionesActivas $estado -PuertoDockerGestionado $puertoDockerGestionado)
     foreach ($mensaje in $activas) { Write-Host "[AVISO] $mensaje" }
     if ($SoloDiagnostico) {
         Write-Host 'SOLO DIAGNOSTICO: no se detuvieron servicios ni se modifico estado.json.'
@@ -96,11 +117,11 @@ try {
         exit 0
     }
     if ($activas.Count -gt 0) {
-        Write-Host 'Cerrar primero Flutter y despues FastAPI gestionados mediante Ctrl+C. Los servicios ajenos no se cerraran.'
+        Write-Host 'Cerrar primero Flutter y despues Uvicorn mediante Ctrl+C. La API Docker gestionada se detendra automaticamente. Los servicios ajenos no se cerraran.'
         $reloj = [Diagnostics.Stopwatch]::StartNew()
         while ($activas.Count -gt 0 -and $reloj.Elapsed.TotalSeconds -lt $EsperaAplicaciones) {
             Start-Sleep -Seconds 2
-            $activas = @(Get-Int07AplicacionesActivas $estado)
+            $activas = @(Get-Int07AplicacionesActivas $estado -PuertoDockerGestionado $puertoDockerGestionado)
         }
     }
     if ($activas.Count -gt 0) { throw 'Aun hay aplicaciones o puertos activos. Se conservaran los contenedores.' }
@@ -109,7 +130,11 @@ try {
         $item = $plan | Where-Object Servicio -eq $servicio
         if (-not $item) { continue }
         $registro = $item.Registro
-        if (@(Get-Int07AplicacionesActivas $estado).Count -gt 0) { throw 'Se detecto una aplicacion activa durante la detencion.' }
+        if (@(Get-Int07AplicacionesActivas $estado -PuertoDockerGestionado $puertoDockerGestionado).Count -gt 0) { throw 'Se detecto una aplicacion activa durante la detencion.' }
+        if ($servicio -eq 'FastAPI-Docker') {
+            $api = Get-Int07DockerApi
+            if (-not $api -or $api.Id -ne $registro.Id -or $api.Inicio -ne $registro.Inicio -or $api.Puerto -ne $registro.Puerto) { throw 'Cambio de identidad FastAPI Docker.' }
+        }
         $identidad = Get-Int07IdentidadContenedor $registro.Nombre
         if ($identidad.Id -ne $registro.Id -or $identidad.Inicio -ne $registro.Inicio -or $identidad.Estado -notin @('running','exited')) { throw "Cambio de identidad o estado: $servicio." }
         if ($identidad.Estado -eq 'running') {
@@ -122,6 +147,13 @@ try {
             if ($final.Id -ne $registro.Id -or $final.Inicio -ne $registro.Inicio -or $final.Estado -ne 'exited') { throw "No se confirmo la detencion de $servicio." }
             Write-Host "[DETENIDO] $servicio"
         } else { Write-Host "[YA DETENIDO] $servicio" }
+        if ($servicio -eq 'FastAPI-Docker') {
+            $puertoDockerGestionado = 0
+            # Docker Desktop puede tardar en liberar el puerto publicado.
+            $limite = [DateTime]::UtcNow.AddSeconds(10)
+            while (@(Get-Int07Escuchas $registro.Puerto).Count -gt 0 -and [DateTime]::UtcNow -lt $limite) { Start-Sleep -Seconds 1 }
+            if (@(Get-Int07Escuchas $registro.Puerto).Count -gt 0) { throw 'Puerto Docker aun ocupado; bases conservadas.' }
+        }
         $estado.Contenedores = @($estado.Contenedores | Where-Object Id -ne $registro.Id)
         Save-Int07Estado $rutaEstado $estado
     }

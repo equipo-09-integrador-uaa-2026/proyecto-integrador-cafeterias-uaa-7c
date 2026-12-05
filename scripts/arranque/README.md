@@ -4,9 +4,9 @@
 
 ## 1. Alcance
 
-Este mecanismo inicia un entorno previamente preparado mediante INT-03, INT-04 e INT-06. No instala ni inicializa bases, no ejecuta migraciones o cargas sintéticas, no restaura respaldos y no recrea contenedores. No reemplaza la preparación inicial documentada en `database/integracion_int03/README.md`, `database/integracion_int04/postgresql/README.md` y `database/integracion_int06/README.md`.
+Este mecanismo inicia un entorno previamente preparado mediante INT-03, INT-04 e INT-06. No instala ni inicializa bases, no ejecuta migraciones o cargas sintéticas, no restaura respaldos y no recrea contenedores de datos. En modo Docker puede crear exclusivamente el contenedor FastAPI dedicado y un contenedor temporal de verificación. No reemplaza la preparación inicial documentada en `database/integracion_int03/README.md`, `database/integracion_int04/postgresql/README.md` y `database/integracion_int06/README.md`.
 
-La versión base ejecuta FastAPI con Uvicorn local y Flutter Web con Chrome. El despliegue Docker de FastAPI con PostgreSQL local está comprobado por separado; su compatibilidad distribuida sigue pendiente. INT-08 incorporará la seguridad transversal sin reducir los controles existentes.
+La versión base ejecuta FastAPI con Uvicorn local y Flutter Web con Chrome. El modo opcional `-ModoApi Docker` prepara FastAPI distribuido con TLS; la validación positiva está pendiente. El despliegue Docker con PostgreSQL local está comprobado por separado. INT-08 incorporará la seguridad transversal sin reducir los controles existentes.
 
 ## 2. Requisitos
 
@@ -69,7 +69,7 @@ Los parámetros `-Python`, `-EnvApi`, `-EnvMongo` y `-PuertoMongo` permiten adap
 
 ## 5. Detención controlada
 
-Confirmar previamente que nadie utiliza los servicios y que no hay pedidos, respaldos ni otras operaciones en curso. Cerrar primero Flutter y después FastAPI mediante `Ctrl+C` en las consolas iniciadas por INT-07. No terminar procesos ajenos. Si se reutilizó una aplicación externa, coordinar su cierre si impide la detención de contenedores gestionados.
+Confirmar previamente que nadie utiliza los servicios y que no hay pedidos, respaldos ni otras operaciones en curso. Cerrar primero Flutter y después Uvicorn mediante `Ctrl+C` en las consolas iniciadas por INT-07. FastAPI Docker gestionado se detiene automáticamente antes de los nodos. No terminar procesos ajenos. Si se reutilizó una aplicación externa, coordinar su cierre si impide la detención de contenedores gestionados.
 
 ```powershell
 & .\scripts\arranque\detener_proyecto.ps1 -SoloDiagnostico
@@ -97,3 +97,21 @@ Ante un fallo de arranque parcial, los servicios ya iniciados se conservan. Revi
 ## 8. Resultados locales y límites
 
 05/12/2026, equipo de @vabersal05: cinco PNG HTTP 200 e `image/png` desde imagen Docker reconstruida; WebP HTTP 200 antes y después, volumen confirmado; conexión MongoDB autenticada y lectura; seis scripts PowerShell con sintaxis correcta y Python compilado; verificador rechazó entorno incompleto y API local no distribuida; iniciador canceló sin modificar contenedores; detención sin registro devolvió 0 y conservó contenedores y volúmenes; API local siguió disponible. No se han ejecutado todavía las rutas positivas del iniciador y detención sobre la infraestructura distribuida. No se acredita la conexión de FastAPI Docker a esa infraestructura ni el ciclo completo en el equipo de demostración.
+
+## 9. Modo Docker distribuido (INT-07, pendiente de validación positiva)
+
+Requiere Compose >= 2.30, la red existente `cafeterias-uaa-dat11_default`, los certificados INT-03 con SAN de los nombres internos de N0–N3, y un directorio de imágenes existente y accesible por UID 10001. El iniciador transforma `.env.int04` sin sobrescribirlo. Si `.env.int07.docker` ya existe, exige que coincida con lo generado; no lo renueva ni lo elimina. La CA pública se monta en `/run/int07/ca.crt` en lectura; se mantiene `verify-full`. Docker usa puerto 8002 por defecto, Flutter 8081 (único puerto Flutter admitido en este modo por el generador). No usar simultáneamente las dos API para escribir en la misma infraestructura. Cerrar Uvicorn y Flutter antes de cambiar de modalidad; no detener servicios ajenos.
+
+```powershell
+& .\scripts\arranque\iniciar_proyecto.ps1 -ModoApi Docker -SoloDiagnostico
+$LASTEXITCODE
+& .\scripts\arranque\iniciar_proyecto.ps1 -ModoApi Docker -SinFlutter
+$LASTEXITCODE
+& .\scripts\arranque\verificar_proyecto.ps1 -UrlApi http://127.0.0.1:8002 -SinFlutter
+```
+
+El diagnóstico no genera archivos privados ni inicia servicios. El arranque normal genera el env si falta, inicia los nodos existentes, construye la imagen dedicada si no existe el contenedor API y comprueba las 20 conexiones y el alias (consulta de solo lectura) mediante un contenedor temporal `compose run --rm --no-deps -T` sin publicar puertos. Verifica los permisos de CA e imágenes con el usuario no privilegiado. Si aprueba, crea exclusivamente `cafeterias-int07-api-1` con `create --no-build --no-recreate` o reutiliza uno compatible; inicia por ID y registra el inicio. Una configuración distinta o una imagen incompatible se rechaza: no hay recreación automática. El contenedor temporal es el único que se elimina al finalizar. Si falla, revisar la salida local sin compartir secretos; no eliminar registros, redes, volúmenes ni bases.
+
+Cuando apruebe el backend, ejecutar de nuevo sin `-SinFlutter`, con Flutter previo cerrado. Confirmar datos INT-06 e imágenes desde el navegador. Cerrar Flutter con Ctrl+C; confirmar ausencia de operaciones y clientes externos, y ejecutar `detener_proyecto.ps1 -SoloDiagnostico`, luego `detener_proyecto.ps1`. El registro identifica FastAPI Docker gestionado y lo detiene antes de bases; conserva contenedores preexistentes. Si un puerto sigue ocupado o la identidad cambia, cancela la detención de las bases.
+
+Limitaciones: el modo Docker no certifica HTTPS del cliente, controles transversales INT-08 ni escritura efectiva de imágenes solo por comprobar permisos. El hash de Compose y los datos de identidad no sustituyen coordinación de cambios ni garantizan que el código de una imagen reutilizada sea la última revisión. La actualización de un contenedor con configuración o imagen distinta requiere una decisión de mantenimiento explícita. No se ha ejecutado aún el ciclo positivo en el equipo distribuido.

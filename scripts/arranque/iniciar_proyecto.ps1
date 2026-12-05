@@ -1,7 +1,8 @@
 ﻿# INT-07 / Issue #240. Arranque de infraestructura existente y aplicaciones.
-# No crea contenedores ni volumenes; modo Uvicorn local distribuido.
+# No crea nodos de datos ni volumenes; Docker solo crea su API dedicada.
 [CmdletBinding()]
 param(
+    [ValidateSet('Uvicorn','Docker')][string]$ModoApi = 'Uvicorn',
     [string]$Python = '',
     [string]$EnvApi = '',
     [string]$EnvMongo = '',
@@ -13,11 +14,13 @@ param(
     [switch]$SinFlutter,
     [switch]$SoloDiagnostico
 )
+if ($ModoApi -eq 'Docker' -and -not $PSBoundParameters.ContainsKey('PuertoApi')) { $PuertoApi = 8002 }
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'comun.ps1')
 . (Join-Path $PSScriptRoot 'aplicaciones.ps1')
 
 . (Join-Path $PSScriptRoot 'estado_int07.ps1')
+. (Join-Path $PSScriptRoot 'docker_int07.ps1')
 
 function Start-Int07ContenedorExistente {
     param($Servicio, $Config, $Estado, [string]$RutaEstado)
@@ -66,6 +69,7 @@ function Wait-Int07Servicio {
 }
 
 Write-Host '=== CAFETERIAS UAA - INT-07 / ARRANQUE DEL ENTORNO INTEGRADO ==='
+Write-Host "Modo API: $ModoApi | Puerto: $PuertoApi"
 if ($SoloDiagnostico) { Write-Host 'SOLO DIAGNOSTICO: no se iniciaran servicios.' }
 $bloqueos = New-Object 'System.Collections.Generic.List[string]'
 $advertencias = New-Object 'System.Collections.Generic.List[string]'
@@ -93,23 +97,34 @@ try {
     $urlApi = "http://127.0.0.1:$PuertoApi"
     if ($PuertoApi -eq $PuertoFlutter -and -not $SinFlutter) { $bloqueos.Add('Los puertos API y Flutter deben ser distintos.') }
     if ($bloqueos.Count -eq 0) {
-        $apiScript = Join-Path $PSScriptRoot 'iniciar_api_int07.py'
-        if (-not (Test-Path -LiteralPath $apiScript -PathType Leaf)) { $bloqueos.Add('Falta iniciar_api_int07.py.') }
-        else {
-            $argsApi = @('--env-file', $config.EnvApi, '--port', "$PuertoApi")
-            if (-not $SinFlutter) { $argsApi += @('--flutter-port', "$PuertoFlutter") }
-            $pythonExe = $config.Python
-            $ErrorActionPreference = 'Continue'
-            $salida = @(& $pythonExe $apiScript @argsApi --comprobar 2>&1)
-            $codigo = $LASTEXITCODE
-            $ErrorActionPreference = 'Stop'
-            if ($codigo -ne 0) {
-                $bloqueos.Add('Configuracion privada o importacion FastAPI incorrecta. Ejecutar el comprobador Python localmente.')
-            } else { Write-Host '[OK] Configuracion distribuida, CA e importacion FastAPI.' }
+        if ($ModoApi -eq 'Docker') {
+            try {
+                if ($PuertoApi -ne 8000 -and @(Get-Int07Escuchas 8000).Count -gt 0) { throw 'Puerto Uvicorn 8000 ocupado; cerrar la aplicacion propia antes de cambiar a Docker.' }
+                $planDocker = Get-Int07PlanDocker -Config $config -Puerto $PuertoApi -PuertoFlutter $PuertoFlutter -SinFlutter:$SinFlutter
+                $null = Invoke-Int07Compose -Plan $planDocker -Argumentos @('config','--no-env-resolution','--quiet')
+                Write-Host '[OK] Requisitos Docker distribuido; sin iniciar servicios.'
+            } catch { $bloqueos.Add($_.Exception.Message) }
+        } else {
+            $apiDockerExistente = Get-Int07DockerApi
+            if ($apiDockerExistente -and $apiDockerExistente.Estado -eq 'running') { $bloqueos.Add('FastAPI Docker esta activa; cerrar de forma coordinada antes de cambiar a Uvicorn.') }
+            $apiScript = Join-Path $PSScriptRoot 'iniciar_api_int07.py'
+            if (-not (Test-Path -LiteralPath $apiScript -PathType Leaf)) { $bloqueos.Add('Falta iniciar_api_int07.py.') }
+            else {
+                $argsApi = @('--env-file', $config.EnvApi, '--port', "$PuertoApi")
+                if (-not $SinFlutter) { $argsApi += @('--flutter-port', "$PuertoFlutter") }
+                $pythonExe = $config.Python
+                $ErrorActionPreference = 'Continue'
+                $salida = @(& $pythonExe $apiScript @argsApi --comprobar 2>&1)
+                $codigo = $LASTEXITCODE
+                $ErrorActionPreference = 'Stop'
+                if ($codigo -ne 0) {
+                    $bloqueos.Add('Configuracion privada o importacion FastAPI incorrecta. Ejecutar el comprobador Python localmente.')
+                } else { Write-Host '[OK] Configuracion distribuida, CA e importacion FastAPI.' }
+            }
         }
         if (-not (Get-Command Get-NetTCPConnection -ErrorAction SilentlyContinue)) { $bloqueos.Add('Get-NetTCPConnection no disponible.') }
         else {
-            if (@(Get-Int07Escuchas $PuertoApi).Count -gt 0) {
+            if ($ModoApi -eq 'Uvicorn' -and @(Get-Int07Escuchas $PuertoApi).Count -gt 0) {
                 $apiExistente = Test-Int07ApiDistribuida -Url $urlApi -PuertoFlutter $PuertoFlutter -SinFlutter:$SinFlutter
                 if (-not $apiExistente.Disponible) { $bloqueos.Add("Puerto API $PuertoApi ocupado por servicio no validado; no se detendra.") }
             }
@@ -160,6 +175,11 @@ try {
             if (-not (Test-Int07PuertoGestionado $PuertoFlutter $flutterPrevio)) { throw "Puerto Flutter $PuertoFlutter ocupado por un proceso no gestionado. Use otro puerto autorizado o cierre manualmente la aplicacion propia." }
         }
 
+        if ($ModoApi -eq 'Docker') {
+            # Revalidar bajo el bloqueo; solo ahora se permite crear el env privado.
+            $planDocker = Get-Int07PlanDocker -Config $config -Puerto $PuertoApi -PuertoFlutter $PuertoFlutter -SinFlutter:$SinFlutter -Generar
+            $null = Invoke-Int07Compose -Plan $planDocker -Argumentos @('config','--quiet')
+        }
         foreach ($nodo in $config.Nodos) {
             Start-Int07ContenedorExistente -Servicio $nodo -Config $config -Estado $estado -RutaEstado $rutaEstado
             $prueba = Wait-Int07Servicio -Segundos $EsperaSegundos -Prueba { Test-Int07Postgres -Nodo $nodo }
@@ -175,21 +195,32 @@ try {
             } catch { $advertencias.Add('MongoDB no pudo iniciarse o verificarse.'); Write-Host '[AVISO] Revisar MongoDB y registro local.' }
         }
         # Iniciar o reutilizar la API sin cambiar el .env ni las bases.
-        if (@(Get-Int07Escuchas $PuertoApi).Count -gt 0) {
-            $prueba = Test-Int07ApiDistribuida -Url $urlApi -PuertoFlutter $PuertoFlutter -SinFlutter:$SinFlutter
-            if (-not $prueba.Disponible) { throw "Puerto API $PuertoApi ocupado o API no disponible." }
-            Write-Host '[REUTILIZADO] FastAPI distribuida previamente disponible.'
-        } else {
-            $argsProceso = @(('"' + $apiScript + '"'), '--env-file', ('"' + (Resolve-Path -LiteralPath $config.EnvApi).Path + '"'), '--port', "$PuertoApi")
-            if (-not $SinFlutter) { $argsProceso += @('--flutter-port', "$PuertoFlutter") }
-            $registroApi = Start-Int07Proceso -Servicio 'FastAPI' -Ejecutable $config.Python -Argumentos $argsProceso -Carpeta $config.Raiz -Puerto $PuertoApi -UrlApi $urlApi -Estado $estado -RutaEstado $rutaEstado
+        if ($ModoApi -eq 'Docker') {
+            Start-Int07DockerApi -Plan $planDocker -Estado $estado -RutaEstado $rutaEstado
             $prueba = Wait-Int07Servicio -Segundos $EsperaSegundos -Prueba {
-                if (-not (Test-Int07ProcesoRegistrado $registroApi)) { throw 'FastAPI termino; revisar su consola.' }
-                if (-not (Test-Int07PuertoGestionado $PuertoApi $registroApi)) { return [pscustomobject]@{ Disponible=$false; Detalle='Esperando puerto FastAPI' } }
+                $apiActual = Get-Int07DockerApi
+                if (-not $apiActual -or $apiActual.Estado -ne 'running' -or $apiActual.Puerto -ne $PuertoApi) { throw 'FastAPI Docker no esta activo.' }
                 Test-Int07ApiDistribuida -Url $urlApi -PuertoFlutter $PuertoFlutter -SinFlutter:$SinFlutter
             }
-            if (-not $prueba.Disponible) { throw "FastAPI: $($prueba.Detalle)." }
-            Write-Host "[OK] FastAPI: $($prueba.Detalle)"
+            if (-not $prueba.Disponible) { throw "FastAPI Docker: $($prueba.Detalle)." }
+            Write-Host "[OK] FastAPI Docker: $($prueba.Detalle)"
+        } else {
+            if (@(Get-Int07Escuchas $PuertoApi).Count -gt 0) {
+                $prueba = Test-Int07ApiDistribuida -Url $urlApi -PuertoFlutter $PuertoFlutter -SinFlutter:$SinFlutter
+                if (-not $prueba.Disponible) { throw "Puerto API $PuertoApi ocupado o API no disponible." }
+                Write-Host '[REUTILIZADO] FastAPI distribuida previamente disponible.'
+            } else {
+                $argsProceso = @(('"' + $apiScript + '"'), '--env-file', ('"' + (Resolve-Path -LiteralPath $config.EnvApi).Path + '"'), '--port', "$PuertoApi")
+                if (-not $SinFlutter) { $argsProceso += @('--flutter-port', "$PuertoFlutter") }
+                $registroApi = Start-Int07Proceso -Servicio 'FastAPI' -Ejecutable $config.Python -Argumentos $argsProceso -Carpeta $config.Raiz -Puerto $PuertoApi -UrlApi $urlApi -Estado $estado -RutaEstado $rutaEstado
+                $prueba = Wait-Int07Servicio -Segundos $EsperaSegundos -Prueba {
+                    if (-not (Test-Int07ProcesoRegistrado $registroApi)) { throw 'FastAPI termino; revisar su consola.' }
+                    if (-not (Test-Int07PuertoGestionado $PuertoApi $registroApi)) { return [pscustomobject]@{ Disponible=$false; Detalle='Esperando puerto FastAPI' } }
+                    Test-Int07ApiDistribuida -Url $urlApi -PuertoFlutter $PuertoFlutter -SinFlutter:$SinFlutter
+                }
+                if (-not $prueba.Disponible) { throw "FastAPI: $($prueba.Detalle)." }
+                Write-Host "[OK] FastAPI: $($prueba.Detalle)"
+            }
         }
         if (-not $SinFlutter) {
             if (@(Get-Int07Escuchas $PuertoFlutter).Count -gt 0) {
