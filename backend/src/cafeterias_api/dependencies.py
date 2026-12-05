@@ -16,6 +16,7 @@ from cafeterias_api.repositories.administracion_distribuida import (
     RepositorioPedidosGestorDistribuido,
 )
 from cafeterias_api.repositories.alimentos import RepositorioAlimentosEnMemoria
+from cafeterias_api.repositories.analisis_catalogo import RepositorioPermisosAnalisisPostgres
 from cafeterias_api.repositories.categorias import (
     RepositorioCategoriasEnMemoria,
     RepositorioCategoriasPostgres,
@@ -66,6 +67,7 @@ from cafeterias_api.security.tokens import obtener_usuario_autenticado
 from cafeterias_api.services.administracion import (
     ServicioAdministracionCatalogo,
 )
+from cafeterias_api.services.analisis_catalogo import ServicioAnalisisCatalogo
 from cafeterias_api.services.autenticacion import ServicioAutenticacion
 from cafeterias_api.services.catalogo import ServicioCatalogo
 from cafeterias_api.services.categorias import ServicioCategorias
@@ -338,9 +340,22 @@ def crear_servicio_pedidos_gestor() -> ServicioPedidosGestor:
         return ServicioPedidosGestor(
             RepositorioPedidosGestorDistribuido()
         )
-
     dsn = obtener_dsn("DATABASE_URL_INDICADORES")
 
     return ServicioPedidosGestor(
         RepositorioPedidosGestorPostgres(dsn)
+    )
+
+def crear_servicio_analisis_catalogo() -> ServicioAnalisisCatalogo:
+    """Preparar el analisis global con datos reales y roles de solo lectura."""
+    catalogo = os.getenv("DATABASE_URL")
+    permisos = os.getenv("DATABASE_URL_INDICADORES")
+    if not catalogo or not permisos or _origen_datos()[0] != "postgres":
+        raise PersistenciaNoConfigurada(
+            "Analisis del catalogo requiere PostgreSQL configurado"
+        )
+    return ServicioAnalisisCatalogo(
+        RepositorioOrganizacionPostgres(catalogo),
+        RepositorioAlimentosPostgres(catalogo),
+        RepositorioPermisosAnalisisPostgres(permisos),
     )
