@@ -54,21 +54,16 @@ def analizar_catalogo(
     conteos_no_disponibles = no_disponibles.groupby("id_campus").size()
     medias = disponibles.groupby("id_campus")["precio"].mean()
 
-    resumen["establecimientos_activos"] = [
-        int(conteos.get(identificador, 0)) for identificador in resumen.index
-    ]
-    resumen["productos_disponibles"] = [
-        int(conteos_disponibles.get(identificador, 0))
-        for identificador in resumen.index
-    ]
-    resumen["productos_no_disponibles"] = [
-        int(conteos_no_disponibles.get(identificador, 0))
-        for identificador in resumen.index
-    ]
-    resumen["precio_medio_disponibles_mxn"] = [
-        float(medias.get(identificador, float("nan")))
-        for identificador in resumen.index
-    ]
+    resumen["establecimientos_activos"] = conteos.reindex(
+        resumen.index, fill_value=0
+    ).astype(int)
+    resumen["productos_disponibles"] = conteos_disponibles.reindex(
+        resumen.index, fill_value=0
+    ).astype(int)
+    resumen["productos_no_disponibles"] = conteos_no_disponibles.reindex(
+        resumen.index, fill_value=0
+    ).astype(int)
+    resumen["precio_medio_disponibles_mxn"] = medias.reindex(resumen.index)
     return resumen.reset_index()
 
 
