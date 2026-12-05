@@ -20,8 +20,6 @@ from cafeterias_api.repositories.indicadores import (
 from cafeterias_api.repositories.pedidos_gestor import (
     RepositorioPedidosGestorPostgres,
 )
-
-
 from cafeterias_api.repositories.sincronizacion_distribuida import sincronizar_permiso
 
 

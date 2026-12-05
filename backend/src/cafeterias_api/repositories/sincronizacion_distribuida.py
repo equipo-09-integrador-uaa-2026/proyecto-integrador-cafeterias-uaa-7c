@@ -2,15 +2,14 @@
 
 from uuid import UUID
 
-from cafeterias_api.domain.excepciones import PermisoDenegado
-from cafeterias_api.repositories.permisos import RepositorioPermisosPostgres
-
 import psycopg
 
+from cafeterias_api.domain.excepciones import PermisoDenegado
 from cafeterias_api.repositories.conexiones_distribuidas import (
     obtener_dsn,
     obtener_dsn_fragmento,
 )
+from cafeterias_api.repositories.permisos import RepositorioPermisosPostgres
 
 
 def sincronizar_catalogo(

@@ -63,10 +63,8 @@ for variable, (nodo, rol_esperado) in conexiones.items():
             connect_timeout=5,
             sslmode="verify-full",
             sslrootcert=os.environ["PGSSLROOTCERT"],
-        ) as conexion:
-
-            with conexion.cursor() as cursor:
-                cursor.execute("""
+        ) as conexion, conexion.cursor() as cursor:
+            cursor.execute("""
                     SELECT
                         current_database(),
                         current_user,
@@ -77,29 +75,29 @@ for variable, (nodo, rol_esperado) in conexiones.items():
                     WHERE pid = pg_backend_pid()
                 """)
 
-                base, rol, ssl, version, cipher = cursor.fetchone()
+            base, rol, ssl, version, cipher = cursor.fetchone()
 
-                base_esperada = f"cafeterias_int_n{nodo}"
+            base_esperada = f"cafeterias_int_n{nodo}"
 
-                print(f"  Base: {base}")
-                print(f"  Rol: {rol}")
-                print(f"  TLS: {ssl}")
-                print(f"  Version TLS: {version}")
-                print(f"  Cifrado: {cipher}")
+            print(f"  Base: {base}")
+            print(f"  Rol: {rol}")
+            print(f"  TLS: {ssl}")
+            print(f"  Version TLS: {version}")
+            print(f"  Cifrado: {cipher}")
 
-                if (
-                    base == base_esperada
-                    and rol == rol_esperado
-                    and ssl
-                ):
-                    print("  RESULTADO: OK")
-                    correctas += 1
-                else:
-                    print("  RESULTADO: INCORRECTO")
+            if (
+                base == base_esperada
+                and rol == rol_esperado
+                and ssl
+            ):
+                print("  RESULTADO: OK")
+                correctas += 1
+            else:
+                print("  RESULTADO: INCORRECTO")
 
-    except Exception as error:
+    except (psycopg.Error, OSError, ValueError, KeyError) as error:
         print(f"  ERROR: {type(error).__name__}")
-        print(f"  DETALLE: {error}")
+        print("  RESULTADO: CONEXION FALLIDA")
 
 print("\n" + "=" * 65)
 print(f"CONEXIONES CORRECTAS: {correctas}/{len(conexiones)}")

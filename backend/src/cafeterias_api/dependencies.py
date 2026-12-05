@@ -84,6 +84,7 @@ from cafeterias_api.services.publicaciones_foro import (
 from cafeterias_api.services.registro import ServicioRegistro
 from cafeterias_api.services.responsables import ServicioResponsables
 
+
 def _origen_datos() -> tuple[str, str | None]:
     origen = os.getenv("CATALOGO_DATA_SOURCE", "demo").strip().lower()
 

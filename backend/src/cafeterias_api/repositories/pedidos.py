@@ -22,14 +22,13 @@ from cafeterias_api.domain.pedidos import (
     PedidoRegistrado,
     ResumenPedido,
 )
-
 from cafeterias_api.repositories.conexiones_distribuidas import (
     obtener_dsn_fragmento,
     resolver_nodo_establecimiento,
 )
-
 from cafeterias_api.repositories.sincronizacion_distribuida import (
-    sincronizar_catalogo, sincronizar_usuario,
+    sincronizar_catalogo,
+    sincronizar_usuario,
 )
 
 
