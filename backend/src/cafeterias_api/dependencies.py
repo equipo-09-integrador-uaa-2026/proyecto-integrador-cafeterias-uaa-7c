@@ -7,6 +7,7 @@ from fastapi import Depends
 
 from cafeterias_api.domain.categorias import Categoria
 from cafeterias_api.domain.models import Alimento, Cafeteria, Campus, Establecimiento
+from cafeterias_api.repositories.analisis_catalogo import RepositorioPermisosAnalisisPostgres
 from cafeterias_api.repositories.administracion import (
     RepositorioAdministracionPostgres,
 )
@@ -53,6 +54,7 @@ from cafeterias_api.security.respuestas import (
     PersistenciaNoConfigurada,
 )
 from cafeterias_api.security.tokens import obtener_usuario_autenticado
+from cafeterias_api.services.analisis_catalogo import ServicioAnalisisCatalogo
 from cafeterias_api.services.administracion import (
     ServicioAdministracionCatalogo,
 )
@@ -325,3 +327,17 @@ def crear_servicio_pedidos_gestor() -> ServicioPedidosGestor:
             "DATABASE_URL_INDICADORES es obligatoria para pedidos del gestor"
         )
     return ServicioPedidosGestor(RepositorioPedidosGestorPostgres(dsn))
+
+def crear_servicio_analisis_catalogo() -> ServicioAnalisisCatalogo:
+    """Preparar el analisis global con datos reales y roles de solo lectura."""
+    catalogo = os.getenv("DATABASE_URL")
+    permisos = os.getenv("DATABASE_URL_INDICADORES")
+    if not catalogo or not permisos or _origen_datos()[0] != "postgres":
+        raise PersistenciaNoConfigurada(
+            "Analisis del catalogo requiere PostgreSQL configurado"
+        )
+    return ServicioAnalisisCatalogo(
+        RepositorioOrganizacionPostgres(catalogo),
+        RepositorioAlimentosPostgres(catalogo),
+        RepositorioPermisosAnalisisPostgres(permisos),
+    )
