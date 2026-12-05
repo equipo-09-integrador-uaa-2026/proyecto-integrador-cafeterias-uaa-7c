@@ -7,11 +7,11 @@ from fastapi import Depends
 
 from cafeterias_api.domain.categorias import Categoria
 from cafeterias_api.domain.models import Alimento, Cafeteria, Campus, Establecimiento
-from cafeterias_api.repositories.analisis_catalogo import RepositorioPermisosAnalisisPostgres
 from cafeterias_api.repositories.administracion import (
     RepositorioAdministracionPostgres,
 )
 from cafeterias_api.repositories.alimentos import RepositorioAlimentosEnMemoria
+from cafeterias_api.repositories.analisis_catalogo import RepositorioPermisosAnalisisPostgres
 from cafeterias_api.repositories.categorias import (
     RepositorioCategoriasEnMemoria,
     RepositorioCategoriasPostgres,
@@ -54,10 +54,10 @@ from cafeterias_api.security.respuestas import (
     PersistenciaNoConfigurada,
 )
 from cafeterias_api.security.tokens import obtener_usuario_autenticado
-from cafeterias_api.services.analisis_catalogo import ServicioAnalisisCatalogo
 from cafeterias_api.services.administracion import (
     ServicioAdministracionCatalogo,
 )
+from cafeterias_api.services.analisis_catalogo import ServicioAnalisisCatalogo
 from cafeterias_api.services.autenticacion import ServicioAutenticacion
 from cafeterias_api.services.catalogo import ServicioCatalogo
 from cafeterias_api.services.categorias import ServicioCategorias

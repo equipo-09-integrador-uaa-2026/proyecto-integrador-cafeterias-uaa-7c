@@ -7,6 +7,8 @@ class AnalisisCatalogoRepositorioPrueba implements AnalisisCatalogoRepositorio {
 
   @override
   Future<AnalisisCatalogo> obtenerAnalisis({required String token}) async {
-    throw const ErrorDatos('El análisis del catálogo requiere la API y PostgreSQL.');
+    throw const ErrorDatos(
+      'El análisis del catálogo requiere la API y PostgreSQL.',
+    );
   }
 }
