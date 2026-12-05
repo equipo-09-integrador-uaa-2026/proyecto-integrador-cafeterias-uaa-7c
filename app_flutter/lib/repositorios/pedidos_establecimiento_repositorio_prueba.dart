@@ -13,6 +13,7 @@ class PedidosEstablecimientoRepositorioPrueba
     final ahora = DateTime.now();
     PedidoRecibido ejemplo(
       String id,
+      String cliente,
       int minutosAtras,
       String estado,
       int total,
@@ -20,6 +21,7 @@ class PedidosEstablecimientoRepositorioPrueba
     ) {
       return PedidoRecibido(
         idPedido: id,
+        nombreCliente: cliente,
         fechaHora: ahora.subtract(Duration(minutes: minutosAtras)),
         estado: estado,
         totalCentavos: total,
@@ -29,13 +31,17 @@ class PedidosEstablecimientoRepositorioPrueba
     }
 
     return [
-      ejemplo('pedido-1', 5, 'PENDIENTE', 7000, const [
-        ProductoPedido(nombre: 'Molletes', cantidad: 2),
+      ejemplo('pedido-1', 'Ana Martínez', 5, 'PENDIENTE', 7000, const [
+        ProductoPedido(
+          nombre: 'Molletes',
+          cantidad: 2,
+          comentario: 'Con la salsa aparte',
+        ),
       ]),
-      ejemplo('pedido-2', 20, 'EN_PREPARACION', 5500, const [
+      ejemplo('pedido-2', 'Luis Romero', 20, 'EN_PREPARACION', 5500, const [
         ProductoPedido(nombre: 'Enchiladas verdes', cantidad: 1),
       ]),
-      ejemplo('pedido-3', 90, 'ENTREGADO', 5000, const [
+      ejemplo('pedido-3', 'Carla Núñez', 90, 'ENTREGADO', 5000, const [
         ProductoPedido(nombre: 'Quesadilla', cantidad: 2),
       ]),
     ];

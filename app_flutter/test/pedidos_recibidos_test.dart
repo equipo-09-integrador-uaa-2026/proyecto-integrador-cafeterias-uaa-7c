@@ -53,11 +53,17 @@ void main() {
             jsonEncode([
               {
                 'id_pedido': 'p1',
+                'nombre_cliente': 'Ana Cliente',
                 'fecha_hora': '2026-12-03T12:00:00+00:00',
                 'estado': 'PENDIENTE',
                 'total_centavos': 7100,
                 'productos': [
-                  {'id_producto': 'x', 'nombre': 'Molletes', 'cantidad': 2},
+                  {
+                    'id_producto': 'x',
+                    'nombre': 'Molletes',
+                    'cantidad': 2,
+                    'comentario': 'Sin cebolla',
+                  },
                 ],
                 'transiciones_permitidas': ['ACEPTADO', 'CANCELADO'],
               },
@@ -79,6 +85,8 @@ void main() {
       expect(recibida.headers['Authorization'], 'Bearer token-x');
       expect(pedidos.single.totalCentavos, 7100);
       expect(pedidos.single.productos.single.nombre, 'Molletes');
+      expect(pedidos.single.nombreCliente, 'Ana Cliente');
+      expect(pedidos.single.productos.single.comentario, 'Sin cebolla');
       expect(pedidos.single.transiciones, ['ACEPTADO', 'CANCELADO']);
     });
 
@@ -141,6 +149,15 @@ void main() {
       expect(find.text('Empezar a preparar'), findsOneWidget);
     });
 
+    testWidgets('Se ven el cliente y las notas de los productos', (
+      tester,
+    ) async {
+      await abrirPedidos(tester);
+
+      expect(find.text('Ana Martínez'), findsOneWidget);
+      expect(find.text('Nota: Con la salsa aparte'), findsOneWidget);
+    });
+    
     testWidgets('Cancelar pide confirmación', (tester) async {
       await abrirPedidos(tester);
 

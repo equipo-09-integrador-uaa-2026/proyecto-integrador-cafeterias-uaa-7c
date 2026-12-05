@@ -4,12 +4,23 @@ class ProductoPedido {
   final String nombre;
   final int cantidad;
 
-  const ProductoPedido({required this.nombre, required this.cantidad});
+  // Indicaciones del cliente para este producto; null si no escribió nada.
+  final String? comentario;
+
+  const ProductoPedido({
+    required this.nombre,
+    required this.cantidad,
+    this.comentario,
+  });
 
   factory ProductoPedido.desdeJson(Map<String, dynamic> json) {
+    final comentario = (json['comentario'] as String?)?.trim();
     return ProductoPedido(
       nombre: json['nombre'] as String,
       cantidad: json['cantidad'] as int,
+      comentario: (comentario == null || comentario.isEmpty)
+          ? null
+          : comentario,
     );
   }
 }
@@ -25,6 +36,7 @@ class PedidoRecibido {
   };
 
   final String idPedido;
+  final String nombreCliente;
   final DateTime fechaHora;
   final String estado;
   final int totalCentavos;
@@ -33,6 +45,7 @@ class PedidoRecibido {
 
   const PedidoRecibido({
     required this.idPedido,
+    this.nombreCliente = '',
     required this.fechaHora,
     required this.estado,
     required this.totalCentavos,
@@ -43,6 +56,7 @@ class PedidoRecibido {
   factory PedidoRecibido.desdeJson(Map<String, dynamic> json) {
     return PedidoRecibido(
       idPedido: json['id_pedido'].toString(),
+      nombreCliente: json['nombre_cliente'] as String? ?? '',
       fechaHora: DateTime.parse(json['fecha_hora'] as String).toLocal(),
       estado: json['estado'] as String,
       totalCentavos: json['total_centavos'] as int,
@@ -61,6 +75,7 @@ class PedidoRecibido {
   PedidoRecibido conEstado(String nuevoEstado) {
     return PedidoRecibido(
       idPedido: idPedido,
+      nombreCliente: nombreCliente,
       fechaHora: fechaHora,
       estado: nuevoEstado,
       totalCentavos: totalCentavos,
