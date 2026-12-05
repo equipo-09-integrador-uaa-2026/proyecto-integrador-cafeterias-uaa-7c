@@ -57,6 +57,7 @@ class ServicioPedidosGestor:
                         "id_producto": producto["id_producto"],
                         "nombre": producto["nombre"],
                         "cantidad": producto["cantidad"],
+                        "comentario": producto["comentario"],
                     }
                 )
 
@@ -67,6 +68,7 @@ class ServicioPedidosGestor:
             respuesta.append(
                 {
                     "id_pedido": pedido["id_pedido"],
+                    "nombre_cliente": pedido["nombre_cliente"],
                     "fecha_hora": pedido["fecha_hora"],
                     "estado": estado,
                     "total_centavos": int(Decimal(pedido["total"]) * 100),

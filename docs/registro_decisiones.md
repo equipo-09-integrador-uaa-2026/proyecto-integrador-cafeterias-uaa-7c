@@ -10896,3 +10896,6 @@ La decisión adoptada permitió preparar un conjunto de datos sintéticos repres
 Los resultados respaldan la integridad de la carga, la fragmentación por campus, la sincronización de referencias, la replicación física y los principales flujos de integración mediante FastAPI y Flutter.
 
 La implementación de INT-06 se considera satisfactoria dentro del alcance comprobado, sin declarar como ejecutadas las pruebas complementarias pendientes ni la integración completa de las cuatro materias.
+## Actualización de cierre Python — 05/12/2026
+
+Seguimiento de DEC-036, DEC-044 y DEC-059 (sin crear una decisión nueva): se conserva la analítica documental sintética independiente de las transacciones, el volumen nombrado para imágenes y la distinción entre verificación local y distribuida. La evidencia del 05/12/2026 acredita 100 000 eventos contrastados con pandas, HTTP 200 de una imagen antes y después de recrear la API y 718 pruebas sobre main `b134dc0`. No se amplía el alcance ni se modifican nodos. El equipo debe confirmar cualquier cambio futuro de diseño. Referencia: [cierre final Python](python/cierre_final_python.md), Issue #210.

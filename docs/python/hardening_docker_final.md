@@ -102,3 +102,7 @@ Fuente: salida de PowerShell y Docker compartida por la responsable; CI del PR #
 - No es un despliegue público ni prueba de la topología distribuida.
 
 **Bitácora IA:** registrar la ayuda de ChatGPT en el diseño de límites, hardening y procedimiento; consignar resultados locales solo después de ejecutarlos.
+
+## Actualización de cierre Python — 05/12/2026
+
+El 05/12/2026, sobre main `b134dc0`, se reconstruyó y recreó únicamente la API con `compose.yaml` y `compose.tls.yaml`, sin eliminar volúmenes. Contenedor healthy y `/ready`: listo/postgresql/disponible. La misma imagen devolvió HTTP 200 y `image/webp` antes y después de recrear. La subida multipart ya se había acreditado en #138; la prueba actual acredita recuperación persistente de una imagen existente, no todas las imágenes. Los resultados previos de hardening se conservan. Véase [cierre final](cierre_final_python.md).

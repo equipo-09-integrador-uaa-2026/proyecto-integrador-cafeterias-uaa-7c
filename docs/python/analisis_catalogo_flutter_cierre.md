@@ -5,7 +5,7 @@
 **Rama:** `feature/integracion-analisis-catalogo-flutter`
 **Antecedente:** PR #219 (gráficas del catálogo PostgreSQL).
 **Validación local:** 4 de diciembre de 2026.
-**Estado:** desarrollo y pruebas locales satisfactorias; **commit, PR, CI y fusión pendientes** hasta ejecutar el cierre.
+**Estado:** PR #225 integrado en main; pruebas locales y CI satisfactorios.
 
 ## 1. Objetivo y criterio de aceptación
 
@@ -147,3 +147,7 @@ Para la interfaz usar una cuenta existente con rol `ADMIN_GENERAL`; no registrar
 ## 8. Uso responsable de IA
 
 ChatGPT ayudó a revisar el esquema existente, proponer la separación entre indicadores operativos y análisis global, preparar el backend FastAPI, integrar la pantalla Flutter, generar las pruebas, corregir advertencias de Ruff y pandas y adaptar la paleta Matplotlib al tema existente. La responsable revisó y ejecutó los comandos en Windows, verificó la pantalla en Chrome y eligió el diseño final. La decisión de fusionar corresponde al equipo tras revisar GitHub Actions. No se publicaron secretos ni se utilizaron credenciales en prompts o artefactos.
+
+## Actualización de cierre Python — 05/12/2026
+
+PR #219 y PR #225 integrados en main. El commit de merge `b134dc0` registró 718 pruebas y 91.04 % en CI ([ejecución 47477990194](https://github.com/equipo-09-integrador-uaa-2026/proyecto-integrador-cafeterias-uaa-7c/actions/runs/47477990194)). Verificación local posterior: 718 pruebas, 90.53 %. La prueba visual anterior de las tres gráficas en Flutter permanece acreditada en el entorno local; no se afirma una nueva ejecución Android. Véase [cierre final](cierre_final_python.md).
