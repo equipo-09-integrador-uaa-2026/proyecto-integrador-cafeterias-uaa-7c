@@ -34,6 +34,14 @@ class PantallaDetalleProducto extends StatefulWidget {
 class _PantallaDetalleProductoState extends State<PantallaDetalleProducto> {
   int _cantidad = 1;
 
+  Widget _iconoSinFoto(ColorScheme colores) {
+    return Container(
+      color: colores.primaryContainer,
+      alignment: Alignment.center,
+      child: Icon(Icons.fastfood, size: 72, color: colores.onPrimaryContainer),
+    );
+  }
+
   Future<void> _agregarAlCarrito() async {
     final carrito = ProveedorCarrito.de(context);
     final mensajero = ScaffoldMessenger.of(context);
@@ -77,6 +85,7 @@ class _PantallaDetalleProductoState extends State<PantallaDetalleProducto> {
     final producto = widget.producto;
     final textos = Theme.of(context).textTheme;
     final colores = Theme.of(context).colorScheme;
+    final foto = producto.imagenUrlCompleta;
 
     return Scaffold(
       appBar: AppBar(
@@ -93,17 +102,20 @@ class _PantallaDetalleProductoState extends State<PantallaDetalleProducto> {
               style: textos.bodyMedium,
             ),
             const SizedBox(height: 12),
-            // Espacio reservado para la imagen del producto.
-            Container(
-              height: 180,
-              decoration: BoxDecoration(
-                color: colores.primaryContainer,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(
-                Icons.fastfood,
-                size: 72,
-                color: colores.onPrimaryContainer,
+            // Foto del producto; si no tiene o no carga, se muestra un ícono.
+            ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: SizedBox(
+                height: 180,
+                width: double.infinity,
+                child: foto == null
+                    ? _iconoSinFoto(colores)
+                    : Image.network(
+                        foto,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, pila) =>
+                            _iconoSinFoto(colores),
+                      ),
               ),
             ),
             const SizedBox(height: 16),
