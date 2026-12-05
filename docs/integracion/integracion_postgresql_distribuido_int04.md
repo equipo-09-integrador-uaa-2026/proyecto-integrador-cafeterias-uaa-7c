@@ -144,4 +144,3 @@ Se dispone de 60 capturas PNG en `docs/integracion/evidencias/int04/`, excluyend
 - No se ejecutaron pruebas específicas de enrutamiento inválido.
 - No se incorporaron nuevas pruebas unitarias específicas de los repositorios distribuidos.
 - La sincronización se realiza bajo demanda hacia el fragmento correspondiente; no constituye una propagación inmediata global.
-
