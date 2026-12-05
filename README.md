@@ -149,3 +149,5 @@ El flujo `.github/workflows/flutter-web-pages.yml` ejecuta el análisis y las pr
 ## Documentación
 - [Bitácora de uso de IA](docs/bitacora_ia.md)
 - [Registro de decisiones](docs/registro_decisiones.md)
+- [Cierre técnico de Python](docs/python/cierre_final_python.md)
+- [Cierre técnico de Seguridad](docs/seguridad/cierre_final_seguridad.md)
