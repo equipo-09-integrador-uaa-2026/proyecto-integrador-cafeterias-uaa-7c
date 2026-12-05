@@ -100,4 +100,29 @@ void main() {
 
     expect(find.text('Sesión iniciada como cliente.'), findsOneWidget);
   });
+
+
+  testWidgets('Al expirar la sesión, el inicio deja de mostrarla', (
+    tester,
+  ) async {
+    var ahora = DateTime(2026, 12, 4, 12);
+    final sesion = Sesion(AutenticacionRepositorioPrueba(), ahora: () => ahora);
+    await sesion.iniciar(
+      'admin@example.invalid',
+      AutenticacionRepositorioPrueba.contrasenaPrueba,
+    );
+
+    await tester.pumpWidget(crearApp(sesion));
+    await tester.pumpAndSettle();
+    expect(find.text('Administración general'), findsOneWidget);
+
+    // Pasan 31 minutos y una pantalla revisa la sesión.
+    ahora = ahora.add(const Duration(minutes: 31));
+    expect(sesion.iniciada, isFalse);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Administración general'), findsNothing);
+    expect(find.textContaining('Sesión iniciada como'), findsNothing);
+    expect(find.byTooltip('Iniciar sesión'), findsOneWidget);
+  });
 }
