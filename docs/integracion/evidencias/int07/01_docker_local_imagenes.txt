@@ -1,0 +1,85 @@
+Docker local e imágenes, 05/12/2026. Extractos de salida aportada por la responsable. No corresponde a Docker distribuido.
+Se omitieron tramos y se sustituyeron rutas de los prompts.
+
+PS [repositorio]> Invoke-RestMethod http://127.0.0.1:8001/health
+
+estado modo       persistencia
+------ ----       ------------
+ok     postgresql configurada
+
+
+PS [repositorio]>
+PS [repositorio]> Invoke-RestMethod http://127.0.0.1:8001/ready
+
+estado modo       postgresql
+------ ----       ----------
+listo  postgresql disponible
+
+
+PS [repositorio]> $rutaImagen = "/media/productos/c83436ae2a3c4f70a0851cfa0c49dcc2.webp"
+PS [repositorio]>
+PS [repositorio]> $respuesta = Invoke-WebRequest `
+>>     -Uri "http://127.0.0.1:8001$rutaImagen" `
+>>     -UseBasicParsing
+PS [repositorio]>
+PS [repositorio]> $respuesta.StatusCode
+200
+PS [repositorio]> $respuesta.Headers["Content-Type"]
+image/webp
+
+--- Extracto siguiente ---
+
+ ✔ Image cafeterias-uaa-api:local Built                                                                                                      42.6s
+PS [repositorio]> docker compose -f compose.yaml -f compose.tls.yaml up -d --no-deps --force-recreate --no-build api
+[+] up 1/1
+ ✔ Container cafeterias-python-api-1 Started                                                                                                  1.5s
+PS [repositorio]> docker compose -f compose.yaml -f compose.tls.yaml ps
+NAME                      IMAGE                      COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+cafeterias-python-api-1   cafeterias-uaa-api:local   "python -m uvicorn c…"   api       37 seconds ago   Up 36 seconds (healthy)   127.0.0.1:8001->8000/tcp
+PS [repositorio]>
+PS [repositorio]> Invoke-RestMethod http://127.0.0.1:8001/health
+
+estado modo       persistencia
+------ ----       ------------
+ok     postgresql configurada
+
+
+PS [repositorio]>
+PS [repositorio]> Invoke-RestMethod http://127.0.0.1:8001/ready
+
+estado modo       postgresql
+------ ----       ----------
+listo  postgresql disponible
+
+
+PS [repositorio]> $imagenes = @(
+>>     "cafe.png",
+
+--- Extracto siguiente ---
+
+PS [repositorio]> $resultados | Format-Table -AutoSize
+
+Imagen       HTTP Tipo      Resultado
+------       ---- ----      ---------
+cafe.png      200 image/png OK
+combo.png     200 image/png OK
+comida.png    200 image/png OK
+postre.png    200 image/png OK
+refresco.png  200 image/png OK
+
+
+PS [repositorio]>
+PS [repositorio]> $correctas = @(
+>>     $resultados | Where-Object Resultado -eq "OK"
+>> ).Count
+PS [repositorio]>
+PS [repositorio]> Write-Host "Imagenes PNG verificadas: $correctas/5"
+Imagenes PNG verificadas: 5/5
+PS [repositorio]> $respuesta = Invoke-WebRequest `
+>>     -Uri "http://127.0.0.1:8001$rutaImagen" `
+>>     -UseBasicParsing
+PS [repositorio]>
+PS [repositorio]> $respuesta.StatusCode
+200
+PS [repositorio]> $respuesta.Headers["Content-Type"]
+image/webp

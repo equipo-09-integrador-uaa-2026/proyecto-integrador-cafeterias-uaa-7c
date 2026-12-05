@@ -1,0 +1,42 @@
+# INT-07 / Issue #240 - overlay de FastAPI para PostgreSQL distribuido.
+# Usar junto con compose.yaml, NO con compose.tls.yaml (SEG-31 local).
+# Compose >= 2.30.0 por !override y env_file format: raw.
+name: cafeterias-int07
+
+services:
+  api:
+    image: cafeterias-uaa-api:int07
+    env_file: !override
+      - path: ./.env.int07.docker
+        required: true
+        format: raw
+    environment:
+      CATALOGO_DATA_SOURCE: postgres_distribuido
+      PGSSLMODE: verify-full
+      PGSSLROOTCERT: /run/int07/ca.crt
+      PGGSSENCMODE: disable
+      PGCONNECT_TIMEOUT: "5"
+      CAFETERIAS_UPLOAD_DIR: /app/uploads/productos
+    ports: !override
+      - "127.0.0.1:${INT07_API_PORT:-8002}:8000"
+    volumes: !override
+      - type: bind
+        source: ${INT07_CA_FILE:?Definir INT07_CA_FILE con la CA publica de INT-03}
+        target: /run/int07/ca.crt
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${INT07_UPLOAD_DIR:?Definir INT07_UPLOAD_DIR con el directorio existente de imagenes}
+        target: /app/uploads/productos
+        bind:
+          create_host_path: false
+
+# La red ya existe y pertenece al laboratorio PostgreSQL, no a FastAPI.
+networks:
+  default:
+    external: true
+    name: cafeterias-uaa-dat11_default
+
+# Evitar crear un volumen vacio adicional o usar el del laboratorio local.
+volumes: !override {}
