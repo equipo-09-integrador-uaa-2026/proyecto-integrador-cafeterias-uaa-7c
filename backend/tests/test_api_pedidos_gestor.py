@@ -43,10 +43,12 @@ def entorno(monkeypatch):
     servicio = Mock(spec=ServicioPedidosGestor)
     servicio.listar.return_value = [{
         "id_pedido": PEDIDO,
+        "nombre_cliente": "Ana Cliente",
         "fecha_hora": datetime(2026, 12, 3, 12, 0, tzinfo=UTC),
         "estado": "PENDIENTE",
         "total_centavos": 7100,
-        "productos": [{"id_producto": PRODUCTO, "nombre": "Molletes", "cantidad": 2}],
+        "productos": [{"id_producto": PRODUCTO, "nombre": "Molletes",
+                       "cantidad": 2, "comentario": "Sin cebolla"}],
         "transiciones_permitidas": ["ACEPTADO", "CANCELADO"],
     }]
     app.dependency_overrides[crear_servicio_pedidos_gestor] = lambda: servicio
@@ -61,6 +63,10 @@ def test_listar_pedidos_autorizados(entorno):
     respuesta = cliente.get(RUTA, headers=cabeceras())
     assert respuesta.status_code == 200
     assert respuesta.json()[0]["total_centavos"] == 7100
+    assert respuesta.json()[0]["nombre_cliente"] == "Ana Cliente"
+    assert respuesta.json()[0]["productos"][0]["comentario"] == "Sin cebolla"
+    assert "correo" not in respuesta.json()[0]
+    assert "id_usuario" not in respuesta.json()[0]
     assert respuesta.json()[0]["productos"][0]["nombre"] == "Molletes"
     assert respuesta.json()[0]["transiciones_permitidas"] == [
         "ACEPTADO", "CANCELADO"
@@ -144,3 +150,25 @@ def test_openapi_publica_ruta(entorno):
     assert "get" in rutas[
         "/api/v1/admin/establecimientos/{id_establecimiento}/pedidos"
     ]
+
+
+def test_comentario_opcional_sin_correo(entorno):
+    cliente, servicio = entorno
+    servicio.listar.return_value[0]["productos"][0]["comentario"] = None
+    respuesta = cliente.get(RUTA, headers=cabeceras())
+    assert respuesta.status_code == 200
+    pedido = respuesta.json()[0]
+    assert pedido["nombre_cliente"] == "Ana Cliente"
+    assert pedido["productos"][0]["comentario"] is None
+    assert "correo" not in pedido
+    assert "correo" not in pedido["productos"][0]
+
+
+def test_openapi_expone_nombre_y_comentario(entorno):
+    cliente, _ = entorno
+    schemas = cliente.get("/openapi.json").json()["components"]["schemas"]
+    pedido = schemas["PedidoGestorRespuesta"]
+    producto = schemas["ProductoPedidoGestorRespuesta"]
+    assert "nombre_cliente" in pedido["properties"]
+    assert "comentario" in producto["properties"]
+    assert "correo" not in pedido["properties"]
