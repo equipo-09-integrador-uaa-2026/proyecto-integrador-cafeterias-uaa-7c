@@ -7,6 +7,8 @@ import '../modelos/campus.dart';
 import '../repositorios/administracion_repositorio.dart';
 import '../repositorios/administracion_repositorio_prueba.dart';
 import '../repositorios/catalogo_repositorio.dart';
+import '../repositorios/analisis_catalogo_repositorio.dart';
+import '../repositorios/analisis_catalogo_repositorio_prueba.dart';
 import '../repositorios/indicadores_repositorio.dart';
 import '../repositorios/indicadores_repositorio_prueba.dart';
 import '../repositorios/pedidos_establecimiento_repositorio.dart';
@@ -29,6 +31,7 @@ class PantallaInicio extends StatelessWidget {
   final AdministracionRepositorio administracion;
   final ResponsablesRepositorio responsables;
   final IndicadoresRepositorio indicadores;
+  final AnalisisCatalogoRepositorio analisisCatalogo;
   final PedidosEstablecimientoRepositorio pedidosRecibidos;
 
   const PantallaInicio({
@@ -37,6 +40,7 @@ class PantallaInicio extends StatelessWidget {
     this.administracion = const AdministracionRepositorioPrueba(),
     this.responsables = const ResponsablesRepositorioPrueba(),
     this.indicadores = const IndicadoresRepositorioPrueba(),
+    this.analisisCatalogo = const AnalisisCatalogoRepositorioPrueba(),
     this.pedidosRecibidos = const PedidosEstablecimientoRepositorioPrueba(),
   });
 
@@ -105,6 +109,7 @@ class PantallaInicio extends StatelessWidget {
                 repositorio: repositorio,
                 responsables: responsables,
                 indicadores: indicadores,
+                analisisCatalogo: analisisCatalogo,
               ),
             ),
           ),

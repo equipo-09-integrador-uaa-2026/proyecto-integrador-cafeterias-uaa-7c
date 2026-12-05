@@ -3,6 +3,7 @@ from fastapi import FastAPI
 
 from cafeterias_api.routers import (
     administracion,
+    analisis_catalogo,
     autenticacion,
     categorias,
     foros,
@@ -52,4 +53,5 @@ app.include_router(foros.router)
 app.include_router(responsables.router)
 app.include_router(imagenes.router)
 app.include_router(indicadores.router)
+app.include_router(analisis_catalogo.router)
 app.include_router(pedidos_gestor.router)

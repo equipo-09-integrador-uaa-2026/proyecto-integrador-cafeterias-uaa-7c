@@ -14,6 +14,9 @@ import 'pantallas/pantalla_inicio.dart';
 import 'repositorios/administracion_repositorio.dart';
 import 'repositorios/administracion_repositorio_api.dart';
 import 'repositorios/administracion_repositorio_prueba.dart';
+import 'repositorios/analisis_catalogo_repositorio.dart';
+import 'repositorios/analisis_catalogo_repositorio_api.dart';
+import 'repositorios/analisis_catalogo_repositorio_prueba.dart';
 import 'repositorios/autenticacion_repositorio.dart';
 import 'repositorios/autenticacion_repositorio_api.dart';
 import 'repositorios/autenticacion_repositorio_prueba.dart';
@@ -101,6 +104,13 @@ IndicadoresRepositorio crearRepositorioIndicadores() {
   return IndicadoresRepositorioApi(urlBase: urlApi);
 }
 
+AnalisisCatalogoRepositorio crearRepositorioAnalisisCatalogo() {
+  if (urlApi.isEmpty) {
+    return const AnalisisCatalogoRepositorioPrueba();
+  }
+  return AnalisisCatalogoRepositorioApi(urlBase: urlApi);
+}
+
 PedidosEstablecimientoRepositorio crearRepositorioPedidosRecibidos() {
   if (urlApi.isEmpty) {
     return const PedidosEstablecimientoRepositorioPrueba();
@@ -130,6 +140,8 @@ class _CafeteriasAppState extends State<CafeteriasApp> {
   final ForosRepositorio _foros = crearRepositorioForos();
   final ResponsablesRepositorio _responsables = crearRepositorioResponsables();
   final IndicadoresRepositorio _indicadores = crearRepositorioIndicadores();
+  final AnalisisCatalogoRepositorio _analisisCatalogo =
+      crearRepositorioAnalisisCatalogo();
   final PedidosEstablecimientoRepositorio _pedidosRecibidos =
       crearRepositorioPedidosRecibidos();
 
@@ -180,6 +192,7 @@ class _CafeteriasAppState extends State<CafeteriasApp> {
                 administracion: _administracion,
                 responsables: _responsables,
                 indicadores: _indicadores,
+                analisisCatalogo: _analisisCatalogo,
                 pedidosRecibidos: _pedidosRecibidos,
               ),
             ),

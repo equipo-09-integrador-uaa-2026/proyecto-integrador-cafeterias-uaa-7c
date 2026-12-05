@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../modelos/establecimiento.dart';
 import '../repositorios/catalogo_repositorio.dart';
+import '../repositorios/analisis_catalogo_repositorio.dart';
+import '../repositorios/analisis_catalogo_repositorio_prueba.dart';
 import '../repositorios/indicadores_repositorio.dart';
 import '../repositorios/indicadores_repositorio_prueba.dart';
 import '../repositorios/responsables_repositorio.dart';
@@ -10,18 +12,21 @@ import '../widgets/boton_cuenta.dart';
 import '../widgets/carga_asincrona.dart';
 import '../widgets/contenido_centrado.dart';
 import 'pantalla_indicadores.dart';
+import 'pantalla_analisis_catalogo.dart';
 import 'pantalla_responsables_establecimiento.dart';
 
 class PantallaAdministracionGeneral extends StatelessWidget {
   final CatalogoRepositorio repositorio;
   final ResponsablesRepositorio responsables;
   final IndicadoresRepositorio indicadores;
+  final AnalisisCatalogoRepositorio analisisCatalogo;
 
   const PantallaAdministracionGeneral({
     super.key,
     required this.repositorio,
     this.responsables = const ResponsablesRepositorioPrueba(),
     this.indicadores = const IndicadoresRepositorioPrueba(),
+    this.analisisCatalogo = const AnalisisCatalogoRepositorioPrueba(),
   });
 
   void _abrir(BuildContext context, Widget pantalla) {
@@ -41,6 +46,20 @@ class PantallaAdministracionGeneral extends StatelessWidget {
           construir: (context, establecimientos) => ListView(
             padding: const EdgeInsets.all(16),
             children: [
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.analytics_outlined),
+                  title: const Text('Análisis del catálogo'),
+                  subtitle: const Text(
+                    'Establecimientos, disponibilidad y precios por campus',
+                  ),
+                  onTap: () => _abrir(
+                    context,
+                    PantallaAnalisisCatalogo(repositorio: analisisCatalogo),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
               Text(
                 'Establecimientos',
                 style: Theme.of(context).textTheme.titleMedium,
