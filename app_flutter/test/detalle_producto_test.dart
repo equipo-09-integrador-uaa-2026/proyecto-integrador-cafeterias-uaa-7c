@@ -66,4 +66,26 @@ void main() {
     expect(find.byType(Image), findsNothing);
     expect(find.byIcon(Icons.fastfood), findsOneWidget);
   });
+
+  testWidgets('En pantallas anchas va en dos columnas', (tester) async {
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(crearDetalle(affogato()));
+
+    expect(find.byKey(const ValueKey('detalle-dos-columnas')), findsOneWidget);
+    expect(find.text('Agregar al carrito'), findsOneWidget);
+  });
+
+  testWidgets('En el celular la foto va de portada', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(crearDetalle(affogato()));
+
+    expect(find.byKey(const ValueKey('detalle-dos-columnas')), findsNothing);
+    expect(find.text('Agregar al carrito'), findsOneWidget);
+  });
 }
