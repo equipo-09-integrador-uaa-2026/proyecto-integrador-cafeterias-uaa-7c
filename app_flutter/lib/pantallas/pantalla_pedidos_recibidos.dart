@@ -138,6 +138,7 @@ class _PantallaPedidosRecibidosState extends State<PantallaPedidosRecibidos> {
   Widget _tarjeta(PedidoRecibido pedido) {
     final textos = Theme.of(context).textTheme;
     final ocupado = _cambiando.contains(pedido.idPedido);
+    final colores = Theme.of(context).colorScheme;
 
     return Card(
       child: Padding(
@@ -156,9 +157,42 @@ class _PantallaPedidosRecibidosState extends State<PantallaPedidosRecibidos> {
                 Chip(label: Text(pedido.estadoLegible)),
               ],
             ),
+            if (pedido.nombreCliente.isNotEmpty) ...[
+              const SizedBox(height: 2),
+              Row(
+                children: [
+                  Icon(
+                    Icons.person_outline,
+                    size: 18,
+                    color: colores.onSurfaceVariant,
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      pedido.nombreCliente,
+                      style: textos.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
             const SizedBox(height: 4),
-            for (final producto in pedido.productos)
+            for (final producto in pedido.productos) ...[
               Text('${producto.cantidad} × ${producto.nombre}'),
+              if (producto.comentario != null)
+                Padding(
+                  padding: const EdgeInsets.only(left: 16, bottom: 4),
+                  child: Text(
+                    'Nota: ${producto.comentario}',
+                    style: textos.bodySmall?.copyWith(
+                      fontStyle: FontStyle.italic,
+                      color: colores.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+            ],
             const SizedBox(height: 4),
             Text('Total: ${_total(pedido.totalCentavos)}'),
             if (pedido.transiciones.isNotEmpty) ...[
