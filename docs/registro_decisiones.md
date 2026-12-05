@@ -10872,10 +10872,10 @@ La revisión visual no constituye una auditoría exhaustiva de secretos.
 - **Scripts:** `database/integracion_int06/`.
 - **Evidencias:** `docs/integracion/evidencias/int06/`.
 - **Bitácora de IA:** `docs/bitacora_ia.md`.
-- **Commit:** Pendiente.
-- **Pull Request:** Pendiente.
-- **Revisores propuestos:** @valerroska y @vabersal05.
-- **Integración en main:** Pendiente.
+- **Commits principales:** `e3b75c1`, `bc967b7`, `5db3c73`, `39e6892` y `c7b1327`.
+- **Pull Request:** #236.
+- **Revisores asignados:** @valerroska y @vabersal05.
+- **Integración en main:** Pendiente de merge del PR #236.
 
 ### Actividades posteriores
 

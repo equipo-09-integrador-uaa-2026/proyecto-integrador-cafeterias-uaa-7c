@@ -11,9 +11,10 @@
 - **Rama:** `feature/int06-carga-datos-demostracion`.
 - **Periodo de implementación:** 04/12/2026 al 05/12/2026.
 - **Integraciones relacionadas:** INT-03, INT-04 e INT-05.
-- **Pull Request:** Pendiente.
-- **Revisores propuestos:** @valerroska y @vabersal05.
-- **Estado:** Implementado y validado dentro del alcance comprobado; pendiente de integración en main.
+- **Decisión técnica:** DEC-060.
+- **Pull Request:** #236.
+- **Revisores asignados:** @valerroska y @vabersal05.
+- **Estado:** Implementado y validado dentro del alcance comprobado; pendiente de integración en main mediante el PR #236.
 
 ---
 
