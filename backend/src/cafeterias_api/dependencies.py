@@ -10,11 +10,20 @@ from cafeterias_api.domain.models import Alimento, Cafeteria, Campus, Establecim
 from cafeterias_api.repositories.administracion import (
     RepositorioAdministracionPostgres,
 )
+from cafeterias_api.repositories.administracion_distribuida import (
+    RepositorioEstadosPedidoDistribuido,
+    RepositorioIndicadoresDistribuido,
+    RepositorioPedidosGestorDistribuido,
+)
 from cafeterias_api.repositories.alimentos import RepositorioAlimentosEnMemoria
 from cafeterias_api.repositories.analisis_catalogo import RepositorioPermisosAnalisisPostgres
 from cafeterias_api.repositories.categorias import (
     RepositorioCategoriasEnMemoria,
     RepositorioCategoriasPostgres,
+)
+from cafeterias_api.repositories.conexiones_distribuidas import (
+    modo_distribuido,
+    obtener_dsn,
 )
 from cafeterias_api.repositories.credenciales import RepositorioCredencialesPostgres
 from cafeterias_api.repositories.estados_pedido import (
@@ -28,6 +37,7 @@ from cafeterias_api.repositories.indicadores import (
 )
 from cafeterias_api.repositories.organizacion import RepositorioOrganizacionEnMemoria
 from cafeterias_api.repositories.pedidos import (
+    RepositorioPedidosDistribuido,
     RepositorioPedidosPostgres,
 )
 from cafeterias_api.repositories.pedidos_gestor import (
@@ -79,15 +89,19 @@ from cafeterias_api.services.responsables import ServicioResponsables
 
 def _origen_datos() -> tuple[str, str | None]:
     origen = os.getenv("CATALOGO_DATA_SOURCE", "demo").strip().lower()
-    if origen not in {"demo", "postgres"}:
-        raise ValueError("CATALOGO_DATA_SOURCE debe ser demo o postgres")
+
+    if origen not in {"demo", "postgres", "postgres_distribuido"}:
+        raise ValueError(
+            "CATALOGO_DATA_SOURCE debe ser demo, postgres "
+            "o postgres_distribuido"
+        )
+
+    if origen == "postgres_distribuido":
+        return "postgres", obtener_dsn("DATABASE_URL_N0")
+
     if origen == "postgres":
-        dsn = os.getenv("DATABASE_URL")
-        if not dsn:
-            raise PersistenciaNoConfigurada(
-                "DATABASE_URL es obligatoria para iniciar sesion"
-            )
-        return origen, dsn
+        return origen, obtener_dsn("DATABASE_URL")
+
     return origen, None
 
 
@@ -209,28 +223,28 @@ def crear_servicio_categorias() -> ServicioCategorias:
 
 
 def crear_servicio_pedidos() -> ServicioPedidos:
-    """Construir el servicio transaccional de pedidos."""
+    """Seleccionar persistencia local o distribuida."""
 
-    dsn = os.getenv("DATABASE_URL_PEDIDOS")
-
-    if not dsn:
-        raise PersistenciaNoConfigurada(
-            "DATABASE_URL_PEDIDOS es obligatoria para registrar pedidos"
+    if modo_distribuido():
+        return ServicioPedidos(
+            RepositorioPedidosDistribuido()
         )
+
+    dsn = obtener_dsn("DATABASE_URL_PEDIDOS")
 
     return ServicioPedidos(
         RepositorioPedidosPostgres(dsn)
     )
 
 def crear_servicio_estados_pedido() -> ServicioEstadosPedido:
-    """Utilizar la conexion de escritura administrativa."""
+    """Seleccionar escritura local o distribuida."""
 
-    dsn = os.getenv("DATABASE_URL_WRITE")
-
-    if not dsn:
-        raise PersistenciaNoConfigurada(
-            "DATABASE_URL_WRITE es obligatoria para cambiar estados"
+    if modo_distribuido():
+        return ServicioEstadosPedido(
+            RepositorioEstadosPedidoDistribuido()
         )
+
+    dsn = obtener_dsn("DATABASE_URL_WRITE")
 
     return ServicioEstadosPedido(
         RepositorioEstadosPedidoPostgres(dsn)
@@ -308,23 +322,23 @@ def crear_servicio_responsables() -> ServicioResponsables:
     )
 
 def crear_servicio_indicadores() -> ServicioIndicadores:
-    dsn = os.getenv("DATABASE_URL_INDICADORES")
 
-    if not dsn:
-        raise PersistenciaNoConfigurada(
-            "DATABASE_URL_INDICADORES es obligatoria para los indicadores"
+    if modo_distribuido():
+        return ServicioIndicadores(
+            RepositorioIndicadoresDistribuido()
         )
+
+    dsn = obtener_dsn("DATABASE_URL_INDICADORES")
 
     return ServicioIndicadores(
         RepositorioIndicadoresPostgres(dsn)
     )
 
 def crear_servicio_pedidos_gestor() -> ServicioPedidosGestor:
-    """Conectar el panel de pedidos con la cuenta SQL de solo lectura."""
-    dsn = os.getenv("DATABASE_URL_INDICADORES")
-    if not dsn:
-        raise PersistenciaNoConfigurada(
-            "DATABASE_URL_INDICADORES es obligatoria para pedidos del gestor"
+
+    if modo_distribuido():
+        return ServicioPedidosGestor(
+            RepositorioPedidosGestorDistribuido()
         )
     return ServicioPedidosGestor(RepositorioPedidosGestorPostgres(dsn))
 
