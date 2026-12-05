@@ -35,6 +35,12 @@ def test_parametros_sql_y_consultas_por_lotes(monkeypatch):
         limite=20, desplazamiento=4,
     ) == (pedidos, detalles)
     assert cursor.execute.call_count == 3
+    consulta_pedidos = cursor.execute.call_args_list[1].args[0]
+    consulta_productos = cursor.execute.call_args_list[2].args[0]
+    assert "JOIN usuario AS u ON u.id_usuario = p.id_usuario" in consulta_pedidos
+    assert "u.nombre AS nombre_cliente" in consulta_pedidos
+    assert "u.correo" not in consulta_pedidos
+    assert "d.comentario" in consulta_productos
     assert cursor.execute.call_args_list[0].args[1] == (ESTABLECIMIENTO, ACTOR)
     assert cursor.execute.call_args_list[1].args[1] == (ESTABLECIMIENTO, 20, 4)
     assert cursor.execute.call_args_list[2].args[1] == ([PEDIDO],)
