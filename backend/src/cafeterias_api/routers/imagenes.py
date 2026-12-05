@@ -2,6 +2,7 @@
 """Subida y consulta publica de imagenes de productos."""
 
 import re
+from pathlib import Path
 from typing import Annotated
 from uuid import UUID
 
@@ -50,6 +51,12 @@ UsuarioDep = Annotated[
 ]
 
 NombreArchivo = re.compile(r"[0-9a-f]{32}\.webp")
+IMAGENES_BASE = frozenset({
+    "cafe.png", "postre.png", "refresco.png", "comida.png", "combo.png",
+})
+DIRECTORIO_IMAGENES_BASE = (
+    Path(__file__).resolve().parents[1] / "static" / "productos_base"
+)
 
 
 @router.post(
@@ -160,15 +167,19 @@ def subir_imagen_producto(
     responses={404: {"description": "Imagen no encontrada"}},
 )
 def obtener_imagen_producto(nombre: str) -> FileResponse:
-    """Servir exclusivamente imagenes WebP generadas por la API."""
+    """Servir las cinco imagenes base PNG y las cargas WebP autorizadas."""
 
-    if not NombreArchivo.fullmatch(nombre):
+    if nombre in IMAGENES_BASE:
+        archivo = DIRECTORIO_IMAGENES_BASE / nombre
+        tipo = "image/png"
+    elif NombreArchivo.fullmatch(nombre):
+        archivo = directorio_imagenes() / nombre
+        tipo = "image/webp"
+    else:
         raise HTTPException(
             status_code=404,
             detail="Imagen no encontrada",
         )
-
-    archivo = directorio_imagenes() / nombre
 
     if archivo.is_symlink() or not archivo.is_file():
         raise HTTPException(
@@ -178,7 +189,7 @@ def obtener_imagen_producto(nombre: str) -> FileResponse:
 
     return FileResponse(
         archivo,
-        media_type="image/webp",
+        media_type=tipo,
         headers={
             "Cache-Control": "public, max-age=86400",
             "X-Content-Type-Options": "nosniff",
