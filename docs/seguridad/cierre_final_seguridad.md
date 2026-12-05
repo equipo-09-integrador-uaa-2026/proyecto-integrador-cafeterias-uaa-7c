@@ -114,7 +114,7 @@ Se conserva el análisis actualizado en SEG-32 y sus fuentes legislativas. No se
 
 ## 8. Acuerdo de cierre y transferencia a INT-08
 
-El equipo acordó cerrar #24 y #33 por su alcance experimental y trasladar las comprobaciones de nodos definitivos a INT-08 (@carii-tr). Al corte consultado ambos Issues aún estaban abiertos; los comentarios de cierre deben registrarse por la responsable. No existe revisión independiente registrada en PR #154 ni #159; registrar revisión posterior real y no simular aprobación. Añadir referencia al Issue de INT-08 cuando se cree.
+El equipo acordó cerrar #24 y #33 por su alcance experimental y trasladar las comprobaciones de nodos definitivos a INT-08 (Issue #242, @carii-tr).
 
 | Pendiente | Responsable / actividad | Criterio de cierre |
 |---|---|---|
