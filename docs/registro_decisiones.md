@@ -10070,3 +10070,397 @@ Los resultados acreditan fragmentación, reconstrucción lógica, replicación f
 La infraestructura constituye una base técnica para la integración posterior con Python y Flutter.
 
 La consolidación experimental se considera satisfactoria, sin declarar todavía la finalización de la integración distribuida completa del Proyecto Integrador Cafeterías UAA.
+
+## DEC-059 — Integración de FastAPI con la arquitectura distribuida PostgreSQL mediante enrutamiento por campus
+
+**Fecha:** 04/12/2026.
+
+**Responsable de implementación y validación:** Vanessa Carolina Torres Rojas.
+
+**Actividad:** INT-04.
+
+**Issue:** #215.
+
+**Estado:** Implementada y validada experimentalmente; pendiente de integración en main y revisión independiente.
+
+### Contexto
+
+La actividad INT-03, correspondiente al Issue #204 y DEC-058, permitió consolidar la infraestructura distribuida PostgreSQL y MongoDB del Proyecto Integrador Cafeterías UAA.
+
+La infraestructura relacional dispone de un nodo central N0, tres nodos correspondientes a los campus universitarios y una réplica física de N1.
+
+Sin embargo, el backend Python/FastAPI utilizaba originalmente una configuración PostgreSQL basada en una única instancia, por lo que era necesario adaptar sus conexiones y repositorios para utilizar los fragmentos distribuidos sin eliminar los modos de funcionamiento anteriores.
+
+### Problema identificado
+
+La utilización de una sola conexión PostgreSQL no permite aprovechar directamente la distribución física de los pedidos por campus.
+
+Era necesario resolver:
+
+- La localización del fragmento correspondiente a cada establecimiento.
+- La separación de conexiones según nodo y responsabilidad.
+- La creación de pedidos en el fragmento correcto.
+- La reconstrucción global del historial del usuario.
+- La localización y consulta individual de pedidos.
+- La actualización de estados en el nodo correspondiente.
+- La sincronización de las referencias necesarias para las operaciones.
+- La autorización por rol y establecimiento.
+- La obtención de indicadores por campus.
+- La conservación de los modos anteriores del backend.
+
+### Alternativas consideradas
+
+#### Alternativa A — Mantener una única instancia PostgreSQL
+
+Conservar el funcionamiento original del backend.
+
+Esta alternativa reduce la complejidad de configuración, pero no permite demostrar la integración efectiva de FastAPI con los fragmentos PostgreSQL implementados previamente.
+
+#### Alternativa B — Centralizar todos los pedidos en N0
+
+Utilizar el nodo central como almacenamiento de todas las operaciones transaccionales.
+
+Esta alternativa contradice la fragmentación horizontal por campus definida en Ingeniería de Datos y elimina la distribución física de los pedidos.
+
+#### Alternativa C — Enrutamiento distribuido desde FastAPI
+
+Utilizar N0 como referencia central y directorio de fragmentos, dirigir las operaciones transaccionales hacia N1, N2 o N3 y reconstruir las consultas globales desde los repositorios del backend.
+
+Esta alternativa permite reutilizar los componentes existentes y conservar los contratos REST utilizados por las aplicaciones cliente.
+
+### Decisión adoptada
+
+Se seleccionó la alternativa C.
+
+Se incorporó el modo de configuración `postgres_distribuido` mediante la variable `CATALOGO_DATA_SOURCE`, conservando los modos `demo` y `postgres`.
+
+La resolución del destino de los pedidos utiliza los metadatos de distribución disponibles en N0 y el campus asociado al establecimiento.
+
+Las operaciones transaccionales se ejecutan en el fragmento correspondiente mediante conexiones diferenciadas.
+
+### Distribución de responsabilidades
+
+| Nodo | Puerto local | Base de datos | Responsabilidad |
+|---|---:|---|---|
+| N0 | 5433 | cafeterias_int_n0 | Catálogo central, autenticación, registro, referencias, responsables, foros y directorio de fragmentos |
+| N1 | 5434 | cafeterias_int_n1 | Pedidos de Campus Central |
+| N2 | 5435 | cafeterias_int_n2 | Pedidos de Posta Zootécnica |
+| N3 | 5436 | cafeterias_int_n3 | Pedidos de Campus Sur |
+| N1-R | Sin publicación al host | Réplica física de N1 | Replicación física previamente configurada |
+
+La aplicación no dirige automáticamente operaciones hacia N1-R.
+
+### Arquitectura de integración
+
+```mermaid
+flowchart TD
+    A[Aplicaciones cliente] --> B[FastAPI]
+    B --> C[Dependencias y repositorios distribuidos]
+    C --> D[N0 - Catálogo y directorio]
+    C --> E[N1 - Campus Central]
+    C --> F[N2 - Posta Zootécnica]
+    C --> G[N3 - Campus Sur]
+    E -. Replicación física .-> H[N1-R]
+```
+
+### Implementación técnica
+
+Se adaptaron los siguientes componentes:
+
+- `backend/.env.example`.
+- `backend/src/cafeterias_api/dependencies.py`.
+- `backend/src/cafeterias_api/repositories/pedidos.py`.
+- `backend/src/cafeterias_api/routers/health.py`.
+- `backend/src/cafeterias_api/repositories/conexiones_distribuidas.py`.
+- `backend/src/cafeterias_api/repositories/administracion_distribuida.py`.
+- `backend/src/cafeterias_api/repositories/sincronizacion_distribuida.py`.
+- `backend/scripts/verificar_conexiones_int04.py`.
+
+Se prepararon siete scripts complementarios para configurar permisos y autenticación PostgreSQL:
+
+1. `01_permisos_n0.sql`.
+2. `02_permisos_fragmentos.sql`.
+3. `03_registro_usuarios_n0.sql`.
+4. `04_responsables_n0.sql`.
+5. `05_foros_n0.sql`.
+6. `06_publicaciones_foros_n0.sql`.
+7. `07_configurar_hba.ps1`.
+
+Los scripts se encuentran en `database/integracion_int04/postgresql/`.
+
+### Seguridad de las conexiones
+
+Se reutilizó la infraestructura TLS establecida durante INT-03.
+
+Se configuraron conexiones diferenciadas para catálogo, autenticación, escritura, registro, responsables, foros, pedidos, indicadores y sincronización.
+
+Las medidas aplicadas incluyen:
+
+- Autenticación SCRAM-SHA-256.
+- Conexiones PostgreSQL mediante TLS.
+- Validación de identidad del servidor mediante `verify-full`.
+- Separación de cuentas técnicas según responsabilidad.
+- Restricciones mediante `pg_hba.conf`.
+- Conservación del principio de mínimo privilegio.
+- Protección de las contraseñas mediante variables de entorno privadas.
+- Utilización de JWT para autenticación de usuarios.
+- Exclusión de archivos `.env` privados del repositorio.
+
+Las conexiones evaluadas negociaron TLS 1.3 mediante `TLS_AES_256_GCM_SHA384`.
+
+### Sincronización de referencias
+
+N0 se conserva como origen central de las referencias utilizadas por el backend.
+
+Los repositorios distribuidos preparan las referencias necesarias para realizar operaciones en los fragmentos correspondientes.
+
+Se comprobó experimentalmente la propagación de un usuario registrado mediante FastAPI hacia N1, N2 y N3 durante la creación de pedidos.
+
+La sincronización de referencias no constituye una transacción distribuida global ni garantiza convergencia inmediata de todas las tablas ante modificaciones concurrentes.
+
+### Enrutamiento y reconstrucción de pedidos
+
+La creación de pedidos se realiza en el fragmento correspondiente al campus del establecimiento.
+
+Las consultas globales recuperan los pedidos de los fragmentos N1, N2 y N3 y consolidan los resultados desde el backend.
+
+La consulta individual permite localizar un pedido sin requerir que el cliente conozca su ubicación física.
+
+Las actualizaciones administrativas se dirigen al nodo que contiene el pedido.
+
+Se conservaron los mecanismos existentes de cálculo de importes, validaciones y registro del historial de estados.
+
+### Resultados de conectividad
+
+| Nodo | Conexiones satisfactorias |
+|---|---:|
+| N0 | 8/8 |
+| N1 | 4/4 |
+| N2 | 4/4 |
+| N3 | 4/4 |
+| Total | 20/20 |
+
+Las veinte conexiones utilizaron TLS 1.3.
+
+No se registraron conexiones fallidas en la ejecución final del verificador.
+
+### Resultados de pedidos distribuidos
+
+| Campus | Nodo | Cantidad de pedidos INT-04 | Importe |
+|---|---|---:|---:|
+| Campus Central | N1 | 1 | 71.00 |
+| Posta Zootécnica | N2 | 1 | 100.00 |
+| Campus Sur | N3 | 1 | 90.00 |
+| Nodo central | N0 | 0 | 0.00 |
+| Total | | 3 | 261.00 |
+
+Se verificó la correspondencia entre los identificadores, importes y campus devueltos por FastAPI y los registros almacenados físicamente en PostgreSQL.
+
+Se reconstruyeron los tres pedidos mediante el endpoint de historial global.
+
+También se recuperaron los detalles individuales, cantidades, precios unitarios, subtotales, comentarios e historial inicial.
+
+### Validación de usuarios y roles
+
+Se utilizaron tres cuentas sintéticas:
+
+- Usuario general.
+- Administrador general.
+- Administrador de establecimiento asignado exclusivamente a Campus Central.
+
+Las cuentas fueron registradas mediante FastAPI.
+
+Los permisos administrativos de prueba se prepararon mediante SQL controlado en N0. Esta preparación no acredita por sí misma el funcionamiento distribuido de los endpoints de asignación y revocación de responsables.
+
+### Matriz de autorización
+
+| Operación | Usuario general | Administrador general | Gestor de Campus Central |
+|---|---|---|---|
+| Consultar pedidos N1 | 403 | 200 | 200 |
+| Consultar indicadores N1 | 403 | 200 | 200 |
+| Consultar pedidos N2 | 403 | 200 | 403 |
+| Consultar indicadores N2 | 403 | 200 | 403 |
+| Consultar pedidos N3 | 403 | 200 | 403 |
+| Consultar indicadores N3 | 403 | 200 | 403 |
+
+Se obtuvieron 18/18 resultados coincidentes con los permisos esperados.
+
+### Actualización distribuida de estados
+
+Se utilizaron los tres pedidos creados durante INT-04.
+
+El administrador general realizó la transición:
+
+`PENDIENTE → ACEPTADO`
+
+| Verificación | Resultado |
+|---|---:|
+| Actualizaciones autorizadas | 3/3 |
+| Persistencia en el fragmento correspondiente | 3/3 |
+| Conservación de importes | 3/3 |
+| Historial con ambos estados | 3/3 |
+| Consulta posterior desde el cliente | 3/3 |
+| Actualizaciones no autorizadas rechazadas | 3/3 |
+
+Los intentos del usuario general de modificar los estados fueron rechazados mediante HTTP 403.
+
+### Indicadores administrativos
+
+Se consultaron los indicadores de los tres establecimientos mediante la API.
+
+Cada establecimiento presentó dos pedidos durante el periodo evaluado: uno correspondiente a INT-03 y otro correspondiente a INT-04.
+
+Se verificó la autorización diferenciada para consultar estos indicadores.
+
+No se acreditó la generación de productos más vendidos con pedidos entregados, debido a que los pedidos evaluados permanecieron en estados anteriores a ENTREGADO.
+
+### Estado y disponibilidad del backend
+
+Se adaptaron los endpoints `/health` y `/ready` para reconocer el modo distribuido.
+
+La comprobación final reportó:
+
+- `/health`: estado ok, modo postgresql_distribuido y persistencia configurada.
+- `/ready`: estado listo, modo postgresql_distribuido y PostgreSQL disponible.
+
+El endpoint `/ready` verifica una conexión representativa de cada nodo primario.
+
+El script de conexiones complementa esta comprobación mediante la validación de las veinte conexiones técnicas.
+
+### Pruebas de regresión
+
+| Indicador | Resultado |
+|---|---:|
+| Pruebas ejecutadas | 683 |
+| Pruebas aprobadas | 683 |
+| Pruebas fallidas | 0 |
+| Advertencias | 1 |
+| Tiempo de ejecución | 23.21 segundos |
+
+La advertencia corresponde a la deprecación relacionada con httpx y Starlette TestClient.
+
+No se modificaron las dependencias del proyecto exclusivamente para eliminar esta advertencia.
+
+### Compatibilidad de configuración
+
+| Modo evaluado | Código HTTP | Resultado |
+|---|---:|---|
+| demo | 200 | Reconocido |
+| postgres | 200 | Reconocido |
+| postgres_distribuido | 200 | Reconocido |
+
+La comprobación acredita el reconocimiento de los tres modos mediante `/health`.
+
+No acredita una nueva ejecución funcional completa contra la instancia PostgreSQL original.
+
+### Incidencias identificadas y resueltas
+
+| Incidencia | Descripción | Resolución |
+|---|---|---|
+| INC-INT04-01 | Fallos iniciales de autenticación PostgreSQL | Configuración de credenciales y habilitación de las cuentas requeridas |
+| INC-INT04-02 | Fallo de autenticación de cafeterias_sync en N2 | Restablecimiento de la contraseña y actualización de la configuración privada |
+| INC-INT04-03 | Dependencia python-multipart ausente | Instalación en el entorno virtual local |
+| INC-INT04-04 | Modo distribuido no reconocido por health y ready | Adaptación de los endpoints |
+| INC-INT04-05 | Secreto JWT de longitud insuficiente | Generación local de un secreto de 64 caracteres y reinicio controlado de FastAPI |
+
+Las credenciales reales y los secretos generados no se incluyen en la documentación ni en el repositorio.
+
+### Consecuencias positivas
+
+- Integración efectiva de FastAPI con los cuatro nodos PostgreSQL primarios.
+- Reutilización de la infraestructura desarrollada en Ingeniería de Datos.
+- Conservación de la fragmentación horizontal por campus.
+- Enrutamiento de operaciones desde la capa de repositorios.
+- Reconstrucción global del historial de pedidos.
+- Sincronización automática de referencias necesarias para las operaciones evaluadas.
+- Actualización distribuida de estados.
+- Conservación de importes e historial.
+- Autorización diferenciada por rol y establecimiento.
+- Disponibilidad de indicadores administrativos.
+- Conservación de los contratos REST existentes.
+- Conservación de los tres modos de configuración.
+- Ausencia de fallos en las 683 pruebas de regresión ejecutadas.
+
+### Riesgos y limitaciones
+
+- N0 continúa siendo un punto central de dependencia.
+- No se implementó failover automático desde FastAPI.
+- Únicamente N1 dispone de una réplica física.
+- No existen transacciones distribuidas globales entre los nodos.
+- La sincronización utiliza transacciones independientes.
+- No se verificó exhaustivamente la resolución de conflictos concurrentes.
+- No se acredita consistencia fuerte permanente de todas las referencias.
+- Las consultas globales pueden verse afectadas por la indisponibilidad de un fragmento.
+- No se ejecutaron pruebas específicas de interrupción de nodos desde FastAPI durante INT-04.
+- No se verificaron todos los endpoints de administración de productos, foros y responsables en modo distribuido.
+- No se comprobó exhaustivamente la propagación de revocaciones de permisos.
+- No se realizó una nueva prueba funcional completa del PostgreSQL original.
+- No se evaluó nuevamente la integración con MongoDB.
+- No se realizó la validación extremo a extremo desde Flutter sobre esta configuración.
+- FastAPI se ejecutó localmente mediante Uvicorn.
+- El cifrado PostgreSQL no implica que el transporte HTTP entre el cliente y FastAPI esté cifrado.
+- La infraestructura corresponde a un laboratorio académico local.
+- La revisión independiente y las comprobaciones de CI del PR permanecen pendientes.
+
+### Medidas de control
+
+- Utilización de datos exclusivamente sintéticos.
+- Separación de configuraciones locales y distribuidas.
+- Protección de credenciales y secretos.
+- Reutilización de certificados y validación TLS.
+- Separación de cuentas técnicas.
+- Validaciones positivas y negativas de autorización.
+- Verificación de ubicación física mediante consultas SQL.
+- Conciliación de importes entre API y PostgreSQL.
+- Conservación de los registros anteriores de INT-03.
+- Pruebas automatizadas de regresión.
+- Registro de incidencias y limitaciones.
+- Clasificación y revisión preliminar de evidencias.
+- Revisión por las integrantes responsables de Python y Flutter antes de la integración definitiva.
+
+### Evidencias
+
+Se recibieron 52 capturas originales, de las cuales se seleccionaron 50 para incorporarlas al repositorio.
+
+Las capturas 15 y 17 fueron excluidas debido a su contenido de configuración privada.
+
+Se identificaron dos evidencias complementarias correspondientes a las pruebas de regresión y compatibilidad de configuración.
+
+La incorporación definitiva de estas dos capturas deberá verificarse antes del cierre documental.
+
+[Evidencias experimentales de INT-04](integracion/evidencias/int04/).
+
+### Trazabilidad
+
+- **Actividad:** INT-04.
+- **Issue:** #215.
+- **Decisión:** DEC-059.
+- **Antecedente principal:** INT-03, Issue #204, PR #212 y DEC-058.
+- **Rama:** `feature/int04-integracion-postgresql-distribuido`.
+- **Archivos técnicos nuevos o modificados:** 15.
+- **Conexiones PostgreSQL verificadas:** 20/20.
+- **Pedidos distribuidos creados:** 3.
+- **Importe conciliado:** 261.00.
+- **Comprobaciones administrativas:** 18/18.
+- **Pruebas Python aprobadas:** 683.
+- **Evidencias PNG incorporadas:** 50 confirmadas.
+- **Evidencias complementarias:** 2 pendientes de confirmación.
+- **Documento técnico:** `docs/integracion/integracion_postgresql_distribuido_int04.md`.
+- **Guía de reproducción:** `database/integracion_int04/postgresql/README.md`.
+- **Scripts PostgreSQL:** `database/integracion_int04/postgresql/`.
+- **Evidencias:** `docs/integracion/evidencias/int04/`.
+- **Bitácora IA:** `docs/bitacora_ia.md`.
+- **Commit:** Pendiente.
+- **Pull Request:** Pendiente.
+- **Integración en main:** Pendiente.
+- **Revisión independiente:** Pendiente.
+
+### Conclusión
+
+La decisión adoptada permitió integrar experimentalmente el backend Python/FastAPI con la arquitectura distribuida PostgreSQL consolidada durante INT-03.
+
+Los resultados acreditan conectividad cifrada, enrutamiento por campus, creación distribuida de pedidos, reconstrucción global, sincronización de usuarios, autorización diferenciada, consulta de indicadores y actualización de estados dentro del alcance evaluado.
+
+Las 683 pruebas de regresión aprobadas respaldan la conservación de las funcionalidades existentes cubiertas por dichas pruebas.
+
+INT-04 constituye un avance satisfactorio en la integración de Ingeniería de Datos, Python y Seguridad, sin declarar todavía la finalización de la integración completa con Flutter y MongoDB ni la disponibilidad de una infraestructura de producción.

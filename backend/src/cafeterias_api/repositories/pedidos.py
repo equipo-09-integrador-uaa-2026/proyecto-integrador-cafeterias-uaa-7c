@@ -23,6 +23,15 @@ from cafeterias_api.domain.pedidos import (
     ResumenPedido,
 )
 
+from cafeterias_api.repositories.conexiones_distribuidas import (
+    obtener_dsn_fragmento,
+    resolver_nodo_establecimiento,
+)
+
+from cafeterias_api.repositories.sincronizacion_distribuida import (
+    sincronizar_catalogo, sincronizar_usuario,
+)
+
 
 class RepositorioPedidos(Protocol):
     def registrar(
@@ -392,3 +401,80 @@ class RepositorioPedidosPostgres:
         # Al salir sin errores se confirma la transaccion.
         # Cualquier excepcion provoca un rollback.
         return pedido
+
+
+class RepositorioPedidosDistribuido:
+    """Enrutamiento de pedidos PostgreSQL por campus."""
+
+    def _repositorio(self, nodo: str) -> RepositorioPedidosPostgres:
+        dsn = obtener_dsn_fragmento(
+            "DATABASE_URL_PEDIDOS",
+            nodo,
+        )
+        return RepositorioPedidosPostgres(dsn)
+
+    def registrar(
+        self,
+        *,
+        id_usuario: UUID,
+        id_establecimiento: UUID,
+        productos: tuple[LineaPedido, ...],
+        metodo_pago: str,
+    ) -> PedidoRegistrado:
+
+        nodo = resolver_nodo_establecimiento(
+            id_establecimiento
+        )
+
+        sincronizar_usuario(nodo, id_usuario)
+        sincronizar_catalogo(nodo, id_establecimiento)
+
+        return self._repositorio(nodo).registrar(
+            id_usuario=id_usuario,
+            id_establecimiento=id_establecimiento,
+            productos=productos,
+            metodo_pago=metodo_pago,
+        )
+
+    def listar_propios(
+        self,
+        id_usuario: UUID,
+    ) -> list[ResumenPedido]:
+
+        pedidos = []
+
+        for nodo in ("N1", "N2", "N3"):
+            pedidos.extend(
+                self._repositorio(nodo).listar_propios(
+                    id_usuario
+                )
+            )
+
+        pedidos.sort(
+            key=lambda pedido: (
+                pedido.fecha_hora,
+                pedido.id_pedido,
+            ),
+            reverse=True,
+        )
+
+        return pedidos[:100]
+
+    def obtener_propio(
+        self,
+        id_usuario: UUID,
+        id_pedido: UUID,
+    ) -> PedidoCompleto:
+
+        for nodo in ("N1", "N2", "N3"):
+            try:
+                return self._repositorio(nodo).obtener_propio(
+                    id_usuario,
+                    id_pedido,
+                )
+            except PedidoNoEncontrado:
+                continue
+
+        raise PedidoNoEncontrado(
+            "Pedido no encontrado"
+        )
