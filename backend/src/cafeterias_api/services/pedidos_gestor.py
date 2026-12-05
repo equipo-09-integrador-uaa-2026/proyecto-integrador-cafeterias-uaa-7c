@@ -57,7 +57,7 @@ class ServicioPedidosGestor:
                         "id_producto": producto["id_producto"],
                         "nombre": producto["nombre"],
                         "cantidad": producto["cantidad"],
-                    "comentario": producto["comentario"],
+                        "comentario": producto["comentario"],
                     }
                 )
 
