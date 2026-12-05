@@ -16,7 +16,7 @@ GRANT SELECT (id_usuario, nombre) ON TABLE public.usuario TO cafeterias_indicado
 GRANT SELECT (id_usuario, id_rol) ON TABLE public.usuario_rol TO cafeterias_indicadores;
 GRANT SELECT (id_usuario, id_establecimiento) ON TABLE public.usuario_establecimiento TO cafeterias_indicadores;
 GRANT SELECT (id_establecimiento, activo) ON TABLE public.establecimiento TO cafeterias_indicadores;
-GRANT SELECT (id_pedido, id_establecimiento, fecha_hora, estado, total)
+GRANT SELECT (id_pedido, id_usuario, id_establecimiento, fecha_hora, estado, total)
     ON TABLE public.pedido TO cafeterias_indicadores;
 GRANT SELECT (id_pedido, id_producto, cantidad, comentario)
     ON TABLE public.detalle_pedido TO cafeterias_indicadores;
