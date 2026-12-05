@@ -17,7 +17,7 @@ Ejecutar desde la raíz del repositorio, en Windows PowerShell, con `.venv`, Doc
 | 11 | Auditoría y almacenamiento | Diagnóstico; consulta de procesos corregida manualmente |
 | 12 | Registro TCP controlado | Captura temporal |
 | 13 | Suricata offline | Captura temporal y contenedor aislado |
-| 14 | Validación integral del estado local | Lectura; nuevo, pendiente de ejecución |
+| 14 | Validación integral del estado local | Lectura; validado localmente con 12/12 controles satisfactorios |
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/integracion/int08/14_validacion_integral_int08.ps1
