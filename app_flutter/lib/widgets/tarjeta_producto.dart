@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../tema/tema_app.dart';
 import 'etiqueta_disponibilidad.dart';
 
 class TarjetaProducto extends StatelessWidget {
@@ -28,6 +29,7 @@ class TarjetaProducto extends StatelessWidget {
     final colores = Theme.of(context).colorScheme;
 
     return Card(
+      color: disponible ? null : const Color(0xFFF7F1EA),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: alTocar,
@@ -38,44 +40,75 @@ class TarjetaProducto extends StatelessWidget {
             children: [
               if (imagenUrl != null) ...[
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(14),
                   child: Image.network(
                     imagenUrl!,
-                    width: 72,
-                    height: 72,
+                    width: 76,
+                    height: 76,
                     fit: BoxFit.cover,
-                    errorBuilder: (context, error, pila) => const SizedBox(
-                      width: 72,
-                      height: 72,
-                      child: Icon(Icons.image_not_supported_outlined),
+                    errorBuilder: (context, error, pila) => Container(
+                      width: 76,
+                      height: 76,
+                      color: TemaApp.cremaOscuro,
+                      child: const Icon(Icons.image_not_supported_outlined),
                     ),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 14),
               ],
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(nombre, style: textos.titleMedium),
-                    const SizedBox(height: 4),
-                    Text(descripcion, style: textos.bodyMedium),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            nombre,
+                            style: textos.titleMedium?.copyWith(fontSize: 19),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: disponible ? TemaApp.naranja : TemaApp.borde,
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: Text(
+                            '\$${precio.toStringAsFixed(2)}',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              color: TemaApp.textoSobreNaranja,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      descripcion,
+                      style: textos.bodyMedium?.copyWith(
+                        color: colores.onSurfaceVariant,
+                      ),
+                    ),
                     if (ingredientes.isNotEmpty) ...[
                       const SizedBox(height: 4),
                       Text(
                         'Ingredientes: ${ingredientes.join(', ')}',
-                        style: textos.bodySmall,
+                        style: textos.bodySmall?.copyWith(
+                          color: colores.onSurfaceVariant,
+                        ),
                       ),
                     ],
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 10),
                     EtiquetaDisponibilidad(disponible: disponible),
                   ],
                 ),
-              ),
-              const SizedBox(width: 12),
-              Text(
-                '\$${precio.toStringAsFixed(2)}',
-                style: textos.titleMedium?.copyWith(color: colores.tertiary),
               ),
             ],
           ),

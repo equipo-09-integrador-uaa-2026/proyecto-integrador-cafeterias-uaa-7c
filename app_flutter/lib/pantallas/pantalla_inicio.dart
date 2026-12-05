@@ -13,6 +13,7 @@ import '../repositorios/pedidos_establecimiento_repositorio.dart';
 import '../repositorios/pedidos_establecimiento_repositorio_prueba.dart';
 import '../repositorios/responsables_repositorio.dart';
 import '../repositorios/responsables_repositorio_prueba.dart';
+import '../tema/tema_app.dart';
 import '../widgets/boton_cuenta.dart';
 import '../widgets/carga_asincrona.dart';
 import '../widgets/contenido_centrado.dart';
@@ -73,25 +74,31 @@ class PantallaInicio extends StatelessWidget {
   // Saludo y accesos según el rol de la sesión.
   List<Widget> _seccionSesion(BuildContext context, Sesion sesion) {
     final rol = sesion.rol ?? RolSesion.usuario;
+    final textos = Theme.of(context).textTheme;
     final colores = Theme.of(context).colorScheme;
 
     return [
-      Card(
-        color: colores.secondaryContainer,
-        child: ListTile(
-          leading: Icon(rol.icono, color: colores.onSecondaryContainer),
-          title: Text(
-            'Sesión iniciada como ${sesion.usuario} · ${rol.nombre}',
-            style: TextStyle(color: colores.onSecondaryContainer),
+      Text('Hola, ${sesion.usuario}', style: textos.headlineMedium),
+      const SizedBox(height: 6),
+      Row(
+        children: [
+          Icon(rol.icono, size: 18, color: colores.onSurfaceVariant),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(
+              'Sesión iniciada como ${sesion.usuario} · ${rol.nombre}',
+              style: textos.bodyMedium?.copyWith(
+                color: colores.onSurfaceVariant,
+              ),
+            ),
           ),
-        ),
+        ],
       ),
-      const SizedBox(height: 8),
+      const SizedBox(height: 16),
       if (sesion.esAdminGeneral)
-        TarjetaOpcion(
-          icono: RolSesion.administrador.icono,
+        _TarjetaDestacada(
           titulo: 'Administración general',
-          subtitulo: 'Asignar y quitar responsables de establecimientos',
+          etiquetas: const ['Responsables', 'Indicadores'],
           alTocar: () => Navigator.of(context).push(
             MaterialPageRoute(
               builder: (_) => PantallaAdministracionGeneral(
@@ -103,10 +110,9 @@ class PantallaInicio extends StatelessWidget {
           ),
         ),
       if (sesion.puedeAdministrar)
-        TarjetaOpcion(
-          icono: RolSesion.responsable.icono,
+        _TarjetaDestacada(
           titulo: 'Panel del responsable',
-          subtitulo: 'Productos, preguntas e indicadores de tu establecimiento',
+          etiquetas: const ['Productos', 'Pedidos', 'Indicadores'],
           alTocar: () => _abrirPanel(context, sesion),
         ),
       const SizedBox(height: 16),
@@ -154,7 +160,7 @@ class PantallaInicio extends StatelessWidget {
                 ..._seccionSesion(context, sesion),
               Text(
                 'Elige un campus',
-                style: Theme.of(context).textTheme.titleLarge,
+                style: Theme.of(context).textTheme.headlineSmall,
               ),
               const SizedBox(height: 12),
               for (final campus in listaCampus)
@@ -171,6 +177,85 @@ class PantallaInicio extends StatelessWidget {
                   ),
                 ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// Tarjeta naranja para los accesos principales de cada rol.
+class _TarjetaDestacada extends StatelessWidget {
+  final String titulo;
+  final List<String> etiquetas;
+  final VoidCallback alTocar;
+
+  const _TarjetaDestacada({
+    required this.titulo,
+    required this.etiquetas,
+    required this.alTocar,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final textos = Theme.of(context).textTheme;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Material(
+        color: TemaApp.naranja,
+        borderRadius: BorderRadius.circular(22),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: alTocar,
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        titulo,
+                        style: textos.titleLarge?.copyWith(
+                          color: TemaApp.textoSobreNaranja,
+                        ),
+                      ),
+                    ),
+                    const Icon(
+                      Icons.arrow_forward,
+                      color: TemaApp.textoSobreNaranja,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final etiqueta in etiquetas)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: TemaApp.crema,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Text(
+                          etiqueta,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w600,
+                            color: TemaApp.textoSobreNaranja,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
