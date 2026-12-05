@@ -50,7 +50,7 @@ Invoke-RestMethod http://127.0.0.1:8001/health
 
 Swagger: <http://127.0.0.1:8001/docs>. La publicación es `127.0.0.1:8001` en Windows y `8000` en el contenedor. No publicar archivos `.env`, claves JWT o contraseñas; no usar `docker compose down -v` si se desea conservar el volumen `cafeterias-python_imagenes_productos`.
 
-El modo `demo` sirve catálogo sintético; autenticación, pedidos, foros y operaciones administrativas requieren PostgreSQL con sus roles y variables de conexión. `GET /health` comprueba el proceso HTTP, no la salud de PostgreSQL.
+El modo `demo` sirve catálogo sintético; autenticación, pedidos, foros y operaciones administrativas requieren PostgreSQL con sus roles y variables de conexión. `GET /health` comprueba el proceso HTTP, no la salud de PostgreSQL. `GET /ready` verifica la conexión principal de catálogo en modo `postgres`; en modo `postgres_distribuido`, N0 y las tres conexiones de pedidos. No verifica MongoDB ni todas las cuentas de servicio.
 
 Para cambiar las variables de entorno en el contenedor:
 
@@ -66,6 +66,24 @@ python -m pip install -e ".[dev]"
 # Configurar las variables privadas necesarias en esta sesion de PowerShell.
 python -m uvicorn cafeterias_api.main:app --reload --host 127.0.0.1 --port 8000
 ```
+
+### Validación y configuración final de Python
+
+Desde `backend/`, en Windows, crear el entorno virtual solo si todavía no existe:
+
+```powershell
+if (-not (Test-Path .venv)) { python -m venv .venv }
+.\.venv\Scripts\Activate.ps1
+python -m pip install -e ".[dev]"
+python -m ruff check .
+python -m pytest --cov=cafeterias_api --cov-report=term-missing --cov-fail-under=60 -q
+python -m bandit -r src/cafeterias_api -ll -ii
+python -m pip_audit --local
+```
+
+Para el entorno local TLS previamente configurado, utilizar `docker compose -f compose.yaml -f compose.tls.yaml up -d --build api` y consultar `/ready` en el puerto 8001. El overlay requiere la CA local existente; no publicar certificados privados, secretos ni borrar volúmenes. El modo distribuido `CATALOGO_DATA_SOURCE=postgres_distribuido` requiere los DSN y configuración privada descritos en [INT-04](docs/integracion/integracion_postgresql_distribuido_int04.md). No sustituir esa configuración por datos demo para ocultar fallas.
+
+[Resultados, cumplimiento y guía de cierre Python](docs/python/cierre_final_python.md).
 
 ### Flutter y MongoDB
 
