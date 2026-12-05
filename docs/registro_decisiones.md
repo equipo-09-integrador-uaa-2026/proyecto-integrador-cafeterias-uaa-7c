@@ -10451,7 +10451,7 @@ La incorporación definitiva de estas dos capturas deberá verificarse antes del
 - **Evidencias:** `docs/integracion/evidencias/int04/`.
 - **Bitácora IA:** `docs/bitacora_ia.md`.
 - **Commit:** Pendiente.
-- **Pull Request:** Pendiente.
+- **Pull Request:** #223.
 - **Integración en main:** Pendiente.
 - **Revisión independiente:** Pendiente.
 

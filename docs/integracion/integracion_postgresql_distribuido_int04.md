@@ -1,9 +1,14 @@
 # INT-04 · Integración de FastAPI con PostgreSQL distribuido
 
-- Issue: #215
-- Rama: `feature/int04-integracion-postgresql-distribuido`
+- Código interno: INT-04.
+- Issue: #215.
+- Pull Request: #223.
+- Rama: `feature/int04-integracion-postgresql-distribuido`.
+- Decisión técnica: DEC-059.
+- Responsable: @carii-tr.
 - Fecha de pruebas: 4 de diciembre de 2026 (hora de México).
 - Área: integración de Ingeniería de Datos, Python y Seguridad.
+- Estado: implementación y validación realizadas; pendiente de integración en main.
 
 ## 1. Objetivo y alcance
 
@@ -96,7 +101,7 @@ Los indicadores recuperaron dos pedidos por establecimiento (uno de INT-03 y uno
 
 ## 7. Evidencias
 
-Ruta: [`evidencias/int04/`](evidencias/int04/). Se verificó el inventario de 50 PNG; los números 15 y 17 se excluyeron por contener configuración privada. Las pruebas de regresión y reconocimiento de modos se ejecutaron, pero sus capturas 53 y 54 todavía no aparecían en el último inventario.
+Ruta: [`evidencias/int04/`](evidencias/int04/). Se dispone de 60 evidencias PNG: 50 correspondientes a la implementación inicial y 10 correspondientes a las comprobaciones adicionales. Las capturas 15 y 17 se excluyeron por contener información potencialmente sensible. Los resultados de pytest y Ruff se respaldan mediante las salidas de terminal registradas durante las pruebas.
 
 | Evidencias | Contenido |
 |---|---|
@@ -107,7 +112,12 @@ Ruta: [`evidencias/int04/`](evidencias/int04/). Se verificó el inventario de 50
 | 34–44 | Preparación del administrador, salud, pedidos e indicadores |
 | 45–48 | Actualización de estados, persistencia, historial y rechazo de modificaciones |
 | 49–52 | Gestor y autorización por establecimiento |
-| 53–54 | Regresión y modos; incorporar las capturas cuando estén guardadas |
+| 54 | Compatibilidad de los modos de configuración |
+| 57 | Renovación de sesión del cliente |
+| 60–61 | Pedido con precio actualizado, sincronización y persistencia |
+| 64–65 | Rechazo de producto no disponible y sincronización |
+| 66–68 | Comprobación de idempotencia |
+| 69 | Restauración del precio y disponibilidad originales |
 
 ## 8. Límites y trabajo posterior
 
@@ -144,3 +154,52 @@ Se dispone de 60 capturas PNG en `docs/integracion/evidencias/int04/`, excluyend
 - No se ejecutaron pruebas específicas de enrutamiento inválido.
 - No se incorporaron nuevas pruebas unitarias específicas de los repositorios distribuidos.
 - La sincronización se realiza bajo demanda hacia el fragmento correspondiente; no constituye una propagación inmediata global.
+
+## 11. Trazabilidad
+
+### 11.1 Identificación de la actividad
+
+| Elemento | Referencia |
+|---|---|
+| Código interno | INT-04 |
+| Issue | #215 |
+| Pull Request | #223 |
+| Rama | `feature/int04-integracion-postgresql-distribuido` |
+| Responsable | @carii-tr |
+| Revisores solicitados | @valerroska, @vabersal05 |
+| Decisión técnica | DEC-059 |
+| Antecedente | INT-03, Issue #204, PR #212 y DEC-058 |
+| Requisitos relacionados | DAT-13, DAT-24, DAT-25, DAT-31 y DAT-32 |
+| Estado | Pendiente de integración en main |
+
+### 11.2 Historial de commits principales
+
+| Commit | Descripción |
+|---|---|
+| `856c948` | Implementación de FastAPI con PostgreSQL distribuido |
+| `9dfd55b` | Incorporación de cambios recientes de main |
+| `0bb5e6e` | Corrección de observaciones de Ruff |
+| `5b6d1d1` | Consolidación de pruebas complementarias y evidencias |
+
+### 11.3 Documentación relacionada
+
+- `backend/.env.example`.
+- `backend/scripts/verificar_conexiones_int04.py`.
+- `database/integracion_int04/postgresql/README.md`.
+- `docs/bitacora_ia.md`.
+- `docs/registro_decisiones.md` — DEC-059.
+- `docs/integracion/evidencias/int04/` — 60 evidencias PNG.
+
+### 11.4 Referencias en GitHub
+
+- [Issue #215](https://github.com/equipo-09-integrador-uaa-2026/proyecto-integrador-cafeterias-uaa-7c/issues/215).
+- [Pull Request #223](https://github.com/equipo-09-integrador-uaa-2026/proyecto-integrador-cafeterias-uaa-7c/pull/223).
+- [Rama de implementación](https://github.com/equipo-09-integrador-uaa-2026/proyecto-integrador-cafeterias-uaa-7c/tree/feature/int04-integracion-postgresql-distribuido).
+
+### 11.5 Cierre
+
+La implementación y las pruebas documentadas respaldan el funcionamiento de FastAPI con PostgreSQL distribuido dentro del alcance evaluado.
+
+Las limitaciones y comprobaciones pendientes se mantienen explícitamente documentadas.
+
+El commit definitivo de integración se registrará después del merge del PR #223.
